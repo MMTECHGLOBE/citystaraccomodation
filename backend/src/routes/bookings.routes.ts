@@ -33,6 +33,26 @@ const cancelBodySchema = z.object({
   contact: z.string().min(4).max(180),
 });
 
+const modifyBookingBodySchema = z
+  .object({
+    contact: z.string().min(4).max(180),
+    guestName: z.string().min(2).max(120).optional(),
+    guestEmail: z.string().email().max(150).optional(),
+    guestPhone: z.string().min(7).max(30).optional(),
+    whatsappNumber: z.string().min(7).max(30).optional().nullable(),
+    checkInDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD required').optional(),
+    checkOutDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD required').optional(),
+  })
+  .refine(
+    (d) => {
+      if (d.checkInDate && d.checkOutDate) {
+        return new Date(d.checkOutDate) > new Date(d.checkInDate);
+      }
+      return true;
+    },
+    { message: 'Check-out date must be strictly after check-in date', path: ['checkOutDate'] }
+  );
+
 /**
  * POST /api/bookings
  * Category-based transactional reservation with PostgreSQL advisory lock & 10-min hold for Paystack.
@@ -359,6 +379,151 @@ bookingsRouter.post(
             hoursUntilCheckIn >= freeWindowHours
               ? 'Reservation cancelled within the free cancellation window. Inventory has been released.'
               : 'Reservation cancelled. Note: cancellation occurred inside the branch late-cancellation window.',
+        })
+      );
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+/**
+ * PATCH /api/bookings/:ref
+ * Self-service guest booking modification (guest info + check-in/out dates).
+ * Verifies guest contact, locks category inventory via advisory lock if dates change,
+ * recalculates nights & total amount, and prevents double-booking.
+ */
+bookingsRouter.patch(
+  '/:ref',
+  validateRequest({ body: modifyBookingBodySchema }),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const ref = req.params.ref.trim().toUpperCase();
+      const {
+        contact,
+        guestName,
+        guestEmail,
+        guestPhone,
+        whatsappNumber,
+        checkInDate,
+        checkOutDate,
+      } = req.body as {
+        contact: string;
+        guestName?: string;
+        guestEmail?: string;
+        guestPhone?: string;
+        whatsappNumber?: string | null;
+        checkInDate?: string;
+        checkOutDate?: string;
+      };
+
+      const existing = await prisma.booking.findUnique({
+        where: { bookingRef: ref },
+        include: { branch: true, category: true },
+      });
+
+      if (!existing) {
+        throw new NotFoundError(`Reservation "${ref}" was not found.`);
+      }
+
+      const cleanContact = contact.trim().toLowerCase();
+      const cleanPhone = existing.guestPhone.replace(/\s+/g, '').toLowerCase();
+      const cleanInputPhone = cleanContact.replace(/\s+/g, '');
+      const matchesContact =
+        existing.guestEmail.toLowerCase() === cleanContact ||
+        cleanPhone === cleanInputPhone ||
+        cleanPhone.endsWith(cleanInputPhone);
+
+      if (!matchesContact) {
+        throw new NotFoundError('Guest contact does not match this reservation.');
+      }
+
+      if (existing.bookingStatus !== 'CONFIRMED' && existing.bookingStatus !== 'PENDING_PAYMENT') {
+        throw new BadRequestError(
+          `Bookings with status "${existing.bookingStatus}" can no longer be edited online.`
+        );
+      }
+
+      const currentInStr = existing.checkInDate.toISOString().slice(0, 10);
+      const currentOutStr = existing.checkOutDate.toISOString().slice(0, 10);
+      const nextInStr = checkInDate || currentInStr;
+      const nextOutStr = checkOutDate || currentOutStr;
+
+      if (new Date(nextOutStr) <= new Date(nextInStr)) {
+        throw new BadRequestError('Check-out date must be strictly after check-in date.');
+      }
+
+      const datesChanged = nextInStr !== currentInStr || nextOutStr !== currentOutStr;
+      const nextNights = enumerateStayNights(nextInStr, nextOutStr).length;
+      const nextTotalAmount = Number(existing.category.basePricePerNight) * nextNights;
+      const previousTotal = Number(existing.totalAmount);
+
+      const updated = await prisma.$transaction(async (tx) => {
+        if (datesChanged) {
+          await acquireCategoryAdvisoryLock(tx, existing.branchId, existing.categoryId);
+
+          const avail = await calculateCategoryAvailability(tx, {
+            branchId: existing.branchId,
+            categoryId: existing.categoryId,
+            checkIn: nextInStr,
+            checkOut: nextOutStr,
+            excludeBookingId: existing.id,
+          });
+
+          if (!avail.isAvailable || avail.availableCount <= 0) {
+            throw new ConflictError(
+              `${existing.category.name} is sold out on one or more of your new dates. Please select alternative dates.`,
+              'CATEGORY_SOLD_OUT'
+            );
+          }
+        }
+
+        const nextPaymentStatus =
+          existing.paymentStatus === 'PAID' && nextTotalAmount > previousTotal
+            ? 'PARTIAL'
+            : existing.paymentStatus;
+
+        return tx.booking.update({
+          where: { id: existing.id },
+          data: {
+            ...(guestName !== undefined ? { guestName: guestName.trim() } : {}),
+            ...(guestEmail !== undefined ? { guestEmail: guestEmail.trim().toLowerCase() } : {}),
+            ...(guestPhone !== undefined ? { guestPhone: guestPhone.trim() } : {}),
+            ...(whatsappNumber !== undefined
+              ? { whatsappNumber: whatsappNumber ? whatsappNumber.trim() : null }
+              : {}),
+            ...(datesChanged
+              ? {
+                  checkInDate: new Date(`${nextInStr}T00:00:00.000Z`),
+                  checkOutDate: new Date(`${nextOutStr}T00:00:00.000Z`),
+                  nights: nextNights,
+                  totalAmount: nextTotalAmount,
+                  paymentStatus: nextPaymentStatus,
+                }
+              : {}),
+          },
+          include: {
+            branch: {
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                state: true,
+                address: true,
+                phone: true,
+                policies: true,
+              },
+            },
+            category: { select: { id: true, name: true, slug: true, basePricePerNight: true } },
+            assignedRoom: { select: { roomNumber: true, floor: true } },
+          },
+        });
+      });
+
+      res.json(
+        successResponse({
+          ...updated,
+          totalAmount: Number(updated.totalAmount),
         })
       );
     } catch (err) {

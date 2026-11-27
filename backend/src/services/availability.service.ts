@@ -80,9 +80,10 @@ export async function calculateCategoryAvailability(
     categoryId: string;
     checkIn: string;
     checkOut: string;
+    excludeBookingId?: string;
   }
 ): Promise<CategoryAvailabilityResult> {
-  const { branchId, categoryId, checkIn, checkOut } = params;
+  const { branchId, categoryId, checkIn, checkOut, excludeBookingId } = params;
   const nights = enumerateStayNights(checkIn, checkOut);
   const checkInDate = toUtcDate(checkIn);
   const checkOutDate = toUtcDate(checkOut);
@@ -102,6 +103,7 @@ export async function calculateCategoryAvailability(
       where: {
         branchId,
         categoryId,
+        ...(excludeBookingId ? { id: { not: excludeBookingId } } : {}),
         checkInDate: { lt: checkOutDate },
         checkOutDate: { gt: checkInDate },
         OR: [

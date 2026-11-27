@@ -265,6 +265,24 @@ export function cancelBooking(
   });
 }
 
+export function modifyBooking(
+  ref: string,
+  payload: {
+    contact: string;
+    guestName?: string;
+    guestEmail?: string;
+    guestPhone?: string;
+    whatsappNumber?: string | null;
+    checkInDate?: string;
+    checkOutDate?: string;
+  }
+): Promise<BookingRecord> {
+  return apiRequest<BookingRecord>(`/api/bookings/${encodeURIComponent(ref)}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
 export function fetchMyBookings(): Promise<BookingRecord[]> {
   return apiRequest<BookingRecord[]>('/api/bookings/my', { requireAuth: true });
 }
