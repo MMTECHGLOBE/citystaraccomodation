@@ -7,10 +7,12 @@ import { AlertCircle, ArrowRight, Loader2, Lock, Mail, ShieldCheck } from 'lucid
 import { supabase } from '@/lib/supabase';
 import { ApiClientError, fetchMe } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 export default function UnifiedLoginPage() {
   const router = useRouter();
   const { user, defaultDashboard, loading: authLoading, authError, refreshMe } = useAuth();
+  const { settings } = useSiteSettings();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,11 +61,15 @@ export default function UnifiedLoginPage() {
     <div className="min-h-screen bg-brand-obsidian flex flex-col items-center justify-center px-4 py-12 text-white">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <Link href="/" className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-forest border border-brand-gold/50 font-serif font-bold text-2xl text-brand-gold shadow-lg">
-            TV
+          <Link href="/" className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-forest border border-brand-gold/50 font-serif font-bold text-2xl text-brand-gold shadow-lg overflow-hidden">
+            {settings.logoUrl ? (
+              <img src={settings.logoUrl} alt={settings.websiteName} className="w-full h-full object-contain bg-white p-1" />
+            ) : (
+              settings.monogram || 'TV'
+            )}
           </Link>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-wide">
-            Travel View Hotel Sign In
+            {settings.websiteName} Sign In
           </h1>
           <p className="text-xs text-gray-400">
             Guests, Branch Operations, and Corporate HQ — automatically routed to your workspace.

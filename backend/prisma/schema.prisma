@@ -327,3 +327,16 @@ model HousekeepingLog {
   @@index([roomId])
   @@map("housekeeping_logs")
 }
+
+// -----------------------------------------------------------------------------
+// 9. WEBSITE & BRAND CMS SETTINGS (SUPER ADMIN LIVE CONFIGURATION)
+// -----------------------------------------------------------------------------
+
+model SiteSetting {
+  key       String   @id @db.Text
+  value     Json     @default("{}")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?  @map("updated_by") @db.Uuid
+
+  @@map("site_settings")
+}

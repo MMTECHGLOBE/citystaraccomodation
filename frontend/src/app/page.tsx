@@ -19,6 +19,7 @@ import { Branch } from '@citystar/shared';
 import { fetchPublicBranches } from '@/lib/api';
 import { PublicNavbar } from '@/components/PublicNavbar';
 import { PublicFooter } from '@/components/PublicFooter';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 function getDateOffset(days: number): string {
   const d = new Date(Date.now() + days * 86_400_000);
@@ -27,6 +28,7 @@ function getDateOffset(days: number): string {
 
 export default function HomePage() {
   const router = useRouter();
+  const { settings } = useSiteSettings();
   const [branches, setBranches] = useState<Branch[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -63,21 +65,20 @@ export default function HomePage() {
       <section className="relative overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-30"
-          style={{ backgroundImage: "url('/hero-main.jpg')" }}
+          style={{ backgroundImage: `url('${settings.heroImageUrl || '/hero-main.jpg'}')` }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-brand-obsidian/70 via-brand-obsidian/80 to-brand-obsidian" />
 
         <div className="relative max-w-6xl mx-auto px-4 pt-10 pb-14 sm:pt-16 sm:pb-20 space-y-8">
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-brand-gold/15 border border-brand-gold/30 text-brand-gold text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em]">
-              <Sparkles className="w-3.5 h-3.5" /> Damaturu • Gombe • Expanding Nationwide
+              <Sparkles className="w-3.5 h-3.5" /> {settings.heroBadge}
             </span>
             <h1 className="font-serif text-3xl sm:text-5xl font-bold leading-tight">
-              Luxury Hospitality, Built for Effortless Stays.
+              {settings.heroHeadline}
             </h1>
             <p className="text-xs sm:text-base text-gray-300 leading-relaxed">
-              Select your destination branch and dates to view live room category availability with
-              instant online confirmation or pay-at-hotel flexibility.
+              {settings.heroSubheadline}
             </p>
           </div>
 
@@ -173,7 +174,7 @@ export default function HomePage() {
                 className="w-full min-h-[46px] rounded-xl bg-brand-gold text-brand-obsidian font-bold text-xs uppercase tracking-wider hover:opacity-95 transition flex items-center justify-center gap-2"
               >
                 <Search className="w-4 h-4" />
-                <span>Check Availability</span>
+                <span>{settings.heroCtaText}</span>
               </button>
             </div>
           </form>
@@ -185,10 +186,10 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <span className="text-[11px] uppercase tracking-[0.2em] text-brand-gold font-bold">
-              Our Locations
+              {settings.branchesEyebrow}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold mt-1">
-              Explore Travel View Hotel Properties
+              {settings.branchesHeading}
             </h2>
           </div>
           <Link
@@ -290,18 +291,14 @@ export default function HomePage() {
       {/* Hospitality Pillars */}
       <section className="max-w-6xl w-full mx-auto px-4 py-10">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {[
-            { icon: Shield, title: '24/7 Armed Security', desc: 'Controlled perimeter access at every branch.' },
-            { icon: Zap, title: 'Uninterrupted Power', desc: 'Grid, solar & backup standby generators.' },
-            { icon: Wifi, title: 'High-Speed Fiber Wi-Fi', desc: 'Work-ready connectivity across all suites.' },
-            { icon: Sparkles, title: 'Guaranteed Clean Rooms', desc: 'Real-time housekeeping verification before check-in.' },
-          ].map((item) => {
-            const Icon = item.icon;
+          {settings.highlights.map((item, idx) => {
+            const icons = [Shield, Zap, Wifi, Sparkles];
+            const Icon = icons[idx % icons.length];
             return (
-              <div key={item.title} className="rounded-2xl bg-brand-card border border-white/10 p-4 space-y-2">
+              <div key={`${item.title}-${idx}`} className="rounded-2xl bg-brand-card border border-white/10 p-4 space-y-2">
                 <Icon className="w-5 h-5 text-brand-gold" />
                 <div className="font-bold text-xs sm:text-sm text-white">{item.title}</div>
-                <p className="text-[11px] text-gray-400 leading-relaxed">{item.desc}</p>
+                <p className="text-[11px] text-gray-400 leading-relaxed">{item.description}</p>
               </div>
             );
           })}

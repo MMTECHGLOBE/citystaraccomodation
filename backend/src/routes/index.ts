@@ -7,6 +7,7 @@ import { availabilityRouter } from './availability.routes';
 import { bookingsRouter } from './bookings.routes';
 import { paymentsRouter, webhooksRouter } from './payments.routes';
 import { opsRouter } from './operations.routes';
+import { settingsRouter } from './settings.routes';
 
 export const apiRouter = Router();
 
@@ -19,3 +20,4 @@ apiRouter.use('/bookings', bookingsRouter);
 apiRouter.use('/payments', paymentsRouter);
 apiRouter.use('/webhooks', webhooksRouter);
 apiRouter.use('/ops', opsRouter);
+apiRouter.use('/settings', settingsRouter);

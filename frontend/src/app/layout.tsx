@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Outfit, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
+import { SiteSettingsProvider } from '@/context/SiteSettingsContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 const outfit = Outfit({
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${outfit.variable} ${playfair.variable}`}>
       <body className="font-sans min-h-screen bg-brand-canvas text-brand-ink">
         <ErrorBoundary>
-          <AuthProvider>{children}</AuthProvider>
+          <SiteSettingsProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </SiteSettingsProvider>
         </ErrorBoundary>
       </body>
     </html>

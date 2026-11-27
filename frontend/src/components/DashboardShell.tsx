@@ -11,12 +11,14 @@ import {
   Loader2,
   LogOut,
   Menu,
+  Palette,
   Receipt,
   Sparkles,
   X,
 } from 'lucide-react';
 import { ROLE_LABELS, StaffRole } from '@citystar/shared';
 import { useAuth } from '@/context/AuthContext';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 interface NavLink {
   label: string;
@@ -31,6 +33,12 @@ const DASHBOARD_LINKS: NavLink[] = [
     href: '/dashboard/corporate',
     roles: ['super_admin', 'corporate_viewer'],
     icon: LayoutDashboard,
+  },
+  {
+    label: 'Website & Brand CMS',
+    href: '/dashboard/branding',
+    roles: ['super_admin'],
+    icon: Palette,
   },
   {
     label: 'Branch Operations',
@@ -80,6 +88,7 @@ export function DashboardShell({
   const router = useRouter();
   const pathname = usePathname();
   const { user, staffProfile, defaultDashboard, loading, signOut } = useAuth();
+  const { settings } = useSiteSettings();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
@@ -132,12 +141,22 @@ export function DashboardShell({
         } md:flex md:w-64 flex-col bg-white border-r border-slate-200 flex-shrink-0`}
       >
         <div className="p-5 border-b border-slate-200 flex items-center justify-between">
-          <Link href={defaultDashboard} className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-brand-forest text-brand-gold font-serif font-bold flex items-center justify-center">
-              TV
-            </div>
-            <div>
-              <div className="font-bold text-sm text-brand-ink leading-tight">Travel View Ops</div>
+          <Link href={defaultDashboard} className="flex items-center gap-3 min-w-0">
+            {settings.logoUrl ? (
+              <img
+                src={settings.logoUrl}
+                alt={settings.websiteName}
+                className="w-10 h-10 rounded-xl object-contain bg-white border border-slate-200 p-0.5 flex-shrink-0"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-brand-forest text-brand-gold font-serif font-bold flex items-center justify-center flex-shrink-0">
+                {settings.monogram || 'TV'}
+              </div>
+            )}
+            <div className="min-w-0">
+              <div className="font-bold text-sm text-brand-ink leading-tight truncate">
+                {settings.websiteName}
+              </div>
               <div className="text-[11px] text-brand-muted truncate max-w-[140px]">
                 {staffProfile.branch ? staffProfile.branch.name : 'Corporate HQ (Abuja)'}
               </div>

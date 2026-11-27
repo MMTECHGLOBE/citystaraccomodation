@@ -4,24 +4,34 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { LogIn, Menu, Search, ShieldCheck, UserPlus, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 export function PublicNavbar() {
   const { user, staffProfile, defaultDashboard } = useAuth();
+  const { settings } = useSiteSettings();
   const [open, setOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-brand-obsidian/95 backdrop-blur text-white">
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-brand-forest border border-brand-gold/50 flex items-center justify-center font-serif font-bold text-brand-gold text-base flex-shrink-0">
-            TV
-          </div>
+          {settings.logoUrl ? (
+            <img
+              src={settings.logoUrl}
+              alt={settings.websiteName}
+              className="w-9 h-9 rounded-xl object-contain bg-white p-0.5 border border-brand-gold/50 flex-shrink-0"
+            />
+          ) : (
+            <div className="w-9 h-9 rounded-xl bg-brand-forest border border-brand-gold/50 flex items-center justify-center font-serif font-bold text-brand-gold text-base flex-shrink-0">
+              {settings.monogram || 'TV'}
+            </div>
+          )}
           <div className="min-w-0">
-            <div className="font-serif font-bold text-sm sm:text-base tracking-wide leading-none truncate">
-              TRAVEL VIEW HOTEL
+            <div className="font-serif font-bold text-sm sm:text-base tracking-wide leading-none truncate uppercase">
+              {settings.websiteName}
             </div>
             <div className="text-[9px] uppercase tracking-[0.22em] text-brand-gold mt-0.5 truncate">
-              Multi-Branch Hospitality
+              {settings.tagline}
             </div>
           </div>
         </Link>

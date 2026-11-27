@@ -7,7 +7,11 @@ import {
   CreateRoomInput,
   InviteStaffInput,
   MeResponse,
+  SiteSettingsConfig,
   StaffProfile,
+  UpdateBranchInput,
+  UpdateSiteSettingsInput,
+  UploadBrandAssetInput,
   WalkInBookingInput,
 } from '@citystar/shared';
 import { supabase } from './supabase';
@@ -117,6 +121,43 @@ export function fetchBranchBySlug(slug: string): Promise<Branch> {
 
 export function createBranch(input: CreateBranchInput): Promise<Branch> {
   return apiRequest<Branch>('/api/branches', { method: 'POST', body: input, requireAuth: true });
+}
+
+export function updateBranch(branchId: string, input: UpdateBranchInput): Promise<Branch> {
+  return apiRequest<Branch>(`/api/branches/${encodeURIComponent(branchId)}`, {
+    method: 'PATCH',
+    body: input,
+    requireAuth: true,
+  });
+}
+
+// -----------------------------------------------------------------------------
+// WEBSITE & BRAND CMS SETTINGS (SUPER ADMIN)
+// -----------------------------------------------------------------------------
+
+export function fetchSiteSettings(): Promise<SiteSettingsConfig> {
+  return apiRequest<SiteSettingsConfig>('/api/settings');
+}
+
+export function updateSiteSettings(input: UpdateSiteSettingsInput): Promise<SiteSettingsConfig> {
+  return apiRequest<SiteSettingsConfig>('/api/settings', {
+    method: 'PUT',
+    body: input,
+    requireAuth: true,
+  });
+}
+
+export function uploadBrandAsset(
+  input: UploadBrandAssetInput
+): Promise<{ url: string; storage: 'supabase' | 'inline' }> {
+  return apiRequest<{ url: string; storage: 'supabase' | 'inline' }>(
+    '/api/settings/upload-asset',
+    {
+      method: 'POST',
+      body: input,
+      requireAuth: true,
+    }
+  );
 }
 
 export interface AvailableCategoryItem {

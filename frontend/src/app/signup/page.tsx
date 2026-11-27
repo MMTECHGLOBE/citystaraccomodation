@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Lock, Mail, Phone, User } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 /**
  * Public Guest Registration ONLY.
@@ -12,6 +13,7 @@ import { supabase } from '@/lib/supabase';
  */
 export default function CustomerSignupPage() {
   const router = useRouter();
+  const { settings } = useSiteSettings();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -57,12 +59,16 @@ export default function CustomerSignupPage() {
     <div className="min-h-screen bg-brand-obsidian flex flex-col items-center justify-center px-4 py-12 text-white">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <Link href="/" className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-forest border border-brand-gold/50 font-serif font-bold text-2xl text-brand-gold">
-            TV
+          <Link href="/" className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-forest border border-brand-gold/50 font-serif font-bold text-2xl text-brand-gold overflow-hidden">
+            {settings.logoUrl ? (
+              <img src={settings.logoUrl} alt={settings.websiteName} className="w-full h-full object-contain bg-white p-1" />
+            ) : (
+              settings.monogram || 'TV'
+            )}
           </Link>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold">Create Guest Account</h1>
           <p className="text-xs text-gray-400">
-            Track reservations and enjoy faster checkout across all Travel View Hotel branches.
+            Track reservations and enjoy faster checkout across all {settings.websiteName} branches.
           </p>
         </div>
 
