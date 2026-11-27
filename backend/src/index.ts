@@ -25,7 +25,14 @@ const allowedOrigins = env.CORS_ORIGIN.split(',')
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
+      const isVercelPreviewOrProd =
+        typeof origin === 'string' && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
+      if (
+        !origin ||
+        allowedOrigins.includes('*') ||
+        allowedOrigins.includes(origin) ||
+        isVercelPreviewOrProd
+      ) {
         callback(null, true);
       } else {
         callback(new Error(`Origin "${origin}" is not allowed by CORS policy.`));

@@ -5,20 +5,23 @@ import { z } from 'zod';
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
+const emptyToUndefined = (val: unknown) =>
+  typeof val === 'string' && val.trim() === '' ? undefined : typeof val === 'string' ? val.trim() : val;
+
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z.preprocess(emptyToUndefined, z.enum(['development', 'test', 'production']).default('development')),
   PORT: z.coerce.number().int().positive().default(10000),
-  CORS_ORIGIN: z.string().default('http://localhost:3000'),
-  FRONTEND_URL: z.string().url().default('http://localhost:3000'),
+  CORS_ORIGIN: z.preprocess(emptyToUndefined, z.string().default('http://localhost:3000')),
+  FRONTEND_URL: z.preprocess(emptyToUndefined, z.string().url().default('http://localhost:3000')),
 
   // Supabase Auth & Admin
-  SUPABASE_URL: z.string().url('SUPABASE_URL must be a valid https URL'),
-  SUPABASE_ANON_KEY: z.string().min(10, 'SUPABASE_ANON_KEY is required'),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
+  SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url('SUPABASE_URL must be a valid https URL')),
+  SUPABASE_ANON_KEY: z.preprocess(emptyToUndefined, z.string().min(10, 'SUPABASE_ANON_KEY is required')),
+  SUPABASE_SERVICE_ROLE_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
 
   // PostgreSQL
-  DATABASE_URL: z.string().min(10, 'DATABASE_URL is required'),
-  DIRECT_URL: z.string().optional(),
+  DATABASE_URL: z.preprocess(emptyToUndefined, z.string().min(10, 'DATABASE_URL is required')),
+  DIRECT_URL: z.preprocess(emptyToUndefined, z.string().optional()),
 
   // Payments (Phase 4)
   PAYSTACK_SECRET_KEY: z.string().optional(),
