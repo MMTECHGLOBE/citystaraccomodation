@@ -1,6 +1,5 @@
 # =============================================================================
-# RENDER BLUEPRINT - CITY STAR HOTEL ARCHITECTURE
-# Host Target: https://citystaraccomodation.onrender.com
+# RENDER BLUEPRINT - CITY STAR MULTI-BRANCH HOSPITALITY API
 # =============================================================================
 
 version: "1"
@@ -10,9 +9,8 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    rootDir: apps/api
-    buildCommand: npm install && npm run build
-    startCommand: npm start
+    buildCommand: npm install && npm run build:shared && npm run prisma:generate && npm run build:backend
+    startCommand: npm run start:backend
     healthCheckPath: /health
     autoDeploy: true
     envVars:
@@ -20,25 +18,25 @@ services:
         value: production
       - key: PORT
         value: 10000
-      - key: API_PREFIX
-        value: /api/v1
       - key: SUPABASE_URL
-        value: https://eyxorfozdtpysnsdwkib.supabase.co
-      - key: DATABASE_URL
-        sync: false
-      - key: DIRECT_URL
         sync: false
       - key: SUPABASE_ANON_KEY
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      - key: SUPABASE_JWT_SECRET
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
         sync: false
       - key: CORS_ORIGIN
-        value: https://citystaraccomodation.onrender.com,http://localhost:3000
-      - key: DB_POOL_MAX
-        value: 10
-      - key: DB_POOL_IDLE_TIMEOUT_MS
-        value: 30000
-      - key: DB_POOL_CONNECTION_TIMEOUT_MS
-        value: 5000
+        sync: false
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: PAYSTACK_PUBLIC_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

@@ -1,30 +1,30 @@
 {
-  "name": "citystar-monorepo",
-  "version": "1.0.0",
+  "name": "citystar-hospitality-platform",
+  "version": "2.0.0",
   "private": true,
-  "description": "City Star Hotel - Enterprise Monorepo (Next.js, Node.js REST API, Supabase)",
+  "description": "City Star Hotel & Suites - Enterprise Multi-Branch Hospitality Platform",
   "workspaces": [
-    "apps/*"
+    "shared",
+    "backend",
+    "frontend"
   ],
   "scripts": {
-    "build": "npm run build --workspace=@citystar/api",
-    "start": "node apps/api/dist/index.js",
-    "dev": "npm run dev --workspace=@citystar/web",
-    "dev:web": "npm run dev --workspace=@citystar/web",
-    "build:web": "npm run build --workspace=@citystar/web",
-    "start:web": "npm start --workspace=@citystar/web",
-    "dev:api": "npm run dev --workspace=@citystar/api",
-    "build:api": "npm run build --workspace=@citystar/api",
-    "start:api": "npm start --workspace=@citystar/api",
-    "lint:api": "npm run lint --workspace=@citystar/api"
+    "build": "npm run build:shared && npm run prisma:generate && npm run build:backend && npm run build:frontend",
+    "build:shared": "npm run build --workspace=@citystar/shared",
+    "build:backend": "npm run build --workspace=@citystar/backend",
+    "build:frontend": "npm run build --workspace=@citystar/frontend",
+    "dev:backend": "npm run dev --workspace=@citystar/backend",
+    "dev:frontend": "npm run dev --workspace=@citystar/frontend",
+    "start": "npm run start:backend",
+    "start:backend": "npm start --workspace=@citystar/backend",
+    "start:frontend": "npm start --workspace=@citystar/frontend",
+    "typecheck": "npm run typecheck --workspace=@citystar/shared && npm run typecheck --workspace=@citystar/backend && npm run typecheck --workspace=@citystar/frontend",
+    "prisma:generate": "npm run prisma:generate --workspace=@citystar/backend",
+    "prisma:push": "npm run prisma:push --workspace=@citystar/backend",
+    "prisma:seed": "npm run prisma:seed --workspace=@citystar/backend"
   },
-  "keywords": [
-    "hotel-management",
-    "supabase",
-    "express",
-    "nextjs",
-    "render"
-  ],
-  "author": "City Star Hotel Engineering Team",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "license": "ISC"
 }

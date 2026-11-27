@@ -1,0 +1,227 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  Building2,
+  ChefHat,
+  DoorOpen,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  Menu,
+  Receipt,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { ROLE_LABELS, StaffRole } from '@citystar/shared';
+import { useAuth } from '@/context/AuthContext';
+
+interface NavLink {
+  label: string;
+  href: string;
+  roles: StaffRole[];
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const DASHBOARD_LINKS: NavLink[] = [
+  {
+    label: 'Corporate HQ',
+    href: '/dashboard/corporate',
+    roles: ['super_admin', 'corporate_viewer'],
+    icon: LayoutDashboard,
+  },
+  {
+    label: 'Branch Operations',
+    href: '/dashboard/branch',
+    roles: ['super_admin', 'branch_manager'],
+    icon: Building2,
+  },
+  {
+    label: 'Front Desk',
+    href: '/dashboard/front-desk',
+    roles: ['super_admin', 'branch_manager', 'front_desk'],
+    icon: DoorOpen,
+  },
+  {
+    label: 'Housekeeping',
+    href: '/dashboard/housekeeping',
+    roles: ['super_admin', 'branch_manager', 'housekeeping'],
+    icon: Sparkles,
+  },
+  {
+    label: 'Accounts & Finance',
+    href: '/dashboard/accounts',
+    roles: ['super_admin', 'corporate_viewer', 'branch_manager', 'accounts'],
+    icon: Receipt,
+  },
+  {
+    label: 'Kitchen & Ops',
+    href: '/dashboard/kitchen',
+    roles: ['super_admin', 'branch_manager', 'kitchen', 'procurement', 'food_and_beverage'],
+    icon: ChefHat,
+  },
+];
+
+interface DashboardShellProps {
+  title: string;
+  subtitle?: string;
+  allowedRoles: StaffRole[];
+  children: React.ReactNode;
+}
+
+export function DashboardShell({
+  title,
+  subtitle,
+  allowedRoles,
+  children,
+}: DashboardShellProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, staffProfile, defaultDashboard, loading, signOut } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+    if (!staffProfile) {
+      router.replace('/');
+      return;
+    }
+    if (!allowedRoles.includes(staffProfile.role)) {
+      router.replace(defaultDashboard);
+    }
+  }, [loading, user, staffProfile, allowedRoles, defaultDashboard, router]);
+
+  if (loading || !user || !staffProfile || !allowedRoles.includes(staffProfile.role)) {
+    return (
+      <div className="min-h-screen bg-brand-canvas flex flex-col items-center justify-center gap-3 text-brand-forest">
+        <Loader2 className="w-8 h-8 animate-spin" />
+        <span className="text-xs font-semibold uppercase tracking-widest text-brand-muted">
+          Verifying Workspace Clearance...
+        </span>
+      </div>
+    );
+  }
+
+  const visibleLinks = DASHBOARD_LINKS.filter((item) => item.roles.includes(staffProfile.role));
+
+  const handleLogout = async () => {
+    await signOut();
+    router.replace('/login');
+  };
+
+  return (
+    <div className="min-h-screen bg-brand-canvas flex flex-col md:flex-row">
+      {/* Mobile Overlay */}
+      {drawerOpen && (
+        <div
+          onClick={() => setDrawerOpen(false)}
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside
+        className={`${
+          drawerOpen ? 'fixed inset-y-0 left-0 z-50 w-72 flex' : 'hidden'
+        } md:flex md:w-64 flex-col bg-white border-r border-slate-200 flex-shrink-0`}
+      >
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between">
+          <Link href={defaultDashboard} className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-brand-forest text-brand-gold font-serif font-bold flex items-center justify-center">
+              CS
+            </div>
+            <div>
+              <div className="font-bold text-sm text-brand-ink leading-tight">City Star Ops</div>
+              <div className="text-[11px] text-brand-muted truncate max-w-[140px]">
+                {staffProfile.branch ? staffProfile.branch.name : 'Corporate HQ (Abuja)'}
+              </div>
+            </div>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+            className="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100"
+            aria-label="Close Menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <nav className="p-4 flex-1 space-y-1">
+          {visibleLinks.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setDrawerOpen(false)}
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
+                  active
+                    ? 'bg-brand-forest text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-brand-ink'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-slate-200 bg-slate-50">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-brand-ink truncate">
+                {staffProfile.fullName}
+              </div>
+              <div className="text-[11px] text-brand-forest font-semibold truncate">
+                {ROLE_LABELS[staffProfile.role]}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign Out"
+              className="p-2 rounded-lg text-slate-500 hover:text-brand-coral hover:bg-red-50 transition"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100"
+              aria-label="Open Menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-bold text-brand-ink truncate">{title}</h1>
+              {subtitle && <p className="text-xs text-brand-muted truncate">{subtitle}</p>}
+            </div>
+          </div>
+
+          <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-brand-forest-light text-brand-forest">
+            {staffProfile.branch ? `${staffProfile.branch.name} (${staffProfile.branch.state})` : 'Global HQ Clearance'}
+          </span>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">{children}</main>
+      </div>
+    </div>
+  );
+}
