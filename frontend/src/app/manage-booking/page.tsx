@@ -184,7 +184,7 @@ export default function ManageBookingPage() {
               value={ref}
               onChange={(e) => setRef(e.target.value)}
               placeholder="Booking Ref (e.g. DMT-2026-849201)"
-              className="rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-3 text-sm text-ink-primary uppercase placeholder-ink-muted/70 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+              className="rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-3 text-sm text-ink-primary uppercase placeholder-ink-muted/70 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
             />
             <input
               type="text"
@@ -192,7 +192,7 @@ export default function ManageBookingPage() {
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="Guest Email or Phone"
-              className="rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-3 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+              className="rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-3 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
             />
           </div>
 
@@ -214,8 +214,8 @@ export default function ManageBookingPage() {
         )}
 
         {notice && (
-          <div className="p-3.5 rounded-xl bg-brand-teal-subtle border border-brand-teal/30 text-brand-teal text-xs font-semibold flex items-center gap-2 animate-fade-in-up">
-            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+          <div className="p-3.5 rounded-xl bg-brand-gold-subtle border border-brand-gold/40 text-brand-navy text-xs font-semibold flex items-center gap-2 animate-fade-in-up">
+            <CheckCircle2 className="w-4 h-4 text-brand-gold flex-shrink-0" />
             <span>{notice}</span>
           </div>
         )}
@@ -284,7 +284,7 @@ export default function ManageBookingPage() {
                     <button
                       type="button"
                       onClick={openEditPanel}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-teal text-ink-inverse text-xs font-bold hover:bg-brand-teal-hover transition"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition"
                     >
                       <Edit3 className="w-4 h-4" /> Edit Guest Info &amp; Dates
                     </button>
@@ -293,9 +293,9 @@ export default function ManageBookingPage() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:border-brand-teal hover:text-brand-teal transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:border-brand-gold hover:bg-brand-gold-subtle transition"
                   >
-                    <Printer className="w-4 h-4" /> Print Receipt
+                    <Printer className="w-4 h-4 text-brand-gold" /> Print Receipt
                   </button>
 
                   {canModify && (
@@ -350,7 +350,7 @@ export default function ManageBookingPage() {
                       required
                       value={editForm.guestName}
                       onChange={(e) => setEditForm({ ...editForm, guestName: e.target.value })}
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                     />
                   </div>
 
@@ -363,7 +363,7 @@ export default function ManageBookingPage() {
                       required
                       value={editForm.guestEmail}
                       onChange={(e) => setEditForm({ ...editForm, guestEmail: e.target.value })}
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                     />
                   </div>
 
@@ -376,7 +376,7 @@ export default function ManageBookingPage() {
                       required
                       value={editForm.guestPhone}
                       onChange={(e) => setEditForm({ ...editForm, guestPhone: e.target.value })}
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                     />
                   </div>
 
@@ -389,7 +389,7 @@ export default function ManageBookingPage() {
                       value={editForm.whatsappNumber}
                       onChange={(e) => setEditForm({ ...editForm, whatsappNumber: e.target.value })}
                       placeholder="Optional"
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                     />
                   </div>
                 </div>

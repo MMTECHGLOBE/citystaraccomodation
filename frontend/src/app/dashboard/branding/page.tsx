@@ -28,10 +28,10 @@ import {
 } from '@/lib/api';
 
 const FIELD_CLASS =
-  'w-full px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition';
+  'w-full px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition';
 
 const FIELD_XS_CLASS =
-  'w-full px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition';
+  'w-full px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition';
 
 function readFileAsDataUri(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -262,9 +262,9 @@ export default function WebsiteBrandCmsPage() {
         <Link
           href="/"
           target="_blank"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-card border border-surface-border text-xs font-bold text-brand-teal hover:border-brand-teal hover:bg-brand-teal-subtle transition"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-card border border-surface-border text-xs font-bold text-brand-navy hover:border-brand-gold hover:bg-brand-gold-subtle transition"
         >
-          <ExternalLink className="w-3.5 h-3.5" /> Preview Live Website
+          <ExternalLink className="w-3.5 h-3.5 text-brand-gold" /> Preview Live Website
         </Link>
       </div>
 
@@ -272,18 +272,18 @@ export default function WebsiteBrandCmsPage() {
         <div
           className={`p-3.5 rounded-xl text-xs font-medium border flex items-center gap-2 ${
             feedback.type === 'ok'
-              ? 'bg-brand-teal-subtle border-brand-teal/30 text-brand-navy'
+              ? 'bg-brand-gold-subtle border-brand-gold/40 text-brand-navy'
               : 'bg-red-50 border-red-200 text-red-700'
           }`}
         >
-          <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${feedback.type === 'ok' ? 'text-brand-teal' : 'text-red-600'}`} />
+          <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${feedback.type === 'ok' ? 'text-brand-gold' : 'text-red-600'}`} />
           <span>{feedback.text}</span>
         </div>
       )}
 
       {loading ? (
         <div className="py-12 flex items-center justify-center gap-2 text-xs text-ink-muted">
-          <Loader2 className="w-4 h-4 animate-spin text-brand-teal" /> Loading live website settings...
+          <Loader2 className="w-4 h-4 animate-spin text-brand-gold" /> Loading live website settings...
         </div>
       ) : (
         <div className="space-y-6">
@@ -291,7 +291,7 @@ export default function WebsiteBrandCmsPage() {
             {/* 1. Brand Identity & Logo */}
             <section className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-5">
               <div className="flex items-center gap-2 border-b border-surface-border pb-3">
-                <Palette className="w-5 h-5 text-brand-teal" />
+                <Palette className="w-5 h-5 text-brand-gold" />
                 <h2 className="font-bold text-base text-brand-navy">1. Brand Name &amp; Logo</h2>
               </div>
 
@@ -315,7 +315,7 @@ export default function WebsiteBrandCmsPage() {
                     )}
 
                     <div className="flex flex-wrap justify-center gap-2">
-                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-teal text-ink-inverse text-xs font-bold hover:bg-brand-teal-hover transition">
+                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition">
                         {uploading === 'logo' ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : (
@@ -404,7 +404,7 @@ export default function WebsiteBrandCmsPage() {
             {/* 2. Homepage Hero & Section Texts */}
             <section className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-2 border-b border-surface-border pb-3">
-                <Type className="w-5 h-5 text-brand-teal" />
+                <Type className="w-5 h-5 text-brand-gold" />
                 <h2 className="font-bold text-base text-brand-navy">2. Homepage Texts &amp; Hero Banner</h2>
               </div>
 
@@ -489,7 +489,7 @@ export default function WebsiteBrandCmsPage() {
 
                 <div className="sm:col-span-2 space-y-1">
                   <label className="text-[11px] font-bold uppercase text-ink-muted flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-brand-teal" /> Hero Background Image
+                    <ImageIcon className="w-3.5 h-3.5 text-brand-gold" /> Hero Background Image
                   </label>
                   <div className="flex flex-wrap gap-2">
                     <input
@@ -497,9 +497,9 @@ export default function WebsiteBrandCmsPage() {
                       required
                       value={form.heroImageUrl}
                       onChange={(e) => setForm({ ...form, heroImageUrl: e.target.value })}
-                      className="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+                      className="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
                     />
-                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-teal-subtle border border-brand-teal/30 text-xs font-bold text-brand-teal hover:bg-brand-teal hover:text-ink-inverse transition">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{uploading === 'hero' ? 'Uploading...' : 'Upload Hero Photo'}</span>
                       <input
@@ -527,7 +527,7 @@ export default function WebsiteBrandCmsPage() {
                         value={card.title}
                         onChange={(e) => updateHighlight(idx, 'title', e.target.value)}
                         placeholder={`Highlight #${idx + 1} Title`}
-                        className="w-full px-3 py-2 rounded-lg border border-surface-border bg-surface-card text-xs font-bold text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                        className="w-full px-3 py-2 rounded-lg border border-surface-border bg-surface-card text-xs font-bold text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                       />
                       <input
                         type="text"
@@ -535,7 +535,7 @@ export default function WebsiteBrandCmsPage() {
                         value={card.description}
                         onChange={(e) => updateHighlight(idx, 'description', e.target.value)}
                         placeholder={`Highlight #${idx + 1} Description`}
-                        className="w-full px-3 py-2 rounded-lg border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                        className="w-full px-3 py-2 rounded-lg border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                       />
                     </div>
                   ))}
@@ -546,7 +546,7 @@ export default function WebsiteBrandCmsPage() {
             {/* 3. Corporate Contact Details, Location & Footer */}
             <section className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-2 border-b border-surface-border pb-3">
-                <Phone className="w-5 h-5 text-brand-teal" />
+                <Phone className="w-5 h-5 text-brand-gold" />
                 <h2 className="font-bold text-base text-brand-navy">
                   3. Contact Numbers, HQ Location &amp; Footer Copy
                 </h2>
@@ -594,7 +594,7 @@ export default function WebsiteBrandCmsPage() {
 
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold uppercase text-ink-muted flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-brand-teal" /> Corporate HQ Location / Address
+                    <MapPin className="w-3.5 h-3.5 text-brand-gold" /> Corporate HQ Location / Address
                   </label>
                   <input
                     type="text"
@@ -652,7 +652,7 @@ export default function WebsiteBrandCmsPage() {
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-3">
               <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-brand-teal" />
+                <Building2 className="w-5 h-5 text-brand-gold" />
                 <h2 className="font-bold text-base text-brand-navy">
                   4. Edit Individual Branch Images, Phone, Email &amp; Location
                 </h2>
@@ -664,7 +664,7 @@ export default function WebsiteBrandCmsPage() {
                   const found = branches.find((b) => b.id === e.target.value);
                   if (found) selectBranch(found);
                 }}
-                className="px-3.5 py-2 rounded-xl border border-surface-border text-xs font-bold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                className="px-3.5 py-2 rounded-xl border border-surface-border text-xs font-bold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
               >
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -747,7 +747,7 @@ export default function WebsiteBrandCmsPage() {
               {/* Branch Cover / Hero Image */}
               <div className="sm:col-span-2 pt-3 border-t border-surface-border space-y-3">
                 <label className="text-[11px] font-bold uppercase text-ink-muted flex items-center gap-1.5">
-                  <ImageIcon className="w-3.5 h-3.5 text-brand-teal" /> Branch Cover / Hero Image
+                  <ImageIcon className="w-3.5 h-3.5 text-brand-gold" /> Branch Cover / Hero Image
                 </label>
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                   <div className="md:col-span-4">
@@ -766,7 +766,7 @@ export default function WebsiteBrandCmsPage() {
                       placeholder="https://... or /hero-main.jpg"
                       className={FIELD_XS_CLASS}
                     />
-                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-teal text-ink-inverse text-xs font-bold hover:bg-brand-teal-hover transition">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition">
                       {uploading === 'branchHero' ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
@@ -792,7 +792,7 @@ export default function WebsiteBrandCmsPage() {
                   <label className="text-[11px] font-bold uppercase text-ink-muted">
                     Branch Photo Gallery ({branchForm.galleryImages.length} photos)
                   </label>
-                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-teal-subtle border border-brand-teal/30 text-xs font-bold text-brand-teal hover:bg-brand-teal hover:text-ink-inverse transition">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition">
                     {uploading === 'branchGallery' ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
@@ -814,7 +814,7 @@ export default function WebsiteBrandCmsPage() {
                     value={newGalleryUrl}
                     onChange={(e) => setNewGalleryUrl(e.target.value)}
                     placeholder="Or paste an image URL to add to gallery..."
-                    className="flex-1 px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+                    className="flex-1 px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
                   />
                   <button
                     type="button"
@@ -850,7 +850,7 @@ export default function WebsiteBrandCmsPage() {
                             onClick={() =>
                               setBranchForm((prev) => ({ ...prev, heroImage: imgUrl }))
                             }
-                            className="text-[10px] font-bold text-brand-teal hover:underline"
+                            className="text-[10px] font-bold text-brand-gold hover:underline"
                           >
                             Set Cover
                           </button>

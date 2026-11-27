@@ -23,7 +23,7 @@ import {
 import { formatNaira } from '@/lib/utils';
 
 const INPUT_CLASS =
-  'px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition';
+  'px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition';
 
 function getToday(): string {
   return new Date().toISOString().slice(0, 10);
@@ -180,7 +180,7 @@ export default function FrontDeskDashboardPage() {
           <select
             value={branchId}
             onChange={(e) => setBranchId(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+            className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
           >
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
@@ -193,7 +193,7 @@ export default function FrontDeskDashboardPage() {
         <div
           className={`p-3.5 rounded-xl text-xs font-medium border ${
             feedback.type === 'ok'
-              ? 'bg-brand-teal-subtle border-brand-teal/30 text-brand-navy'
+              ? 'bg-brand-gold-subtle border-brand-gold/40 text-brand-navy'
               : 'bg-red-50 border-red-200 text-red-700'
           }`}
         >
@@ -216,8 +216,8 @@ export default function FrontDeskDashboardPage() {
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
                 tab === t.id
-                  ? 'bg-brand-teal text-ink-inverse shadow-sm'
-                  : 'bg-surface-card border border-surface-border text-ink-muted hover:border-brand-teal hover:text-brand-navy'
+                  ? 'bg-brand-gold text-ink-inverse shadow-sm'
+                  : 'bg-surface-card border border-surface-border text-ink-muted hover:border-brand-gold hover:text-brand-navy'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -229,18 +229,18 @@ export default function FrontDeskDashboardPage() {
 
       {loading ? (
         <div className="py-12 flex items-center justify-center gap-2 text-xs text-ink-muted">
-          <Loader2 className="w-4 h-4 animate-spin text-brand-teal" /> Syncing front desk...
+          <Loader2 className="w-4 h-4 animate-spin text-brand-gold" /> Syncing front desk...
         </div>
       ) : tab === 'checkin' ? (
         <section className="space-y-4">
           <div className="relative max-w-md">
-            <Search className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-brand-gold absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search booking_ref (e.g. DMT-2026-...) or guest name"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-card border border-surface-border text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-card border border-surface-border text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
             />
           </div>
 
@@ -262,7 +262,7 @@ export default function FrontDeskDashboardPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-bold text-sm text-brand-navy">{b.bookingRef}</span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-teal-subtle text-brand-teal">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-gold-subtle text-brand-gold border border-brand-gold/30">
                           {b.paymentStatus}
                         </span>
                       </div>
@@ -279,7 +279,7 @@ export default function FrontDeskDashboardPage() {
                         onChange={(e) =>
                           setRoomPickMap((prev) => ({ ...prev, [b.id]: e.target.value }))
                         }
-                        className="px-3 py-2.5 rounded-xl border border-surface-border text-xs bg-surface-card text-ink-primary min-w-[200px] focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                        className="px-3 py-2.5 rounded-xl border border-surface-border text-xs bg-surface-card text-ink-primary min-w-[200px] focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                       >
                         <option value="">
                           {eligibleRooms.length > 0
@@ -381,14 +381,14 @@ export default function FrontDeskDashboardPage() {
                 required
                 value={wCheckIn}
                 onChange={(e) => setWCheckIn(e.target.value)}
-                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
               />
               <input
                 type="date"
                 required
                 value={wCheckOut}
                 onChange={(e) => setWCheckOut(e.target.value)}
-                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
               />
             </div>
 

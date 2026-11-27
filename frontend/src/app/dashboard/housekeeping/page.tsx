@@ -60,7 +60,7 @@ export default function HousekeepingDashboardPage() {
             className={`w-11 h-11 rounded-2xl flex items-center justify-center ${
               (data?.pendingCount ?? 0) > 0
                 ? 'bg-brand-gold-subtle text-brand-gold border border-brand-gold/40 animate-pulse'
-                : 'bg-brand-teal-subtle text-brand-teal'
+                : 'bg-brand-navy/5 text-brand-navy border border-surface-border'
             }`}
           >
             <BellRing className="w-5 h-5" />
@@ -78,7 +78,7 @@ export default function HousekeepingDashboardPage() {
         <button
           type="button"
           onClick={loadQueue}
-          className="p-2.5 rounded-xl border border-surface-border text-brand-teal hover:bg-brand-teal-subtle hover:border-brand-teal transition"
+          className="p-2.5 rounded-xl border border-surface-border text-brand-navy hover:bg-brand-gold-subtle hover:border-brand-gold transition"
           title="Refresh Queue"
         >
           <RefreshCw className="w-4 h-4" />
@@ -86,18 +86,18 @@ export default function HousekeepingDashboardPage() {
       </div>
 
       {feedback && (
-        <div className="p-3.5 rounded-xl bg-brand-teal-subtle border border-brand-teal/30 text-brand-navy text-xs font-medium">
+        <div className="p-3.5 rounded-xl bg-brand-gold-subtle border border-brand-gold/40 text-brand-navy text-xs font-medium">
           {feedback}
         </div>
       )}
 
       {loading ? (
         <div className="py-12 flex items-center justify-center gap-2 text-xs text-ink-muted">
-          <Loader2 className="w-4 h-4 animate-spin text-brand-teal" /> Loading cleaning queue...
+          <Loader2 className="w-4 h-4 animate-spin text-brand-gold" /> Loading cleaning queue...
         </div>
       ) : (data?.queue ?? []).length === 0 ? (
         <div className="bg-surface-card rounded-2xl border border-surface-border p-10 text-center space-y-2 shadow-sm">
-          <Sparkles className="w-8 h-8 text-brand-teal mx-auto" />
+          <Sparkles className="w-8 h-8 text-brand-gold mx-auto" />
           <div className="font-bold text-sm text-brand-navy">All Rooms Sparkling Clean!</div>
           <p className="text-xs text-ink-muted">
             New turnover alerts will appear here immediately after guest check-out.
@@ -131,7 +131,7 @@ export default function HousekeepingDashboardPage() {
                 type="button"
                 disabled={cleaningId === item.id}
                 onClick={() => handleMarkCleaned(item.id, item.room.roomNumber)}
-                className="w-full min-h-[52px] rounded-xl bg-brand-teal text-ink-inverse font-bold text-sm hover:bg-brand-teal-hover disabled:opacity-50 transition flex items-center justify-center gap-2"
+                className="w-full min-h-[52px] rounded-xl bg-brand-navy text-ink-inverse font-bold text-sm hover:bg-brand-navy-hover disabled:opacity-50 transition flex items-center justify-center gap-2"
               >
                 {cleaningId === item.id ? (
                   <Loader2 className="w-5 h-5 animate-spin" />

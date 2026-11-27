@@ -109,7 +109,7 @@ export function DashboardShell({
   if (loading || !user || !staffProfile || !allowedRoles.includes(staffProfile.role)) {
     return (
       <div className="min-h-screen bg-surface-canvas flex flex-col items-center justify-center gap-3 text-brand-navy">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-teal" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-gold" />
         <span className="text-xs font-semibold uppercase tracking-widest text-ink-muted">
           Verifying Workspace Clearance...
         </span>
@@ -187,7 +187,7 @@ export function DashboardShell({
                     : 'text-ink-muted hover:bg-surface-canvas hover:text-brand-navy'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${active ? 'text-brand-teal-subtle' : 'text-brand-teal'}`} />
+                <Icon className={`w-4 h-4 ${active ? 'text-brand-gold-subtle' : 'text-brand-gold'}`} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -200,7 +200,7 @@ export function DashboardShell({
               <div className="text-xs font-bold text-ink-primary truncate">
                 {staffProfile.fullName}
               </div>
-              <div className="text-[11px] text-brand-teal font-semibold truncate">
+              <div className="text-[11px] text-brand-gold font-semibold truncate">
                 {ROLE_LABELS[staffProfile.role]}
               </div>
             </div>

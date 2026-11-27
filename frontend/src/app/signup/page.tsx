@@ -61,7 +61,7 @@ export default function CustomerSignupPage() {
         <div className="text-center space-y-2.5">
           <Link
             href="/"
-            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-surface-card border border-brand-gold/40 font-serif font-bold text-2xl text-brand-navy shadow-md overflow-hidden hover:border-brand-teal transition"
+            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-surface-card border border-brand-gold/40 font-serif font-bold text-2xl text-brand-navy shadow-md overflow-hidden hover:border-brand-gold transition"
           >
             {settings.logoUrl ? (
               <img
@@ -92,8 +92,8 @@ export default function CustomerSignupPage() {
           )}
 
           {successMsg && (
-            <div className="p-3.5 rounded-xl bg-brand-teal-subtle border border-brand-teal/30 text-brand-navy text-xs flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-brand-teal flex-shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-brand-gold-subtle border border-brand-gold/40 text-brand-navy text-xs flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-brand-gold flex-shrink-0 mt-0.5" />
               <span>{successMsg}</span>
             </div>
           )}
@@ -104,14 +104,14 @@ export default function CustomerSignupPage() {
                 Full Name
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-brand-gold absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Amina Mohammed"
-                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
                 />
               </div>
             </div>
@@ -121,14 +121,14 @@ export default function CustomerSignupPage() {
                 Phone / WhatsApp
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Phone className="w-4 h-4 text-brand-gold absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="tel"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+234 803 000 0000"
-                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
                 />
               </div>
             </div>
@@ -138,14 +138,14 @@ export default function CustomerSignupPage() {
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-brand-gold absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="guest@example.com"
-                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
                 />
               </div>
             </div>
@@ -155,7 +155,7 @@ export default function CustomerSignupPage() {
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-brand-gold absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
@@ -163,7 +163,7 @@ export default function CustomerSignupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
                 />
               </div>
             </div>
@@ -191,7 +191,7 @@ export default function CustomerSignupPage() {
             Already have an account?{' '}
             <Link
               href="/login"
-              className="text-brand-teal hover:text-brand-teal-hover font-semibold hover:underline"
+              className="text-brand-gold hover:text-brand-gold-hover font-semibold hover:underline"
             >
               Sign in here
             </Link>

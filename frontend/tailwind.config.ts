@@ -12,14 +12,12 @@ const config: Config = {
         brand: {
           navy: '#091E32',
           'navy-hover': '#0E2D4A',
-          teal: '#127A82',
-          'teal-hover': '#0E6269',
-          'teal-subtle': '#E7F4F5',
-          gold: '#9E7328',
-          'gold-subtle': '#F6F0E4',
+          gold: '#A67C37',
+          'gold-hover': '#8C662B',
+          'gold-subtle': '#F7F1E5',
         },
         surface: {
-          canvas: '#F7F7F9',
+          canvas: '#F8F9FA',
           card: '#FFFFFF',
           border: '#E2E6EC',
         },

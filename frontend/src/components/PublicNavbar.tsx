@@ -40,20 +40,20 @@ export function PublicNavbar() {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-surface-canvas/85">
-          <Link href="/" className="hover:text-ink-inverse hover:underline underline-offset-4 decoration-brand-teal transition">
+          <Link href="/" className="hover:text-ink-inverse hover:underline underline-offset-4 decoration-brand-gold transition">
             Destinations
           </Link>
-          <Link href="/branches/damaturu" className="hover:text-ink-inverse hover:underline underline-offset-4 decoration-brand-teal transition">
+          <Link href="/branches/damaturu" className="hover:text-ink-inverse hover:underline underline-offset-4 decoration-brand-gold transition">
             Damaturu
           </Link>
-          <Link href="/branches/gombe" className="hover:text-ink-inverse hover:underline underline-offset-4 decoration-brand-teal transition">
+          <Link href="/branches/gombe" className="hover:text-ink-inverse hover:underline underline-offset-4 decoration-brand-gold transition">
             Gombe
           </Link>
-          <Link href="/manage-booking" className="hover:text-ink-inverse hover:underline underline-offset-4 decoration-brand-teal transition inline-flex items-center gap-1">
-            <Search className="w-3.5 h-3.5 text-brand-teal-subtle" /> Manage Bookings
+          <Link href="/manage-booking" className="hover:text-ink-inverse hover:underline underline-offset-4 decoration-brand-gold transition inline-flex items-center gap-1">
+            <Search className="w-3.5 h-3.5 text-brand-gold-subtle" /> Manage Bookings
           </Link>
           {user && !staffProfile && (
-            <Link href="/my-bookings" className="hover:text-ink-inverse transition">
+            <Link href="/my-bookings" className="hover:text-ink-inverse hover:underline underline-offset-4 decoration-brand-gold transition">
               My Stays
             </Link>
           )}
@@ -64,24 +64,24 @@ export function PublicNavbar() {
           {user ? (
             <Link
               href={staffProfile ? defaultDashboard : '/my-bookings'}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-teal text-ink-inverse text-xs font-bold hover:bg-brand-teal-hover transition shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-card text-brand-navy text-xs font-bold hover:bg-brand-gold-subtle border border-brand-gold/40 transition shadow-sm"
             >
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4 text-brand-gold" />
               <span>{staffProfile ? 'Staff Portal' : 'My Account'}</span>
             </Link>
           ) : (
             <>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/20 text-xs font-semibold text-ink-inverse hover:bg-brand-navy-hover transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/25 text-xs font-semibold text-ink-inverse hover:border-brand-gold hover:bg-brand-navy-hover transition"
               >
                 <LogIn className="w-3.5 h-3.5" /> Sign In
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-teal text-ink-inverse text-xs font-bold hover:bg-brand-teal-hover transition shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-card text-brand-navy text-xs font-bold hover:bg-brand-gold-subtle border border-brand-gold/40 transition shadow-sm"
               >
-                <UserPlus className="w-3.5 h-3.5" /> Guest Sign Up
+                <UserPlus className="w-3.5 h-3.5 text-brand-gold" /> Guest Sign Up
               </Link>
             </>
           )}
@@ -121,7 +121,7 @@ export function PublicNavbar() {
               <Link
                 href={staffProfile ? defaultDashboard : '/my-bookings'}
                 onClick={() => setOpen(false)}
-                className="col-span-2 py-3 text-center rounded-xl bg-brand-teal text-ink-inverse text-xs font-bold"
+                className="col-span-2 py-3 text-center rounded-xl bg-surface-card text-brand-navy border border-brand-gold/40 text-xs font-bold"
               >
                 {staffProfile ? 'Open Staff Portal' : 'View My Bookings'}
               </Link>
@@ -130,14 +130,14 @@ export function PublicNavbar() {
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
-                  className="py-3 text-center rounded-xl border border-white/20 text-xs font-semibold text-ink-inverse"
+                  className="py-3 text-center rounded-xl border border-white/25 text-xs font-semibold text-ink-inverse"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/signup"
                   onClick={() => setOpen(false)}
-                  className="py-3 text-center rounded-xl bg-brand-teal text-ink-inverse text-xs font-bold"
+                  className="py-3 text-center rounded-xl bg-surface-card text-brand-navy border border-brand-gold/40 text-xs font-bold"
                 >
                   Guest Sign Up
                 </Link>

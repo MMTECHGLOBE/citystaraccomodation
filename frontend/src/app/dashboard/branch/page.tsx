@@ -30,7 +30,7 @@ const BRANCH_INVITABLE_ROLES: StaffRole[] = [
 ];
 
 const INPUT_CLASS =
-  'px-3 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition';
+  'px-3 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition';
 
 function BranchManagerContent() {
   const searchParams = useSearchParams();
@@ -207,7 +207,7 @@ function BranchManagerContent() {
           <select
             value={selectedBranchId}
             onChange={(e) => setSelectedBranchId(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-surface-border text-xs font-semibold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+            className="px-3.5 py-2 rounded-xl border border-surface-border text-xs font-semibold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
           >
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name} ({b.state})</option>
@@ -220,7 +220,7 @@ function BranchManagerContent() {
         <div
           className={`p-3.5 rounded-xl text-xs font-medium border ${
             feedback.type === 'ok'
-              ? 'bg-brand-teal-subtle border-brand-teal/30 text-brand-navy'
+              ? 'bg-brand-gold-subtle border-brand-gold/40 text-brand-navy'
               : 'bg-red-50 border-red-200 text-red-700'
           }`}
         >
@@ -251,7 +251,7 @@ function BranchManagerContent() {
           className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3 shadow-sm"
         >
           <h2 className="font-bold text-sm text-brand-navy flex items-center gap-2">
-            <Plus className="w-4 h-4 text-brand-teal" /> Add Room Category
+            <Plus className="w-4 h-4 text-brand-gold" /> Add Room Category
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <input
@@ -295,7 +295,7 @@ function BranchManagerContent() {
           className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3 shadow-sm"
         >
           <h2 className="font-bold text-sm text-brand-navy flex items-center gap-2">
-            <BedDouble className="w-4 h-4 text-brand-teal" /> Add Physical Room Number
+            <BedDouble className="w-4 h-4 text-brand-gold" /> Add Physical Room Number
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select
@@ -347,7 +347,7 @@ function BranchManagerContent() {
               <button
                 type="button"
                 onClick={() => handleQuickRateUpdate(cat)}
-                className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold text-brand-teal hover:border-brand-teal hover:bg-brand-teal-subtle transition"
+                className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold text-brand-navy hover:border-brand-gold hover:bg-brand-gold-subtle transition"
               >
                 Edit Rate
               </button>
@@ -359,9 +359,9 @@ function BranchManagerContent() {
                   key={room.id}
                   className={`p-2.5 rounded-xl border text-xs flex flex-col justify-between gap-2 ${
                     room.status === 'AVAILABLE'
-                      ? 'bg-brand-teal-subtle border-brand-teal/30'
+                      ? 'bg-surface-canvas border-surface-border'
                       : room.status === 'OCCUPIED'
-                      ? 'bg-brand-navy/5 border-brand-navy/25'
+                      ? 'bg-brand-navy/5 border-brand-navy/30'
                       : room.status === 'DIRTY'
                       ? 'bg-brand-gold-subtle border-brand-gold/40'
                       : 'bg-red-50 border-red-200'
@@ -372,11 +372,11 @@ function BranchManagerContent() {
                     <div
                       className={`text-[10px] font-bold uppercase ${
                         room.status === 'AVAILABLE'
-                          ? 'text-brand-teal'
+                          ? 'text-brand-gold'
                           : room.status === 'OCCUPIED'
                           ? 'text-brand-navy'
                           : room.status === 'DIRTY'
-                          ? 'text-brand-gold'
+                          ? 'text-brand-gold-hover'
                           : 'text-red-700'
                       }`}
                     >
@@ -387,9 +387,9 @@ function BranchManagerContent() {
                     <button
                       type="button"
                       onClick={() => handleToggleMaintenance(room)}
-                      className="inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-surface-card border border-surface-border text-[10px] font-semibold text-ink-primary hover:border-brand-teal hover:text-brand-teal transition"
+                      className="inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-surface-card border border-surface-border text-[10px] font-semibold text-ink-primary hover:border-brand-gold hover:text-brand-navy transition"
                     >
-                      <Wrench className="w-3 h-3" />
+                      <Wrench className="w-3 h-3 text-brand-gold" />
                       {room.status === 'MAINTENANCE' ? 'Restore' : 'Maint.'}
                     </button>
                   )}
@@ -403,7 +403,7 @@ function BranchManagerContent() {
       {/* Branch Staff Manager */}
       <section className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-4 shadow-sm">
         <h2 className="font-bold text-sm text-brand-navy flex items-center gap-2">
-          <UserPlus className="w-4 h-4 text-brand-teal" /> Branch Staff &amp; Department Access
+          <UserPlus className="w-4 h-4 text-brand-gold" /> Branch Staff &amp; Department Access
         </h2>
 
         <form onSubmit={handleInviteStaff} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
@@ -454,7 +454,7 @@ function BranchManagerContent() {
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
                     m.isActive
                       ? 'bg-red-50 text-red-700 hover:bg-red-100'
-                      : 'bg-brand-teal-subtle text-brand-teal hover:bg-brand-teal hover:text-ink-inverse'
+                      : 'bg-brand-gold-subtle text-brand-navy hover:bg-brand-navy hover:text-ink-inverse'
                   }`}
                 >
                   {m.isActive ? <><UserX className="w-3 h-3" /> Revoke</> : <><UserCheck className="w-3 h-3" /> Activate</>}
@@ -472,7 +472,7 @@ export default function BranchManagerDashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-teal">
+        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-gold">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       }

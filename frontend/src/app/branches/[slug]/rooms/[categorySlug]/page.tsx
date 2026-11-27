@@ -142,13 +142,13 @@ function RoomCategoryCheckoutContent() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-10 space-y-6">
         <Link
           href={`/branches/${slug}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-teal hover:text-brand-teal-hover"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-navy hover:text-brand-gold transition"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to {branch?.name || slug}
+          <ArrowLeft className="w-3.5 h-3.5 text-brand-gold" /> Back to {branch?.name || slug}
         </Link>
 
         {loading ? (
-          <div className="py-16 flex items-center justify-center gap-2 text-brand-teal text-sm font-medium">
+          <div className="py-16 flex items-center justify-center gap-2 text-brand-gold text-sm font-medium">
             <Loader2 className="w-5 h-5 animate-spin" /> Loading suite category...
           </div>
         ) : !category || !branch ? (
@@ -156,8 +156,8 @@ function RoomCategoryCheckoutContent() {
             Room category not found.
           </div>
         ) : confirmedBooking ? (
-          <div className="max-w-xl mx-auto rounded-3xl bg-surface-card border border-brand-teal/40 p-6 sm:p-8 space-y-5 text-center shadow-lg">
-            <CheckCircle2 className="w-12 h-12 text-brand-teal mx-auto" />
+          <div className="max-w-xl mx-auto rounded-3xl bg-surface-card border border-brand-gold/40 p-6 sm:p-8 space-y-5 text-center shadow-lg">
+            <CheckCircle2 className="w-12 h-12 text-brand-gold mx-auto" />
             <div className="space-y-1">
               <h1 className="font-serif text-2xl font-bold text-brand-navy">
                 Reservation Confirmed!
@@ -203,7 +203,7 @@ function RoomCategoryCheckoutContent() {
               </Link>
               <Link
                 href={`/branches/${slug}`}
-                className="flex-1 py-3 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:border-brand-teal transition"
+                className="flex-1 py-3 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:border-brand-gold transition"
               >
                 Back to Branch
               </Link>
@@ -228,7 +228,7 @@ function RoomCategoryCheckoutContent() {
                         type="button"
                         onClick={() => setActiveImage(idx)}
                         className={`w-16 h-12 rounded-lg bg-cover bg-center border-2 flex-shrink-0 ${
-                          idx === activeImage ? 'border-brand-teal' : 'border-transparent opacity-60'
+                          idx === activeImage ? 'border-brand-gold' : 'border-transparent opacity-60'
                         }`}
                         style={{ backgroundImage: `url('${img}')` }}
                       />
@@ -260,12 +260,12 @@ function RoomCategoryCheckoutContent() {
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-ink-primary">
                     <span className="inline-flex items-center gap-1.5 font-medium">
-                      <Users className="w-4 h-4 text-brand-teal" /> Max {category.maxGuests} Guests
+                      <Users className="w-4 h-4 text-brand-gold" /> Max {category.maxGuests} Guests
                     </span>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                         category.isAvailable
-                          ? 'bg-brand-teal-subtle text-brand-teal'
+                          ? 'bg-brand-gold-subtle text-brand-gold border border-brand-gold/30'
                           : 'bg-red-50 text-red-700'
                       }`}
                     >
@@ -297,7 +297,7 @@ function RoomCategoryCheckoutContent() {
               <div className="rounded-2xl bg-surface-card border border-surface-border p-5 space-y-3 shadow-sm">
                 <div className="flex items-center justify-between">
                   <h2 className="font-bold text-sm text-brand-navy flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-brand-teal" /> Live 30-Day Availability
+                    <Calendar className="w-4 h-4 text-brand-gold" /> Live 30-Day Availability
                   </h2>
                   <span className="text-[11px] text-ink-muted">
                     Tap an available date to set check-in
@@ -323,7 +323,7 @@ function RoomCategoryCheckoutContent() {
                             ? 'bg-red-50 border-red-200 text-red-400 line-through cursor-not-allowed'
                             : isSelected
                             ? 'bg-brand-navy text-ink-inverse border-brand-navy font-bold shadow-sm'
-                            : 'bg-surface-canvas border-surface-border text-ink-primary hover:border-brand-teal hover:bg-brand-teal-subtle'
+                            : 'bg-surface-canvas border-surface-border text-ink-primary hover:border-brand-gold hover:bg-brand-gold-subtle'
                         }`}
                       >
                         <div className="text-[11px] font-semibold">{day.date.slice(5)}</div>
@@ -347,7 +347,7 @@ function RoomCategoryCheckoutContent() {
                   <h2 className="font-serif text-xl font-bold text-brand-navy">
                     Reserve {category.name}
                   </h2>
-                  <ShieldCheck className="w-5 h-5 text-brand-teal" />
+                  <ShieldCheck className="w-5 h-5 text-brand-gold" />
                 </div>
 
                 {error && (
@@ -375,7 +375,7 @@ function RoomCategoryCheckoutContent() {
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="Guest Full Name"
-                    className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                    className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                   />
                   <input
                     type="email"
@@ -383,7 +383,7 @@ function RoomCategoryCheckoutContent() {
                     value={guestEmail}
                     onChange={(e) => setGuestEmail(e.target.value)}
                     placeholder="Email Address (for booking receipt)"
-                    className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                    className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input
@@ -392,14 +392,14 @@ function RoomCategoryCheckoutContent() {
                       value={guestPhone}
                       onChange={(e) => setGuestPhone(e.target.value)}
                       placeholder="Phone Number (+234...)"
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                     />
                     <input
                       type="tel"
                       value={whatsappNumber}
                       onChange={(e) => setWhatsappNumber(e.target.value)}
                       placeholder="WhatsApp (optional)"
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
                     />
                   </div>
                 </div>
@@ -415,11 +415,11 @@ function RoomCategoryCheckoutContent() {
                       onClick={() => setPaymentMethod('PAYSTACK')}
                       className={`p-3 rounded-xl border text-left text-xs transition ${
                         paymentMethod === 'PAYSTACK'
-                          ? 'bg-brand-teal-subtle border-brand-teal text-brand-navy font-bold'
-                          : 'bg-surface-canvas border-surface-border text-ink-muted hover:border-brand-teal'
+                          ? 'bg-brand-gold-subtle border-brand-gold text-brand-navy font-bold shadow-xs'
+                          : 'bg-surface-canvas border-surface-border text-ink-muted hover:border-brand-gold'
                       }`}
                     >
-                      <CreditCard className="w-4 h-4 text-brand-teal mb-1" />
+                      <CreditCard className="w-4 h-4 text-brand-gold mb-1" />
                       <div>Pay Online</div>
                       <div className="text-[10px] text-ink-muted font-normal">
                         Paystack (10-min hold)
@@ -431,11 +431,11 @@ function RoomCategoryCheckoutContent() {
                         onClick={() => setPaymentMethod('PAY_AT_HOTEL')}
                         className={`p-3 rounded-xl border text-left text-xs transition ${
                           paymentMethod === 'PAY_AT_HOTEL'
-                            ? 'bg-brand-teal-subtle border-brand-teal text-brand-navy font-bold'
-                            : 'bg-surface-canvas border-surface-border text-ink-muted hover:border-brand-teal'
+                            ? 'bg-brand-gold-subtle border-brand-gold text-brand-navy font-bold shadow-xs'
+                            : 'bg-surface-canvas border-surface-border text-ink-muted hover:border-brand-gold'
                         }`}
                       >
-                        <CheckCircle2 className="w-4 h-4 text-brand-teal mb-1" />
+                        <CheckCircle2 className="w-4 h-4 text-brand-gold mb-1" />
                         <div>Pay at Hotel</div>
                         <div className="text-[10px] text-ink-muted font-normal">
                           Cash / POS on arrival
@@ -494,7 +494,7 @@ export default function RoomCategoryCheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-teal">
+        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-gold">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       }

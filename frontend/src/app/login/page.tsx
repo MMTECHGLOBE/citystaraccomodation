@@ -63,7 +63,7 @@ export default function UnifiedLoginPage() {
         <div className="text-center space-y-2.5">
           <Link
             href="/"
-            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-surface-card border border-brand-gold/40 font-serif font-bold text-2xl text-brand-navy shadow-md overflow-hidden hover:border-brand-teal transition"
+            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-surface-card border border-brand-gold/40 font-serif font-bold text-2xl text-brand-navy shadow-md overflow-hidden hover:border-brand-gold transition"
           >
             {settings.logoUrl ? (
               <img
@@ -99,7 +99,7 @@ export default function UnifiedLoginPage() {
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-brand-gold absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
@@ -107,7 +107,7 @@ export default function UnifiedLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@travelviewhotel.com"
-                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
                 />
               </div>
             </div>
@@ -117,7 +117,7 @@ export default function UnifiedLoginPage() {
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-brand-gold absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
@@ -125,7 +125,7 @@ export default function UnifiedLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
                 />
               </div>
             </div>
@@ -158,7 +158,7 @@ export default function UnifiedLoginPage() {
               New guest?{' '}
               <Link
                 href="/signup"
-                className="text-brand-teal hover:text-brand-teal-hover font-semibold hover:underline"
+                className="text-brand-gold hover:text-brand-gold-hover font-semibold hover:underline"
               >
                 Create a guest account
               </Link>

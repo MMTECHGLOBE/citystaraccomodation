@@ -24,21 +24,21 @@ export default function KitchenDashboardPage() {
         </div>
         <div className="bg-surface-card rounded-2xl border border-surface-border p-5 shadow-sm space-y-1">
           <div className="text-[11px] uppercase font-bold text-ink-muted">Assigned Department</div>
-          <div className="text-lg font-bold text-brand-teal">
+          <div className="text-lg font-bold text-brand-gold">
             {staffProfile?.department?.name || (staffProfile ? ROLE_LABELS[staffProfile.role] : 'Kitchen')}
           </div>
         </div>
         <div className="bg-surface-card rounded-2xl border border-surface-border p-5 shadow-sm space-y-1">
           <div className="text-[11px] uppercase font-bold text-ink-muted">Active Shift Officer</div>
           <div className="text-lg font-bold text-brand-navy flex items-center gap-2">
-            <Clock className="w-4 h-4 text-brand-teal" /> {staffProfile?.fullName}
+            <Clock className="w-4 h-4 text-brand-gold" /> {staffProfile?.fullName}
           </div>
         </div>
       </div>
 
       <div className="bg-surface-card rounded-2xl border border-surface-border p-6 space-y-3 shadow-sm">
         <div className="flex items-center gap-2 text-brand-navy font-bold text-sm">
-          <ChefHat className="w-5 h-5 text-brand-teal" />
+          <ChefHat className="w-5 h-5 text-brand-gold" />
           <span>Department Module Mounted &amp; Branch-Isolated</span>
         </div>
         <p className="text-xs text-ink-muted leading-relaxed">
@@ -46,7 +46,7 @@ export default function KitchenDashboardPage() {
           to your assigned branch. Phase 2 F&amp;B POS orders, kitchen prep tickets, and store
           procurement requisitions mount directly inside this shell without modifying RBAC or routing.
         </p>
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-teal bg-brand-teal-subtle border border-brand-teal/25 px-3 py-1.5 rounded-lg">
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-gold bg-brand-gold-subtle border border-brand-gold/30 px-3 py-1.5 rounded-lg">
           <ShieldCheck className="w-4 h-4" /> Branch Scope Verified
         </div>
       </div>

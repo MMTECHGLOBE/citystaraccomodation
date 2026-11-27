@@ -41,7 +41,7 @@ function PaymentCallbackContent() {
         <div className="w-full max-w-md rounded-3xl bg-surface-card border border-surface-border p-8 text-center space-y-4 shadow-lg">
           {status === 'verifying' && (
             <>
-              <Loader2 className="w-10 h-10 text-brand-teal animate-spin mx-auto" />
+              <Loader2 className="w-10 h-10 text-brand-gold animate-spin mx-auto" />
               <h1 className="font-serif text-xl font-bold text-brand-navy">
                 Verifying Paystack Payment...
               </h1>
@@ -53,7 +53,7 @@ function PaymentCallbackContent() {
 
           {status === 'success' && (
             <>
-              <CheckCircle2 className="w-12 h-12 text-brand-teal mx-auto" />
+              <CheckCircle2 className="w-12 h-12 text-brand-gold mx-auto" />
               <h1 className="font-serif text-2xl font-bold text-brand-navy">
                 Payment Verified &amp; Confirmed!
               </h1>
@@ -86,7 +86,7 @@ function PaymentCallbackContent() {
               <p className="text-xs text-red-700">{errorMsg}</p>
               <Link
                 href="/"
-                className="block w-full py-3 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:border-brand-teal"
+                className="block w-full py-3 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:border-brand-gold"
               >
                 Return Home
               </Link>
@@ -103,7 +103,7 @@ export default function PaymentCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-teal">
+        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-gold">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       }

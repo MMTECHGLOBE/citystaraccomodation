@@ -86,10 +86,10 @@ function BranchDetailContent() {
               {branch && (
                 <div className="flex flex-wrap gap-4 mt-2 text-xs text-surface-canvas/90">
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-brand-teal-subtle" /> {branch.address}
+                    <MapPin className="w-3.5 h-3.5 text-brand-gold-subtle" /> {branch.address}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-brand-teal-subtle" /> {branch.phone}
+                    <Phone className="w-3.5 h-3.5 text-brand-gold-subtle" /> {branch.phone}
                   </span>
                 </div>
               )}
@@ -110,12 +110,12 @@ function BranchDetailContent() {
 
             <div className="space-y-1">
               <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
-                <Users className="w-3 h-3 text-brand-teal" /> Guests
+                <Users className="w-3 h-3 text-brand-gold" /> Guests
               </label>
               <select
                 value={guests}
                 onChange={(e) => setGuests(Number(e.target.value))}
-                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
+                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
               >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
@@ -149,7 +149,7 @@ function BranchDetailContent() {
           </div>
 
           {loading ? (
-            <div className="py-12 flex items-center justify-center gap-2 text-brand-teal text-sm font-medium">
+            <div className="py-12 flex items-center justify-center gap-2 text-brand-gold text-sm font-medium">
               <Loader2 className="w-5 h-5 animate-spin" /> Checking real-time inventory...
             </div>
           ) : categories.length === 0 ? (
@@ -161,7 +161,7 @@ function BranchDetailContent() {
               {categories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="rounded-2xl overflow-hidden bg-surface-card border border-surface-border flex flex-col justify-between shadow-sm hover:border-brand-teal hover:shadow-lg transition-all duration-300"
+                  className="rounded-2xl overflow-hidden bg-surface-card border border-surface-border flex flex-col justify-between shadow-sm hover:border-brand-gold hover:shadow-lg transition-all duration-300"
                 >
                   <div>
                     <div
@@ -173,7 +173,7 @@ function BranchDetailContent() {
                       <span
                         className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-sm ${
                           cat.isAvailable
-                            ? 'bg-brand-teal text-ink-inverse'
+                            ? 'bg-brand-gold-subtle text-brand-gold border border-brand-gold/40'
                             : 'bg-red-600 text-ink-inverse'
                         }`}
                       >
@@ -213,7 +213,7 @@ function BranchDetailContent() {
 
                   <div className="px-5 pb-5 pt-2 flex items-center justify-between gap-3 border-t border-surface-border/60">
                     <span className="text-[11px] text-ink-muted inline-flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5 text-brand-teal" /> Up to {cat.maxGuests} guests
+                      <Users className="w-3.5 h-3.5 text-brand-gold" /> Up to {cat.maxGuests} guests
                     </span>
 
                     <Link
@@ -221,7 +221,7 @@ function BranchDetailContent() {
                       className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
                         cat.isAvailable
                           ? 'bg-brand-navy text-ink-inverse hover:bg-brand-navy-hover shadow-sm'
-                          : 'bg-surface-canvas text-ink-muted border border-surface-border hover:border-brand-teal hover:text-brand-teal'
+                          : 'bg-surface-canvas text-ink-muted border border-surface-border hover:border-brand-gold hover:text-brand-navy'
                       }`}
                     >
                       <span>{cat.isAvailable ? 'Book Now' : 'Other Dates'}</span>
@@ -298,7 +298,7 @@ export default function BranchDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-teal">
+        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-gold">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       }

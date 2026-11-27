@@ -50,7 +50,7 @@ export default function MyBookingsPage() {
         </div>
 
         {loading || authLoading ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-brand-teal text-sm">
+          <div className="py-12 flex items-center justify-center gap-2 text-brand-gold text-sm">
             <Loader2 className="w-5 h-5 animate-spin" /> Loading bookings...
           </div>
         ) : !user ? (
@@ -67,7 +67,7 @@ export default function MyBookingsPage() {
               </Link>
               <Link
                 href="/manage-booking"
-                className="px-5 py-2.5 rounded-xl border border-surface-border text-xs font-semibold text-brand-teal hover:border-brand-teal transition"
+                className="px-5 py-2.5 rounded-xl border border-surface-border text-xs font-semibold text-brand-navy hover:border-brand-gold hover:bg-brand-gold-subtle transition"
               >
                 Manage Bookings
               </Link>
@@ -76,7 +76,7 @@ export default function MyBookingsPage() {
         ) : bookings.length === 0 ? (
           <div className="rounded-2xl bg-surface-card border border-surface-border p-8 text-center text-sm text-ink-muted shadow-sm">
             No reservations found yet.{' '}
-            <Link href="/" className="text-brand-teal font-semibold underline">
+            <Link href="/" className="text-brand-gold font-semibold underline hover:text-brand-gold-hover">
               Explore branches
             </Link>
             .
@@ -106,7 +106,7 @@ export default function MyBookingsPage() {
                   <div className="text-base font-bold text-brand-navy">
                     {formatNaira(b.totalAmount)}
                   </div>
-                  <div className="text-[11px] text-brand-teal font-semibold">{b.paymentStatus}</div>
+                  <div className="text-[11px] text-brand-gold font-semibold">{b.paymentStatus}</div>
                 </div>
               </div>
             ))}

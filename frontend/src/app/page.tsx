@@ -125,7 +125,7 @@ export default function HomePage() {
             {/* Animated Custom Destination Branch Selector (Defaults to None) */}
             <div className="space-y-1 relative" ref={dropdownRef}>
               <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-brand-teal" /> Destination Branch
+                <MapPin className="w-3 h-3 text-brand-gold" /> Destination Branch
               </label>
 
               <button
@@ -140,10 +140,10 @@ export default function HomePage() {
                   branchAttention
                     ? 'animate-shake-attention border-red-500 bg-red-50'
                     : branchMenuOpen
-                    ? 'border-brand-teal ring-2 ring-brand-teal/20 bg-surface-card'
+                    ? 'border-brand-gold ring-2 ring-brand-gold/25 bg-surface-card'
                     : !selectedBranch
-                    ? 'border-brand-teal/60 hover:border-brand-teal animate-teal-pulse'
-                    : 'border-surface-border hover:border-brand-teal bg-surface-card'
+                    ? 'border-brand-gold/60 hover:border-brand-gold animate-gold-pulse'
+                    : 'border-surface-border hover:border-brand-gold bg-surface-card'
                 }`}
               >
                 <span
@@ -156,7 +156,7 @@ export default function HomePage() {
                     : 'Select a branch...'}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-brand-teal flex-shrink-0 transition-transform duration-300 ${
+                  className={`w-4 h-4 text-brand-gold flex-shrink-0 transition-transform duration-300 ${
                     branchMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -181,12 +181,12 @@ export default function HomePage() {
                     }}
                     className={`w-full px-3 py-2.5 rounded-xl text-left text-xs flex items-center justify-between transition-all ${
                       !selectedSlug
-                        ? 'bg-surface-canvas text-brand-teal font-bold'
+                        ? 'bg-brand-gold-subtle text-brand-navy font-bold'
                         : 'text-ink-muted hover:bg-surface-canvas hover:text-ink-primary'
                     }`}
                   >
                     <span>None (Choose destination)</span>
-                    {!selectedSlug && <Check className="w-3.5 h-3.5 text-brand-teal" />}
+                    {!selectedSlug && <Check className="w-3.5 h-3.5 text-brand-gold" />}
                   </button>
 
                   <div className="h-px bg-surface-border my-1" />
@@ -206,14 +206,14 @@ export default function HomePage() {
                         className={`animate-fade-in-up w-full px-3 py-2.5 rounded-xl text-left transition-all duration-200 flex items-center justify-between gap-2 ${
                           isPicked
                             ? 'bg-brand-navy text-ink-inverse font-bold shadow-sm'
-                            : 'text-ink-primary hover:bg-brand-teal-subtle hover:translate-x-1'
+                            : 'text-ink-primary hover:bg-brand-gold-subtle hover:translate-x-1'
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-bold truncate flex items-center gap-1.5">
                             <MapPin
                               className={`w-3.5 h-3.5 flex-shrink-0 ${
-                                isPicked ? 'text-brand-gold-subtle' : 'text-brand-teal'
+                                isPicked ? 'text-brand-gold-subtle' : 'text-brand-gold'
                               }`}
                             />
                             <span>{option.name}</span>
@@ -226,7 +226,7 @@ export default function HomePage() {
                             {option.state}
                           </div>
                         </div>
-                        {isPicked && <Check className="w-4 h-4 flex-shrink-0" />}
+                        {isPicked && <Check className="w-4 h-4 text-brand-gold-subtle flex-shrink-0" />}
                       </button>
                     );
                   })}
@@ -247,12 +247,12 @@ export default function HomePage() {
 
             <div className="space-y-1">
               <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
-                <Users className="w-3 h-3 text-brand-teal" /> Guests
+                <Users className="w-3 h-3 text-brand-gold" /> Guests
               </label>
               <select
                 value={guests}
                 onChange={(e) => setGuests(Number(e.target.value))}
-                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
+                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
               >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
@@ -288,9 +288,9 @@ export default function HomePage() {
           </div>
           <Link
             href="/manage-booking"
-            className="text-xs font-bold text-brand-teal hover:text-brand-teal-hover hover:underline inline-flex items-center gap-1"
+            className="text-xs font-bold text-brand-navy hover:text-brand-gold hover:underline inline-flex items-center gap-1 transition"
           >
-            Manage Bookings <ArrowRight className="w-3.5 h-3.5" />
+            Manage Bookings <ArrowRight className="w-3.5 h-3.5 text-brand-gold" />
           </Link>
         </div>
 
@@ -346,7 +346,7 @@ export default function HomePage() {
                 key={branch.id}
                 href={`/branches/${branch.slug}?checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`}
                 style={{ animationDelay: `${idx * 80}ms` }}
-                className="animate-fade-in-up group rounded-2xl overflow-hidden bg-surface-card border border-surface-border hover:border-brand-teal hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
+                className="animate-fade-in-up group rounded-2xl overflow-hidden bg-surface-card border border-surface-border hover:border-brand-gold hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
               >
                 <div
                   className="h-52 bg-cover bg-center relative overflow-hidden"
@@ -360,7 +360,7 @@ export default function HomePage() {
                 <div className="p-5 sm:p-6 space-y-3 flex-1 flex flex-col justify-between">
                   <div>
                     <h3 className="font-serif text-xl font-bold text-brand-navy flex items-center gap-2">
-                      <Building2 className="w-5 h-5 text-brand-teal flex-shrink-0" />
+                      <Building2 className="w-5 h-5 text-brand-gold flex-shrink-0" />
                       {branch.name}
                     </h3>
                     <p className="text-xs sm:text-sm text-ink-muted mt-2 leading-relaxed">
@@ -369,9 +369,9 @@ export default function HomePage() {
                   </div>
                   <div className="pt-3 border-t border-surface-border flex items-center justify-between text-xs">
                     <span className="text-ink-muted font-medium">{branch.phone}</span>
-                    <span className="text-brand-teal font-bold inline-flex items-center gap-1 group-hover:text-brand-teal-hover">
+                    <span className="text-brand-navy font-bold inline-flex items-center gap-1 group-hover:text-brand-gold transition">
                       View Rooms{' '}
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-3.5 h-3.5 text-brand-gold group-hover:translate-x-1 transition-transform" />
                     </span>
                   </div>
                 </div>
@@ -390,7 +390,7 @@ export default function HomePage() {
             return (
               <div
                 key={`${item.title}-${idx}`}
-                className="rounded-2xl bg-surface-card border border-surface-border border-t-2 border-t-brand-gold/60 p-4 sm:p-5 space-y-2 shadow-sm hover:border-brand-teal hover:-translate-y-0.5 transition-all duration-300"
+                className="rounded-2xl bg-surface-card border border-surface-border border-t-2 border-t-brand-gold/70 p-4 sm:p-5 space-y-2 shadow-sm hover:border-brand-gold hover:-translate-y-0.5 transition-all duration-300"
               >
                 <div className="w-9 h-9 rounded-xl bg-brand-gold-subtle text-brand-gold flex items-center justify-center">
                   <Icon className="w-4 h-4" />

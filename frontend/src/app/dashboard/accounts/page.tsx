@@ -90,8 +90,8 @@ export default function AccountsDashboardPage() {
               onClick={() => setMethodFilter(m)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 methodFilter === m
-                  ? 'bg-brand-teal text-ink-inverse shadow-xs'
-                  : 'bg-surface-card border border-surface-border text-ink-muted hover:border-brand-teal hover:text-brand-navy'
+                  ? 'bg-brand-gold text-ink-inverse shadow-xs'
+                  : 'bg-surface-card border border-surface-border text-ink-muted hover:border-brand-gold hover:text-brand-navy'
               }`}
             >
               {m.replace('_', ' ')}
@@ -112,14 +112,14 @@ export default function AccountsDashboardPage() {
       <section className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-surface-border flex items-center justify-between">
           <h2 className="font-bold text-sm text-brand-navy flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-brand-teal" /> Live Payment Feed
+            <Receipt className="w-4 h-4 text-brand-gold" /> Live Payment Feed
           </h2>
           <span className="text-xs text-ink-muted">{ledger?.transactions.length ?? 0} entries</span>
         </div>
 
         {loading ? (
           <div className="p-8 flex items-center justify-center gap-2 text-xs text-ink-muted">
-            <Loader2 className="w-4 h-4 animate-spin text-brand-teal" /> Loading ledger...
+            <Loader2 className="w-4 h-4 animate-spin text-brand-gold" /> Loading ledger...
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -151,16 +151,16 @@ export default function AccountsDashboardPage() {
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           tx.status === 'SUCCESS'
-                            ? 'bg-brand-teal-subtle text-brand-teal'
+                            ? 'bg-brand-navy text-ink-inverse'
                             : tx.status === 'PENDING'
-                            ? 'bg-brand-gold-subtle text-brand-gold'
+                            ? 'bg-brand-gold-subtle text-brand-gold border border-brand-gold/30'
                             : 'bg-red-50 text-red-700'
                         }`}
                       >
                         {tx.status}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-right font-bold text-brand-teal">
+                    <td className="px-5 py-3 text-right font-bold text-brand-gold">
                       {formatNaira(tx.amount)}
                     </td>
                   </tr>
