@@ -8,12 +8,12 @@ export function PublicFooter() {
   const { settings } = useSiteSettings();
 
   return (
-    <footer className="bg-brand-navy border-t-2 border-brand-gold/50 text-surface-canvas/80 text-xs">
+    <footer className="bg-brand-navy border-t-2 border-brand-action/40 text-ink-inverse/80 text-xs">
       <div className="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-3 gap-8">
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
             {settings.logoUrl ? (
-              <div className="w-9 h-9 rounded-lg bg-surface-card p-1 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center">
                 <img
                   src={settings.logoUrl}
                   alt={settings.websiteName}
@@ -21,7 +21,7 @@ export function PublicFooter() {
                 />
               </div>
             ) : (
-              <div className="w-9 h-9 rounded-lg bg-surface-card text-brand-navy font-serif font-bold text-sm flex items-center justify-center">
+              <div className="w-9 h-9 rounded-lg bg-white text-[#091E32] font-serif font-bold text-sm flex items-center justify-center">
                 {settings.monogram || 'TV'}
               </div>
             )}
@@ -29,11 +29,11 @@ export function PublicFooter() {
               {settings.websiteName}
             </div>
           </div>
-          <p className="leading-relaxed text-surface-canvas/75">{settings.footerAbout}</p>
+          <p className="leading-relaxed text-ink-inverse/75">{settings.footerAbout}</p>
         </div>
 
         <div className="space-y-2.5">
-          <div className="font-bold text-ink-inverse uppercase tracking-wider text-[11px] border-b border-brand-gold/40 pb-1.5 inline-block">
+          <div className="font-bold text-ink-inverse uppercase tracking-wider text-[11px] border-b border-brand-action/50 pb-1.5 inline-block">
             Explore
           </div>
           <ul className="space-y-1.5">
@@ -61,14 +61,14 @@ export function PublicFooter() {
         </div>
 
         <div className="space-y-2.5">
-          <div className="font-bold text-ink-inverse uppercase tracking-wider text-[11px] border-b border-brand-gold/40 pb-1.5 inline-block">
+          <div className="font-bold text-ink-inverse uppercase tracking-wider text-[11px] border-b border-brand-action/50 pb-1.5 inline-block">
             Corporate HQ &amp; Contact
           </div>
           <p>{settings.hqLocation}</p>
           <p>Phone: {settings.contactPhone}</p>
           {settings.whatsappNumber && <p>WhatsApp: {settings.whatsappNumber}</p>}
           <p>Email: {settings.contactEmail}</p>
-          <p className="pt-3 text-[11px] text-surface-canvas/60">
+          <p className="pt-3 text-[11px] text-ink-inverse/60">
             &copy; {new Date().getFullYear()} {settings.copyrightText}
           </p>
         </div>

@@ -23,7 +23,7 @@ import {
 import { formatNaira } from '@/lib/utils';
 
 const INPUT_CLASS =
-  'px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition';
+  'px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25 transition';
 
 function getToday(): string {
   return new Date().toISOString().slice(0, 10);
@@ -176,11 +176,11 @@ export default function FrontDeskDashboardPage() {
     >
       {isSuperAdmin && branches.length > 0 && (
         <div className="bg-surface-card rounded-2xl border border-surface-border p-3.5 flex items-center justify-between gap-2">
-          <span className="text-xs font-bold text-brand-navy">Active Branch:</span>
+          <span className="text-xs font-bold text-ink-primary">Active Branch:</span>
           <select
             value={branchId}
             onChange={(e) => setBranchId(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+            className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
           >
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
@@ -193,7 +193,7 @@ export default function FrontDeskDashboardPage() {
         <div
           className={`p-3.5 rounded-xl text-xs font-medium border ${
             feedback.type === 'ok'
-              ? 'bg-brand-gold-subtle border-brand-gold/40 text-brand-navy'
+              ? 'bg-brand-action-subtle border-brand-action/35 text-ink-primary'
               : 'bg-red-50 border-red-200 text-red-700'
           }`}
         >
@@ -216,8 +216,8 @@ export default function FrontDeskDashboardPage() {
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
                 tab === t.id
-                  ? 'bg-brand-gold text-ink-inverse shadow-sm'
-                  : 'bg-surface-card border border-surface-border text-ink-muted hover:border-brand-gold hover:text-brand-navy'
+                  ? 'bg-brand-action text-ink-inverse shadow-sm'
+                  : 'bg-surface-card border border-surface-border text-ink-muted hover:border-brand-action hover:text-ink-primary'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -229,18 +229,18 @@ export default function FrontDeskDashboardPage() {
 
       {loading ? (
         <div className="py-12 flex items-center justify-center gap-2 text-xs text-ink-muted">
-          <Loader2 className="w-4 h-4 animate-spin text-brand-gold" /> Syncing front desk...
+          <Loader2 className="w-4 h-4 animate-spin text-brand-action" /> Syncing front desk...
         </div>
       ) : tab === 'checkin' ? (
         <section className="space-y-4">
           <div className="relative max-w-md">
-            <Search className="w-4 h-4 text-brand-gold absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-brand-action absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search booking_ref (e.g. DMT-2026-...) or guest name"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-card border border-surface-border text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-card border border-surface-border text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25 transition"
             />
           </div>
 
@@ -261,8 +261,8 @@ export default function FrontDeskDashboardPage() {
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-sm text-brand-navy">{b.bookingRef}</span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-gold-subtle text-brand-gold border border-brand-gold/30">
+                        <span className="font-mono font-bold text-sm text-ink-primary">{b.bookingRef}</span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-action-subtle text-brand-action border border-brand-action/30">
                           {b.paymentStatus}
                         </span>
                       </div>
@@ -279,7 +279,7 @@ export default function FrontDeskDashboardPage() {
                         onChange={(e) =>
                           setRoomPickMap((prev) => ({ ...prev, [b.id]: e.target.value }))
                         }
-                        className="px-3 py-2.5 rounded-xl border border-surface-border text-xs bg-surface-card text-ink-primary min-w-[200px] focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+                        className="px-3 py-2.5 rounded-xl border border-surface-border text-xs bg-surface-card text-ink-primary min-w-[200px] focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
                       >
                         <option value="">
                           {eligibleRooms.length > 0
@@ -297,7 +297,7 @@ export default function FrontDeskDashboardPage() {
                         type="button"
                         disabled={eligibleRooms.length === 0}
                         onClick={() => handleCheckIn(b.id)}
-                        className="px-4 py-2.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover disabled:opacity-40 transition"
+                        className="px-4 py-2.5 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover disabled:opacity-40 transition"
                       >
                         Check In
                       </button>
@@ -313,7 +313,7 @@ export default function FrontDeskDashboardPage() {
           onSubmit={handleWalkIn}
           className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-4 max-w-3xl"
         >
-          <h2 className="font-bold text-base text-brand-navy">Express Walk-In Guest Check-In</h2>
+          <h2 className="font-bold text-base text-ink-primary">Express Walk-In Guest Check-In</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <select
               required
@@ -381,14 +381,14 @@ export default function FrontDeskDashboardPage() {
                 required
                 value={wCheckIn}
                 onChange={(e) => setWCheckIn(e.target.value)}
-                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
               />
               <input
                 type="date"
                 required
                 value={wCheckOut}
                 onChange={(e) => setWCheckOut(e.target.value)}
-                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
               />
             </div>
 
@@ -423,7 +423,7 @@ export default function FrontDeskDashboardPage() {
           <button
             type="submit"
             disabled={submitting || !wRoomId}
-            className="px-5 py-3 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover disabled:opacity-40 transition"
+            className="px-5 py-3 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover disabled:opacity-40 transition"
           >
             {submitting ? 'Processing Walk-In...' : 'Complete Payment & Check In Guest'}
           </button>
@@ -442,12 +442,12 @@ export default function FrontDeskDashboardPage() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-brand-navy/10 text-brand-navy border border-brand-navy/20 font-bold text-xs">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-brand-action-subtle text-brand-action border border-brand-action/30 font-bold text-xs">
                       Room {g.assignedRoom?.roomNumber || '—'}
                     </span>
                     <span className="font-mono text-xs text-ink-muted">{g.bookingRef}</span>
                   </div>
-                  <div className="font-bold text-sm text-brand-navy">{g.guestName}</div>
+                  <div className="font-bold text-sm text-ink-primary">{g.guestName}</div>
                   <div className="text-xs text-ink-muted">
                     {g.category?.name} • Out: {g.checkOutDate.slice(0, 10)} • {g.guestPhone}
                   </div>

@@ -84,12 +84,12 @@ function BranchDetailContent() {
                 {branch?.name || `${slug.charAt(0).toUpperCase() + slug.slice(1)} Branch`}
               </h1>
               {branch && (
-                <div className="flex flex-wrap gap-4 mt-2 text-xs text-surface-canvas/90">
+                <div className="flex flex-wrap gap-4 mt-2 text-xs text-ink-inverse/90">
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-brand-gold-subtle" /> {branch.address}
+                    <MapPin className="w-3.5 h-3.5 text-brand-action" /> {branch.address}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-brand-gold-subtle" /> {branch.phone}
+                    <Phone className="w-3.5 h-3.5 text-brand-action" /> {branch.phone}
                   </span>
                 </div>
               )}
@@ -110,12 +110,12 @@ function BranchDetailContent() {
 
             <div className="space-y-1">
               <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
-                <Users className="w-3 h-3 text-brand-gold" /> Guests
+                <Users className="w-3 h-3 text-brand-action" /> Guests
               </label>
               <select
                 value={guests}
                 onChange={(e) => setGuests(Number(e.target.value))}
-                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
               >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
@@ -129,7 +129,7 @@ function BranchDetailContent() {
               <button
                 type="button"
                 onClick={loadBranchAndAvailability}
-                className="w-full min-h-[46px] rounded-xl bg-brand-navy text-ink-inverse font-bold text-xs uppercase tracking-wider hover:bg-brand-navy-hover transition shadow-sm"
+                className="w-full min-h-[46px] rounded-xl bg-brand-action text-ink-inverse font-bold text-xs uppercase tracking-wider hover:bg-brand-action-hover transition shadow-sm"
               >
                 Refresh Availability
               </button>
@@ -140,7 +140,7 @@ function BranchDetailContent() {
         {/* Room Categories Grid */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2 border-b border-surface-border pb-3">
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-brand-navy">
+            <h2 className="font-serif text-xl sm:text-2xl font-bold text-ink-primary">
               Room Categories
             </h2>
             <span className="text-xs text-ink-muted">
@@ -149,7 +149,7 @@ function BranchDetailContent() {
           </div>
 
           {loading ? (
-            <div className="py-12 flex items-center justify-center gap-2 text-brand-gold text-sm font-medium">
+            <div className="py-12 flex items-center justify-center gap-2 text-brand-action text-sm font-medium">
               <Loader2 className="w-5 h-5 animate-spin" /> Checking real-time inventory...
             </div>
           ) : categories.length === 0 ? (
@@ -161,7 +161,7 @@ function BranchDetailContent() {
               {categories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="rounded-2xl overflow-hidden bg-surface-card border border-surface-border flex flex-col justify-between shadow-sm hover:border-brand-gold hover:shadow-lg transition-all duration-300"
+                  className="rounded-2xl overflow-hidden bg-surface-card border border-surface-border flex flex-col justify-between shadow-sm hover:border-brand-action hover:shadow-lg transition-all duration-300"
                 >
                   <div>
                     <div
@@ -173,7 +173,7 @@ function BranchDetailContent() {
                       <span
                         className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-sm ${
                           cat.isAvailable
-                            ? 'bg-brand-gold-subtle text-brand-gold border border-brand-gold/40'
+                            ? 'bg-brand-action text-ink-inverse'
                             : 'bg-red-600 text-ink-inverse'
                         }`}
                       >
@@ -185,9 +185,9 @@ function BranchDetailContent() {
 
                     <div className="p-5 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-serif text-lg font-bold text-brand-navy">{cat.name}</h3>
+                        <h3 className="font-serif text-lg font-bold text-ink-primary">{cat.name}</h3>
                         <div className="text-right flex-shrink-0">
-                          <div className="text-base font-bold text-brand-navy">
+                          <div className="text-base font-bold text-ink-primary">
                             {formatNaira(cat.basePricePerNight)}
                           </div>
                           <div className="text-[10px] text-ink-muted">per night</div>
@@ -213,15 +213,15 @@ function BranchDetailContent() {
 
                   <div className="px-5 pb-5 pt-2 flex items-center justify-between gap-3 border-t border-surface-border/60">
                     <span className="text-[11px] text-ink-muted inline-flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5 text-brand-gold" /> Up to {cat.maxGuests} guests
+                      <Users className="w-3.5 h-3.5 text-brand-action" /> Up to {cat.maxGuests} guests
                     </span>
 
                     <Link
                       href={`/branches/${slug}/rooms/${cat.slug}?checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`}
                       className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
                         cat.isAvailable
-                          ? 'bg-brand-navy text-ink-inverse hover:bg-brand-navy-hover shadow-sm'
-                          : 'bg-surface-canvas text-ink-muted border border-surface-border hover:border-brand-gold hover:text-brand-navy'
+                          ? 'bg-brand-action text-ink-inverse hover:bg-brand-action-hover shadow-sm'
+                          : 'bg-surface-canvas text-ink-muted border border-surface-border hover:border-brand-action hover:text-brand-action'
                       }`}
                     >
                       <span>{cat.isAvailable ? 'Book Now' : 'Other Dates'}</span>
@@ -237,7 +237,7 @@ function BranchDetailContent() {
         {/* Branch Photo Gallery */}
         {branch?.galleryImages && branch.galleryImages.length > 1 && (
           <section className="space-y-3">
-            <h2 className="font-serif text-lg sm:text-xl font-bold text-brand-navy">
+            <h2 className="font-serif text-lg sm:text-xl font-bold text-ink-primary">
               Property Gallery
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
@@ -254,13 +254,13 @@ function BranchDetailContent() {
 
         {/* Policies Card */}
         {branch?.policies && (
-          <section className="rounded-2xl bg-surface-card border border-surface-border border-l-4 border-l-brand-gold p-5 sm:p-6 space-y-3 shadow-sm">
-            <h3 className="font-serif text-lg font-bold text-brand-navy flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-brand-gold" /> Branch Policies
+          <section className="rounded-2xl bg-surface-card border border-surface-border border-l-4 border-l-brand-action p-5 sm:p-6 space-y-3 shadow-sm">
+            <h3 className="font-serif text-lg font-bold text-ink-primary flex items-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-brand-action" /> Branch Policies
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-ink-muted">
               <div>
-                <div className="text-brand-navy font-bold uppercase text-[10px]">
+                <div className="text-ink-primary font-bold uppercase text-[10px]">
                   Check-In / Out
                 </div>
                 <p className="mt-1">
@@ -269,14 +269,14 @@ function BranchDetailContent() {
                 </p>
               </div>
               <div>
-                <div className="text-brand-navy font-bold uppercase text-[10px]">Cancellation</div>
+                <div className="text-ink-primary font-bold uppercase text-[10px]">Cancellation</div>
                 <p className="mt-1">
                   {branch.policies.cancellationPolicy ||
                     'Free cancellation up to 24 hours before arrival.'}
                 </p>
               </div>
               <div>
-                <div className="text-brand-navy font-bold uppercase text-[10px]">
+                <div className="text-ink-primary font-bold uppercase text-[10px]">
                   Payment Options
                 </div>
                 <p className="mt-1">
@@ -298,7 +298,7 @@ export default function BranchDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-gold">
+        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-action">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       }

@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -10,21 +11,24 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          navy: '#091E32',
-          'navy-hover': '#0E2D4A',
-          gold: '#A67C37',
-          'gold-hover': '#8C662B',
-          'gold-subtle': '#F7F1E5',
+          navy: 'rgb(var(--tv-navy) / <alpha-value>)',
+          'navy-hover': 'rgb(var(--tv-navy-hover) / <alpha-value>)',
+          action: 'rgb(var(--tv-action) / <alpha-value>)',
+          'action-hover': 'rgb(var(--tv-action-hover) / <alpha-value>)',
+          'action-subtle': 'rgb(var(--tv-action-subtle) / <alpha-value>)',
+          gold: 'rgb(var(--tv-gold) / <alpha-value>)',
+          'gold-hover': 'rgb(var(--tv-gold-hover) / <alpha-value>)',
+          'gold-subtle': 'rgb(var(--tv-gold-subtle) / <alpha-value>)',
         },
         surface: {
-          canvas: '#F8F9FA',
-          card: '#FFFFFF',
-          border: '#E2E6EC',
+          canvas: 'rgb(var(--tv-canvas) / <alpha-value>)',
+          card: 'rgb(var(--tv-card) / <alpha-value>)',
+          border: 'rgb(var(--tv-border) / <alpha-value>)',
         },
         ink: {
-          primary: '#091E32',
-          muted: '#4A5568',
-          inverse: '#FFFFFF',
+          primary: 'rgb(var(--tv-ink-primary) / <alpha-value>)',
+          muted: 'rgb(var(--tv-ink-muted) / <alpha-value>)',
+          inverse: 'rgb(var(--tv-ink-inverse) / <alpha-value>)',
         },
       },
       fontFamily: {

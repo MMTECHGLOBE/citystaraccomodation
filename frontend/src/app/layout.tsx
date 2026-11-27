@@ -3,6 +3,7 @@ import { Outfit, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { SiteSettingsProvider } from '@/context/SiteSettingsContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 const outfit = Outfit({
@@ -25,13 +26,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${playfair.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${outfit.variable} ${playfair.variable}`}>
       <body className="font-sans min-h-screen bg-surface-canvas text-ink-primary">
-        <ErrorBoundary>
-          <SiteSettingsProvider>
-            <AuthProvider>{children}</AuthProvider>
-          </SiteSettingsProvider>
-        </ErrorBoundary>
+        <ThemeProvider>
+          <ErrorBoundary>
+            <SiteSettingsProvider>
+              <AuthProvider>{children}</AuthProvider>
+            </SiteSettingsProvider>
+          </ErrorBoundary>
+        </ThemeProvider>
       </body>
     </html>
   );

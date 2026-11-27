@@ -168,7 +168,7 @@ export default function ManageBookingPage() {
 
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-10 space-y-6">
         <div className="text-center space-y-2 animate-fade-in-up">
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-navy">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink-primary">
             Manage Bookings
           </h1>
         </div>
@@ -184,7 +184,7 @@ export default function ManageBookingPage() {
               value={ref}
               onChange={(e) => setRef(e.target.value)}
               placeholder="Booking Ref (e.g. DMT-2026-849201)"
-              className="rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-3 text-sm text-ink-primary uppercase placeholder-ink-muted/70 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+              className="rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-3 text-sm text-ink-primary uppercase placeholder-ink-muted/70 focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
             />
             <input
               type="text"
@@ -192,14 +192,14 @@ export default function ManageBookingPage() {
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="Guest Email or Phone"
-              className="rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-3 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+              className="rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-3 text-sm text-ink-primary placeholder-ink-muted/70 focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[46px] rounded-xl bg-brand-navy text-ink-inverse font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brand-navy-hover transition shadow-sm"
+            className="w-full min-h-[46px] rounded-xl bg-brand-action text-ink-inverse font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-brand-action-hover transition shadow-sm"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
             <span>Retrieve Reservation</span>
@@ -214,8 +214,8 @@ export default function ManageBookingPage() {
         )}
 
         {notice && (
-          <div className="p-3.5 rounded-xl bg-brand-gold-subtle border border-brand-gold/40 text-brand-navy text-xs font-semibold flex items-center gap-2 animate-fade-in-up">
-            <CheckCircle2 className="w-4 h-4 text-brand-gold flex-shrink-0" />
+          <div className="p-3.5 rounded-xl bg-brand-action-subtle border border-brand-action/35 text-ink-primary text-xs font-semibold flex items-center gap-2 animate-fade-in-up">
+            <CheckCircle2 className="w-4 h-4 text-brand-action flex-shrink-0" />
             <span>{notice}</span>
           </div>
         )}
@@ -227,11 +227,11 @@ export default function ManageBookingPage() {
                 <div className="text-[10px] uppercase tracking-widest text-ink-muted font-bold">
                   Booking Reference
                 </div>
-                <div className="font-mono text-2xl font-black text-brand-navy">
+                <div className="font-mono text-2xl font-black text-ink-primary">
                   {booking.bookingRef}
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-brand-gold-subtle text-brand-gold border border-brand-gold/30">
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-brand-action-subtle text-brand-action border border-brand-action/30">
                 {booking.bookingStatus}
               </span>
             </div>
@@ -273,7 +273,7 @@ export default function ManageBookingPage() {
                     <span className="font-semibold text-ink-primary block">
                       {booking.paymentMethod} • {booking.paymentStatus}
                     </span>
-                    <span className="font-bold text-brand-navy text-sm">
+                    <span className="font-bold text-ink-primary text-sm">
                       {formatNaira(booking.totalAmount)}
                     </span>
                   </div>
@@ -284,7 +284,7 @@ export default function ManageBookingPage() {
                     <button
                       type="button"
                       onClick={openEditPanel}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover transition"
                     >
                       <Edit3 className="w-4 h-4" /> Edit Guest Info &amp; Dates
                     </button>
@@ -293,9 +293,9 @@ export default function ManageBookingPage() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:border-brand-gold hover:bg-brand-gold-subtle transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-surface-border text-xs font-semibold text-ink-primary hover:border-brand-action hover:text-brand-action transition"
                   >
-                    <Printer className="w-4 h-4 text-brand-gold" /> Print Receipt
+                    <Printer className="w-4 h-4 text-brand-action" /> Print Receipt
                   </button>
 
                   {canModify && (
@@ -314,7 +314,7 @@ export default function ManageBookingPage() {
             ) : (
               <form onSubmit={handleSaveEdit} className="space-y-4 animate-fade-in-up">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-serif text-lg font-bold text-brand-navy">
+                  <h2 className="font-serif text-lg font-bold text-ink-primary">
                     Edit Guest Info &amp; Reschedule Dates
                   </h2>
                   <button
@@ -350,7 +350,7 @@ export default function ManageBookingPage() {
                       required
                       value={editForm.guestName}
                       onChange={(e) => setEditForm({ ...editForm, guestName: e.target.value })}
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
                     />
                   </div>
 
@@ -363,7 +363,7 @@ export default function ManageBookingPage() {
                       required
                       value={editForm.guestEmail}
                       onChange={(e) => setEditForm({ ...editForm, guestEmail: e.target.value })}
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
                     />
                   </div>
 
@@ -376,7 +376,7 @@ export default function ManageBookingPage() {
                       required
                       value={editForm.guestPhone}
                       onChange={(e) => setEditForm({ ...editForm, guestPhone: e.target.value })}
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
                     />
                   </div>
 
@@ -389,7 +389,7 @@ export default function ManageBookingPage() {
                       value={editForm.whatsappNumber}
                       onChange={(e) => setEditForm({ ...editForm, whatsappNumber: e.target.value })}
                       placeholder="Optional"
-                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25"
+                      className="w-full rounded-xl bg-surface-canvas border border-surface-border px-3.5 py-2.5 text-sm text-ink-primary focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25"
                     />
                   </div>
                 </div>
@@ -401,7 +401,7 @@ export default function ManageBookingPage() {
                       {previewNights} night{previewNights > 1 ? 's' : ''}
                     </strong>
                   </span>
-                  <span className="text-sm font-bold text-brand-navy">
+                  <span className="text-sm font-bold text-ink-primary">
                     New Total: {formatNaira(previewTotal)}
                   </span>
                 </div>
@@ -410,7 +410,7 @@ export default function ManageBookingPage() {
                   <button
                     type="submit"
                     disabled={savingEdit}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover disabled:opacity-50 transition"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover disabled:opacity-50 transition"
                   >
                     {savingEdit ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

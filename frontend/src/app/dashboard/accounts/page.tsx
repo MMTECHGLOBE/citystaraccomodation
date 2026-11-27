@@ -64,8 +64,8 @@ export default function AccountsDashboardPage() {
     >
       {/* Totals by Method */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="col-span-2 lg:col-span-1 bg-brand-navy text-ink-inverse rounded-2xl p-4 shadow-sm border border-brand-gold/30">
-          <div className="text-[11px] text-surface-canvas/80 font-semibold">Total Verified Revenue</div>
+        <div className="col-span-2 lg:col-span-1 bg-brand-navy text-ink-inverse rounded-2xl p-4 shadow-sm border border-brand-action/40">
+          <div className="text-[11px] text-ink-inverse/80 font-semibold">Total Verified Revenue</div>
           <div className="text-xl font-bold mt-1">
             {formatNaira(ledger?.totalVerifiedRevenue ?? 0)}
           </div>
@@ -73,7 +73,7 @@ export default function AccountsDashboardPage() {
         {['PAYSTACK', 'POS', 'BANK_TRANSFER', 'CASH'].map((m) => (
           <div key={m} className="bg-surface-card rounded-2xl border border-surface-border p-4 shadow-sm">
             <div className="text-[11px] text-ink-muted font-semibold">{m.replace('_', ' ')}</div>
-            <div className="text-lg font-bold text-brand-navy mt-1">
+            <div className="text-lg font-bold text-ink-primary mt-1">
               {formatNaira(ledger?.totalsByMethod[m] ?? 0)}
             </div>
           </div>
@@ -90,8 +90,8 @@ export default function AccountsDashboardPage() {
               onClick={() => setMethodFilter(m)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 methodFilter === m
-                  ? 'bg-brand-gold text-ink-inverse shadow-xs'
-                  : 'bg-surface-card border border-surface-border text-ink-muted hover:border-brand-gold hover:text-brand-navy'
+                  ? 'bg-brand-action text-ink-inverse shadow-xs'
+                  : 'bg-surface-card border border-surface-border text-ink-muted hover:border-brand-action hover:text-ink-primary'
               }`}
             >
               {m.replace('_', ' ')}
@@ -102,7 +102,7 @@ export default function AccountsDashboardPage() {
         <button
           type="button"
           onClick={exportCsv}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover transition"
         >
           <Download className="w-4 h-4" /> Export CSV Report
         </button>
@@ -111,15 +111,15 @@ export default function AccountsDashboardPage() {
       {/* Ledger Table */}
       <section className="bg-surface-card rounded-2xl border border-surface-border shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-surface-border flex items-center justify-between">
-          <h2 className="font-bold text-sm text-brand-navy flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-brand-gold" /> Live Payment Feed
+          <h2 className="font-bold text-sm text-ink-primary flex items-center gap-2">
+            <Receipt className="w-4 h-4 text-brand-action" /> Live Payment Feed
           </h2>
           <span className="text-xs text-ink-muted">{ledger?.transactions.length ?? 0} entries</span>
         </div>
 
         {loading ? (
           <div className="p-8 flex items-center justify-center gap-2 text-xs text-ink-muted">
-            <Loader2 className="w-4 h-4 animate-spin text-brand-gold" /> Loading ledger...
+            <Loader2 className="w-4 h-4 animate-spin text-brand-action" /> Loading ledger...
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -138,7 +138,7 @@ export default function AccountsDashboardPage() {
                 {(ledger?.transactions ?? []).map((tx) => (
                   <tr key={tx.id} className="hover:bg-surface-canvas/50 transition">
                     <td className="px-5 py-3">
-                      <div className="font-mono font-bold text-brand-navy">{tx.booking.bookingRef}</div>
+                      <div className="font-mono font-bold text-ink-primary">{tx.booking.bookingRef}</div>
                       <div className="text-[10px] text-ink-muted font-mono">{tx.reference}</div>
                     </td>
                     <td className="px-5 py-3">
@@ -151,7 +151,7 @@ export default function AccountsDashboardPage() {
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           tx.status === 'SUCCESS'
-                            ? 'bg-brand-navy text-ink-inverse'
+                            ? 'bg-brand-action-subtle text-brand-action border border-brand-action/30'
                             : tx.status === 'PENDING'
                             ? 'bg-brand-gold-subtle text-brand-gold border border-brand-gold/30'
                             : 'bg-red-50 text-red-700'
@@ -160,7 +160,7 @@ export default function AccountsDashboardPage() {
                         {tx.status}
                       </span>
                     </td>
-                    <td className="px-5 py-3 text-right font-bold text-brand-gold">
+                    <td className="px-5 py-3 text-right font-bold text-brand-action">
                       {formatNaira(tx.amount)}
                     </td>
                   </tr>

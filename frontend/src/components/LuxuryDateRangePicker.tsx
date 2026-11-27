@@ -151,7 +151,7 @@ export function LuxuryDateRangePicker({
 
     return (
       <div className="space-y-2.5">
-        <div className="text-center font-serif font-bold text-sm text-brand-navy tracking-wide">
+        <div className="text-center font-serif font-bold text-sm text-ink-primary tracking-wide">
           {MONTHS[monthIndex]} {year}
         </div>
 
@@ -190,17 +190,17 @@ export function LuxuryDateRangePicker({
                   isBlocked
                     ? 'text-ink-muted/40 cursor-not-allowed line-through'
                     : isStart || isEnd
-                    ? 'bg-brand-navy text-ink-inverse font-extrabold shadow-md scale-105 z-10'
+                    ? 'bg-brand-action text-ink-inverse font-extrabold shadow-md scale-105 z-10'
                     : isInRange
-                    ? 'bg-brand-gold-subtle text-brand-navy font-bold rounded-lg'
+                    ? 'bg-brand-action-subtle text-brand-action font-bold rounded-lg'
                     : isSoldOut
                     ? 'text-red-500/70 line-through hover:bg-surface-canvas'
-                    : 'text-ink-primary hover:bg-brand-gold-subtle hover:text-brand-navy hover:scale-105'
+                    : 'text-ink-primary hover:bg-brand-action-subtle hover:text-brand-action hover:scale-105'
                 }`}
               >
                 <span>{Number(dateStr.slice(8))}</span>
                 {isToday && !isStart && !isEnd && (
-                  <span className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-brand-gold" />
+                  <span className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-brand-action" />
                 )}
               </button>
             );
@@ -223,7 +223,7 @@ export function LuxuryDateRangePicker({
         {/* Check-In Pill */}
         <div className="space-y-1">
           <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
-            <Calendar className="w-3 h-3 text-brand-gold" /> Check-In
+            <Calendar className="w-3 h-3 text-brand-action" /> Check-In
           </label>
           <button
             type="button"
@@ -233,8 +233,8 @@ export function LuxuryDateRangePicker({
             }}
             className={`w-full min-h-[46px] rounded-xl px-3 text-left transition-all duration-200 border flex items-center justify-between gap-2 bg-surface-canvas ${
               open && selecting === 'checkIn'
-                ? 'border-brand-gold ring-2 ring-brand-gold/25 bg-surface-card'
-                : 'border-surface-border hover:border-brand-gold'
+                ? 'border-brand-action ring-2 ring-brand-action/25 bg-surface-card'
+                : 'border-surface-border hover:border-brand-action'
             }`}
           >
             <span className="text-xs sm:text-sm font-semibold text-ink-primary truncate">
@@ -247,9 +247,9 @@ export function LuxuryDateRangePicker({
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-brand-gold" /> Check-Out
+              <Calendar className="w-3 h-3 text-brand-action" /> Check-Out
             </label>
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-brand-gold bg-brand-gold-subtle border border-brand-gold/30 px-1.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-brand-action bg-brand-action-subtle border border-brand-action/25 px-1.5 py-0.5 rounded-full">
               <Moon className="w-2.5 h-2.5" /> {nights}N
             </span>
           </div>
@@ -261,8 +261,8 @@ export function LuxuryDateRangePicker({
             }}
             className={`w-full min-h-[46px] rounded-xl px-3 text-left transition-all duration-200 border flex items-center justify-between gap-2 bg-surface-canvas ${
               open && selecting === 'checkOut'
-                ? 'border-brand-gold ring-2 ring-brand-gold/25 bg-surface-card'
-                : 'border-surface-border hover:border-brand-gold'
+                ? 'border-brand-action ring-2 ring-brand-action/25 bg-surface-card'
+                : 'border-surface-border hover:border-brand-action'
             }`}
           >
             <span className="text-xs sm:text-sm font-semibold text-ink-primary truncate">
@@ -286,14 +286,14 @@ export function LuxuryDateRangePicker({
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
-              className="p-2 rounded-xl bg-surface-canvas hover:bg-brand-gold-subtle text-ink-primary hover:text-brand-navy transition"
+              className="p-2 rounded-xl bg-surface-canvas hover:bg-brand-action-subtle text-ink-primary hover:text-brand-action transition"
               aria-label="Previous Month"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
             <div className="text-center">
-              <div className="text-[10px] uppercase tracking-[0.2em] text-brand-gold font-bold">
+              <div className="text-[10px] uppercase tracking-[0.2em] text-brand-action font-bold">
                 {selecting === 'checkIn' ? 'Select Check-In Date' : 'Select Check-Out Date'}
               </div>
               <div className="text-xs text-ink-muted mt-0.5 font-medium">
@@ -305,7 +305,7 @@ export function LuxuryDateRangePicker({
             <button
               type="button"
               onClick={() => shiftMonth(1)}
-              className="p-2 rounded-xl bg-surface-canvas hover:bg-brand-gold-subtle text-ink-primary hover:text-brand-navy transition"
+              className="p-2 rounded-xl bg-surface-canvas hover:bg-brand-action-subtle text-ink-primary hover:text-brand-action transition"
               aria-label="Next Month"
             >
               <ChevronRight className="w-4 h-4" />
@@ -333,8 +333,8 @@ export function LuxuryDateRangePicker({
                   onClick={() => applyPreset(p.n)}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition ${
                     nights === p.n
-                      ? 'bg-brand-gold text-ink-inverse border-brand-gold shadow-xs'
-                      : 'bg-surface-canvas border-surface-border text-ink-primary hover:border-brand-gold hover:bg-brand-gold-subtle'
+                      ? 'bg-brand-action text-ink-inverse border-brand-action shadow-xs'
+                      : 'bg-surface-canvas border-surface-border text-ink-primary hover:border-brand-action hover:text-brand-action'
                   }`}
                 >
                   {p.label}
@@ -345,7 +345,7 @@ export function LuxuryDateRangePicker({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="px-4 py-1.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition"
+              className="px-4 py-1.5 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover transition"
             >
               Done
             </button>

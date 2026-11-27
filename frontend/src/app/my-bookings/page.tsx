@@ -33,7 +33,7 @@ export default function MyBookingsPage() {
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 space-y-6">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-navy">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink-primary">
               My Reservations
             </h1>
             <p className="text-xs text-ink-muted">Your stay history across all branches.</p>
@@ -50,7 +50,7 @@ export default function MyBookingsPage() {
         </div>
 
         {loading || authLoading ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-brand-gold text-sm">
+          <div className="py-12 flex items-center justify-center gap-2 text-brand-action text-sm">
             <Loader2 className="w-5 h-5 animate-spin" /> Loading bookings...
           </div>
         ) : !user ? (
@@ -61,13 +61,13 @@ export default function MyBookingsPage() {
             <div className="flex justify-center gap-3">
               <Link
                 href="/login"
-                className="px-5 py-2.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition"
+                className="px-5 py-2.5 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover transition"
               >
                 Sign In
               </Link>
               <Link
                 href="/manage-booking"
-                className="px-5 py-2.5 rounded-xl border border-surface-border text-xs font-semibold text-brand-navy hover:border-brand-gold hover:bg-brand-gold-subtle transition"
+                className="px-5 py-2.5 rounded-xl border border-surface-border text-xs font-semibold text-brand-action hover:border-brand-action hover:bg-brand-action-subtle transition"
               >
                 Manage Bookings
               </Link>
@@ -76,7 +76,7 @@ export default function MyBookingsPage() {
         ) : bookings.length === 0 ? (
           <div className="rounded-2xl bg-surface-card border border-surface-border p-8 text-center text-sm text-ink-muted shadow-sm">
             No reservations found yet.{' '}
-            <Link href="/" className="text-brand-gold font-semibold underline hover:text-brand-gold-hover">
+            <Link href="/" className="text-brand-action font-semibold underline hover:text-brand-action-hover">
               Explore branches
             </Link>
             .
@@ -90,8 +90,8 @@ export default function MyBookingsPage() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-brand-navy">{b.bookingRef}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-brand-gold-subtle text-brand-gold border border-brand-gold/30 text-[10px] font-bold">
+                    <span className="font-mono font-bold text-ink-primary">{b.bookingRef}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-brand-action-subtle text-brand-action border border-brand-action/30 text-[10px] font-bold">
                       {b.bookingStatus}
                     </span>
                   </div>
@@ -103,10 +103,10 @@ export default function MyBookingsPage() {
                   </div>
                 </div>
                 <div className="text-left sm:text-right">
-                  <div className="text-base font-bold text-brand-navy">
+                  <div className="text-base font-bold text-ink-primary">
                     {formatNaira(b.totalAmount)}
                   </div>
-                  <div className="text-[11px] text-brand-gold font-semibold">{b.paymentStatus}</div>
+                  <div className="text-[11px] text-brand-action font-semibold">{b.paymentStatus}</div>
                 </div>
               </div>
             ))}

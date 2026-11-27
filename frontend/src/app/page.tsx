@@ -111,12 +111,12 @@ export default function HomePage() {
             <h1 className="font-serif text-3xl sm:text-5xl font-bold leading-tight text-ink-inverse">
               {settings.heroHeadline}
             </h1>
-            <p className="text-xs sm:text-base text-surface-canvas/85 leading-relaxed">
+            <p className="text-xs sm:text-base text-ink-inverse/85 leading-relaxed">
               {settings.heroSubheadline}
             </p>
           </div>
 
-          {/* Elevated Pure White Search Card */}
+          {/* Elevated Pure Crisp White Search Card */}
           <form
             onSubmit={handleSearch}
             className="animate-fade-in-up bg-surface-card text-ink-primary border border-surface-border rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 relative z-20"
@@ -125,7 +125,7 @@ export default function HomePage() {
             {/* Animated Custom Destination Branch Selector (Defaults to None) */}
             <div className="space-y-1 relative" ref={dropdownRef}>
               <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-brand-gold" /> Destination Branch
+                <MapPin className="w-3 h-3 text-brand-action" /> Destination Branch
               </label>
 
               <button
@@ -140,10 +140,10 @@ export default function HomePage() {
                   branchAttention
                     ? 'animate-shake-attention border-red-500 bg-red-50'
                     : branchMenuOpen
-                    ? 'border-brand-gold ring-2 ring-brand-gold/25 bg-surface-card'
+                    ? 'border-brand-action ring-2 ring-brand-action/25 bg-surface-card'
                     : !selectedBranch
-                    ? 'border-brand-gold/60 hover:border-brand-gold animate-gold-pulse'
-                    : 'border-surface-border hover:border-brand-gold bg-surface-card'
+                    ? 'border-brand-action/60 hover:border-brand-action animate-action-pulse'
+                    : 'border-surface-border hover:border-brand-action bg-surface-card'
                 }`}
               >
                 <span
@@ -156,7 +156,7 @@ export default function HomePage() {
                     : 'Select a branch...'}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-brand-gold flex-shrink-0 transition-transform duration-300 ${
+                  className={`w-4 h-4 text-brand-action flex-shrink-0 transition-transform duration-300 ${
                     branchMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -181,12 +181,12 @@ export default function HomePage() {
                     }}
                     className={`w-full px-3 py-2.5 rounded-xl text-left text-xs flex items-center justify-between transition-all ${
                       !selectedSlug
-                        ? 'bg-brand-gold-subtle text-brand-navy font-bold'
+                        ? 'bg-brand-action-subtle text-brand-action font-bold'
                         : 'text-ink-muted hover:bg-surface-canvas hover:text-ink-primary'
                     }`}
                   >
                     <span>None (Choose destination)</span>
-                    {!selectedSlug && <Check className="w-3.5 h-3.5 text-brand-gold" />}
+                    {!selectedSlug && <Check className="w-3.5 h-3.5 text-brand-action" />}
                   </button>
 
                   <div className="h-px bg-surface-border my-1" />
@@ -205,28 +205,28 @@ export default function HomePage() {
                         style={{ animationDelay: `${idx * 45}ms` }}
                         className={`animate-fade-in-up w-full px-3 py-2.5 rounded-xl text-left transition-all duration-200 flex items-center justify-between gap-2 ${
                           isPicked
-                            ? 'bg-brand-navy text-ink-inverse font-bold shadow-sm'
-                            : 'text-ink-primary hover:bg-brand-gold-subtle hover:translate-x-1'
+                            ? 'bg-brand-action text-ink-inverse font-bold shadow-sm'
+                            : 'text-ink-primary hover:bg-brand-action-subtle hover:translate-x-1'
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-bold truncate flex items-center gap-1.5">
                             <MapPin
                               className={`w-3.5 h-3.5 flex-shrink-0 ${
-                                isPicked ? 'text-brand-gold-subtle' : 'text-brand-gold'
+                                isPicked ? 'text-ink-inverse' : 'text-brand-action'
                               }`}
                             />
                             <span>{option.name}</span>
                           </div>
                           <div
                             className={`text-[10px] pl-5 truncate ${
-                              isPicked ? 'text-surface-canvas/80' : 'text-ink-muted'
+                              isPicked ? 'text-ink-inverse/80' : 'text-ink-muted'
                             }`}
                           >
                             {option.state}
                           </div>
                         </div>
-                        {isPicked && <Check className="w-4 h-4 text-brand-gold-subtle flex-shrink-0" />}
+                        {isPicked && <Check className="w-4 h-4 text-ink-inverse flex-shrink-0" />}
                       </button>
                     );
                   })}
@@ -247,12 +247,12 @@ export default function HomePage() {
 
             <div className="space-y-1">
               <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
-                <Users className="w-3 h-3 text-brand-gold" /> Guests
+                <Users className="w-3 h-3 text-brand-action" /> Guests
               </label>
               <select
                 value={guests}
                 onChange={(e) => setGuests(Number(e.target.value))}
-                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/25 transition"
+                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25 transition"
               >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
@@ -265,7 +265,7 @@ export default function HomePage() {
             <div className="flex items-end">
               <button
                 type="submit"
-                className="w-full min-h-[46px] rounded-xl bg-brand-navy text-ink-inverse font-bold text-xs uppercase tracking-wider hover:bg-brand-navy-hover active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-md"
+                className="w-full min-h-[46px] rounded-xl bg-brand-action text-ink-inverse font-bold text-xs uppercase tracking-wider hover:bg-brand-action-hover active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-md"
               >
                 <Search className="w-4 h-4" />
                 <span>{settings.heroCtaText}</span>
@@ -275,22 +275,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Live Branches Directory on Soft Alabaster Canvas */}
+      {/* Live Branches Directory on Warm Linen / Ivory Canvas */}
       <section className="max-w-6xl w-full mx-auto px-4 py-12 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-surface-border pb-4">
           <div>
-            <span className="text-[11px] uppercase tracking-[0.2em] text-brand-gold font-bold">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-brand-action font-bold">
               {settings.branchesEyebrow}
             </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ink-primary mt-1">
               {settings.branchesHeading}
             </h2>
           </div>
           <Link
             href="/manage-booking"
-            className="text-xs font-bold text-brand-navy hover:text-brand-gold hover:underline inline-flex items-center gap-1 transition"
+            className="text-xs font-bold text-brand-action hover:text-brand-action-hover hover:underline inline-flex items-center gap-1 transition"
           >
-            Manage Bookings <ArrowRight className="w-3.5 h-3.5 text-brand-gold" />
+            Manage Bookings <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
@@ -346,7 +346,7 @@ export default function HomePage() {
                 key={branch.id}
                 href={`/branches/${branch.slug}?checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`}
                 style={{ animationDelay: `${idx * 80}ms` }}
-                className="animate-fade-in-up group rounded-2xl overflow-hidden bg-surface-card border border-surface-border hover:border-brand-gold hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
+                className="animate-fade-in-up group rounded-2xl overflow-hidden bg-surface-card border border-surface-border hover:border-brand-action hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
               >
                 <div
                   className="h-52 bg-cover bg-center relative overflow-hidden"
@@ -359,8 +359,8 @@ export default function HomePage() {
                 </div>
                 <div className="p-5 sm:p-6 space-y-3 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="font-serif text-xl font-bold text-brand-navy flex items-center gap-2">
-                      <Building2 className="w-5 h-5 text-brand-gold flex-shrink-0" />
+                    <h3 className="font-serif text-xl font-bold text-ink-primary flex items-center gap-2">
+                      <Building2 className="w-5 h-5 text-brand-action flex-shrink-0" />
                       {branch.name}
                     </h3>
                     <p className="text-xs sm:text-sm text-ink-muted mt-2 leading-relaxed">
@@ -369,9 +369,9 @@ export default function HomePage() {
                   </div>
                   <div className="pt-3 border-t border-surface-border flex items-center justify-between text-xs">
                     <span className="text-ink-muted font-medium">{branch.phone}</span>
-                    <span className="text-brand-navy font-bold inline-flex items-center gap-1 group-hover:text-brand-gold transition">
+                    <span className="text-brand-action font-bold inline-flex items-center gap-1 group-hover:text-brand-action-hover transition">
                       View Rooms{' '}
-                      <ArrowRight className="w-3.5 h-3.5 text-brand-gold group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </span>
                   </div>
                 </div>
@@ -390,12 +390,12 @@ export default function HomePage() {
             return (
               <div
                 key={`${item.title}-${idx}`}
-                className="rounded-2xl bg-surface-card border border-surface-border border-t-2 border-t-brand-gold/70 p-4 sm:p-5 space-y-2 shadow-sm hover:border-brand-gold hover:-translate-y-0.5 transition-all duration-300"
+                className="rounded-2xl bg-surface-card border border-surface-border border-t-2 border-t-brand-action/60 p-4 sm:p-5 space-y-2 shadow-sm hover:border-brand-action hover:-translate-y-0.5 transition-all duration-300"
               >
-                <div className="w-9 h-9 rounded-xl bg-brand-gold-subtle text-brand-gold flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-brand-action-subtle text-brand-action flex items-center justify-center">
                   <Icon className="w-4 h-4" />
                 </div>
-                <div className="font-bold text-xs sm:text-sm text-brand-navy">{item.title}</div>
+                <div className="font-bold text-xs sm:text-sm text-ink-primary">{item.title}</div>
                 <p className="text-[11px] text-ink-muted leading-relaxed">{item.description}</p>
               </div>
             );
