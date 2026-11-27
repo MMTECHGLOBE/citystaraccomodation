@@ -172,7 +172,7 @@ export function generateBookingRef(branchSlug: string): string {
   const prefix =
     prefixMap[branchSlug.toLowerCase()] ||
     branchSlug.replace(/[^a-zA-Z]/g, '').slice(0, 3).toUpperCase() ||
-    'CST';
+    'TVH';
   const year = new Date().getUTCFullYear();
   const digits = crypto.randomInt(100000, 999999);
   return `${prefix}-${year}-${digits}`;

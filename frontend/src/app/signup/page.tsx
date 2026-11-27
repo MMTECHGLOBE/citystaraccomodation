@@ -58,11 +58,11 @@ export default function CustomerSignupPage() {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-forest border border-brand-gold/50 font-serif font-bold text-2xl text-brand-gold">
-            CS
+            TV
           </Link>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold">Create Guest Account</h1>
           <p className="text-xs text-gray-400">
-            Track reservations and enjoy faster checkout across all City Star branches.
+            Track reservations and enjoy faster checkout across all Travel View Hotel branches.
           </p>
         </div>
 

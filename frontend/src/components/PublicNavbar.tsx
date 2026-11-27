@@ -14,14 +14,14 @@ export function PublicNavbar() {
       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-brand-forest border border-brand-gold/50 flex items-center justify-center font-serif font-bold text-brand-gold text-base flex-shrink-0">
-            CS
+            TV
           </div>
           <div className="min-w-0">
             <div className="font-serif font-bold text-sm sm:text-base tracking-wide leading-none truncate">
-              CITY STAR HOTEL
+              TRAVEL VIEW HOTEL
             </div>
             <div className="text-[9px] uppercase tracking-[0.22em] text-brand-gold mt-0.5 truncate">
-              Suites &amp; Hospitality
+              Multi-Branch Hospitality
             </div>
           </div>
         </Link>

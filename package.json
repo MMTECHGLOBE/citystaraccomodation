@@ -1,8 +1,8 @@
 {
-  "name": "citystar-hospitality-platform",
+  "name": "travelview-hospitality-platform",
   "version": "2.0.0",
   "private": true,
-  "description": "City Star Hotel & Suites - Enterprise Multi-Branch Hospitality Platform",
+  "description": "Travel View Hotel - Enterprise Multi-Branch Hospitality Platform",
   "workspaces": [
     "shared",
     "backend",

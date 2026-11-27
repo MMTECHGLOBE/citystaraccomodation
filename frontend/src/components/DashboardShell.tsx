@@ -134,10 +134,10 @@ export function DashboardShell({
         <div className="p-5 border-b border-slate-200 flex items-center justify-between">
           <Link href={defaultDashboard} className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-brand-forest text-brand-gold font-serif font-bold flex items-center justify-center">
-              CS
+              TV
             </div>
             <div>
-              <div className="font-bold text-sm text-brand-ink leading-tight">City Star Ops</div>
+              <div className="font-bold text-sm text-brand-ink leading-tight">Travel View Ops</div>
               <div className="text-[11px] text-brand-muted truncate max-w-[140px]">
                 {staffProfile.branch ? staffProfile.branch.name : 'Corporate HQ (Abuja)'}
               </div>

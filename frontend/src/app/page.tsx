@@ -188,7 +188,7 @@ export default function HomePage() {
               Our Locations
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold mt-1">
-              Explore City Star Properties
+              Explore Travel View Hotel Properties
             </h2>
           </div>
           <Link

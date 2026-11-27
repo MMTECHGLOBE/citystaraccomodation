@@ -60,10 +60,10 @@ export default function UnifiedLoginPage() {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-forest border border-brand-gold/50 font-serif font-bold text-2xl text-brand-gold shadow-lg">
-            CS
+            TV
           </Link>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-wide">
-            City Star Unified Sign In
+            Travel View Hotel Sign In
           </h1>
           <p className="text-xs text-gray-400">
             Guests, Branch Operations, and Corporate HQ — automatically routed to your workspace.
@@ -91,7 +91,7 @@ export default function UnifiedLoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@citystarhotel.com"
+                  placeholder="name@travelviewhotel.com"
                   className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold"
                 />
               </div>

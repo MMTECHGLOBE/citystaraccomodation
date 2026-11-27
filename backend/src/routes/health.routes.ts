@@ -12,7 +12,7 @@ healthRouter.get('/', async (_req: Request, res: Response) => {
   res.status(isHealthy ? 200 : 503).json(
     successResponse({
       status: isHealthy ? 'healthy' : 'degraded',
-      service: 'citystar-multi-branch-api',
+      service: 'travelview-multi-branch-api',
       version: '2.0.0',
       environment: env.NODE_ENV,
       timestamp: new Date().toISOString(),

@@ -3,17 +3,17 @@ import { env } from './env';
 
 declare global {
   // eslint-disable-next-line no-var
-  var __citystarPrisma: PrismaClient | undefined;
+  var __travelViewPrisma: PrismaClient | undefined;
 }
 
 export const prisma: PrismaClient =
-  global.__citystarPrisma ??
+  global.__travelViewPrisma ??
   new PrismaClient({
     log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   });
 
 if (env.NODE_ENV !== 'production') {
-  global.__citystarPrisma = prisma;
+  global.__travelViewPrisma = prisma;
 }
 
 export async function checkDatabaseHealth(): Promise<{

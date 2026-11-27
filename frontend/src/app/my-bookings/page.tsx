@@ -34,7 +34,7 @@ export default function MyBookingsPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold">My Reservations</h1>
-            <p className="text-xs text-gray-400">Your stay history across all City Star branches.</p>
+            <p className="text-xs text-gray-400">Your stay history across all Travel View Hotel branches.</p>
           </div>
           {user && (
             <button

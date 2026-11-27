@@ -17,9 +17,9 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: 'City Star Hotel & Suites — Multi-Branch Luxury Hospitality',
+  title: 'Travel View Hotel — Multi-Branch Luxury Hospitality',
   description:
-    'Reserve luxury room categories across Damaturu, Gombe, and our expanding network of City Star Hotel & Suites properties across Nigeria.',
+    'Reserve luxury room categories across Damaturu, Gombe, and our expanding network of Travel View Hotel properties across Nigeria.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

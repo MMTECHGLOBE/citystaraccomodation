@@ -57,7 +57,7 @@ class NotificationService {
 <body style="margin:0;padding:24px 12px;background:#F4F6F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1E2538;">
   <div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #E2E8F0;">
     <div style="background:#080C15;padding:28px 24px;text-align:center;">
-      <div style="color:#D4AF37;font-size:11px;letter-spacing:3px;font-weight:700;text-transform:uppercase;">City Star Hotel &amp; Suites</div>
+      <div style="color:#D4AF37;font-size:11px;letter-spacing:3px;font-weight:700;text-transform:uppercase;">Travel View Hotel</div>
       <h1 style="margin:8px 0 0;color:#ffffff;font-size:22px;font-weight:700;">Reservation Confirmed</h1>
       <div style="margin-top:6px;color:#94A3B8;font-size:13px;">${payload.branchName}</div>
     </div>
@@ -65,7 +65,7 @@ class NotificationService {
     <div style="padding:24px;">
       <p style="margin:0 0 16px;font-size:14px;line-height:1.6;">
         Dear <strong>${payload.guestName}</strong>,<br/>
-        Thank you for reserving with City Star Hotel &amp; Suites. Present your booking reference at Front Desk upon arrival for instant room assignment and check-in.
+        Thank you for reserving with Travel View Hotel. Present your booking reference at Front Desk upon arrival for instant room assignment and check-in.
       </p>
 
       <div style="background:#F8FAFC;border:2px dashed #CBD5E1;border-radius:12px;padding:18px;text-align:center;margin:20px 0;">
@@ -90,7 +90,7 @@ class NotificationService {
     </div>
 
     <div style="background:#F8FAFC;padding:16px;text-align:center;font-size:11px;color:#94A3B8;border-top:1px solid #E2E8F0;">
-      City Star Hotel &amp; Suites • Multi-Branch Hospitality Group
+      Travel View Hotel • Multi-Branch Hospitality Group
     </div>
   </div>
 </body>
@@ -123,7 +123,7 @@ class NotificationService {
 
   private async sendSmsAlert(payload: BookingReceiptPayload): Promise<boolean> {
     const message =
-      `City Star ${payload.branchName}: Reservation ${payload.bookingRef} confirmed for ${payload.categoryName} ` +
+      `Travel View Hotel ${payload.branchName}: Reservation ${payload.bookingRef} confirmed for ${payload.categoryName} ` +
       `(${payload.checkInDate} to ${payload.checkOutDate}). Payment: ${payload.paymentStatus}. Hotline: ${payload.branchPhone}`;
 
     if (env.SMS_PROVIDER === 'termii' && env.TERMII_API_KEY) {
@@ -154,7 +154,7 @@ class NotificationService {
   private async sendWhatsAppAlert(payload: BookingReceiptPayload): Promise<boolean> {
     const target = payload.whatsappNumber || payload.guestPhone;
     const message =
-      `City Star Hotel (${payload.branchName}) — Booking Ref: ${payload.bookingRef}\n` +
+      `Travel View Hotel (${payload.branchName}) — Booking Ref: ${payload.bookingRef}\n` +
       `Category: ${payload.categoryName}\nDates: ${payload.checkInDate} -> ${payload.checkOutDate}\n` +
       `Status: ${payload.paymentStatus}`;
 

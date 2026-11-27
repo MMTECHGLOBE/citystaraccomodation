@@ -1,5 +1,5 @@
 // =============================================================================
-// SHARED DOMAIN TYPES - CITY STAR MULTI-BRANCH HOSPITALITY PLATFORM
+// SHARED DOMAIN TYPES - TRAVEL VIEW HOTEL MULTI-BRANCH HOSPITALITY PLATFORM
 // =============================================================================
 
 export const DEPARTMENT_KEYS = [

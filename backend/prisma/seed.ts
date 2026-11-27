@@ -437,7 +437,7 @@ async function seedBranchWithDepartmentsAndInventory(params: {
 
 async function main() {
   console.log('=================================================================');
-  console.log(' CITY STAR MULTI-BRANCH HOSPITALITY PLATFORM - PHASE 1 SEEDER');
+  console.log(' TRAVEL VIEW HOTEL MULTI-BRANCH HOSPITALITY PLATFORM - PHASE 1 SEEDER');
   console.log('=================================================================');
 
   await seedSuperAdmin();
@@ -446,9 +446,9 @@ async function main() {
     name: 'Damaturu Branch',
     slug: 'damaturu',
     state: 'Yobe State',
-    address: 'City Star Hotel & Suites, Maiduguri Road, Damaturu, Yobe State, Nigeria',
+    address: 'Travel View Hotel, Maiduguri Road, Damaturu, Yobe State, Nigeria',
     phone: '+234 906 868 6675',
-    email: 'damaturu@citystarhotel.com',
+    email: 'damaturu@travelviewhotel.com',
     description:
       'Flagship full-service luxury hotel in Damaturu featuring 47 refined rooms across 8 signature categories, gourmet dining, 24/7 uninterrupted power, and diplomatic-grade security.',
     heroImage: '/hero-main.jpg',
@@ -460,9 +460,9 @@ async function main() {
     name: 'Gombe Branch',
     slug: 'gombe',
     state: 'Gombe State',
-    address: 'City Star Hotel & Suites, Bauchi-Gombe Expressway, GRA, Gombe State, Nigeria',
+    address: 'Travel View Hotel, Bauchi-Gombe Expressway, GRA, Gombe State, Nigeria',
     phone: '+234 809 440 2211',
-    email: 'gombe@citystarhotel.com',
+    email: 'gombe@travelviewhotel.com',
     description:
       'Premier executive hospitality destination in Gombe State designed for business travelers, corporate delegations, and discerning leisure guests.',
     heroImage: '/experience-story.jpg',

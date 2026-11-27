@@ -68,7 +68,7 @@ const holdExpiryTimer = startBookingHoldExpiryWorker(60_000);
 // 6. Server Lifecycle & Graceful Shutdown
 const server = app.listen(env.PORT, () => {
   console.log('==============================================================');
-  console.log(' CITY STAR MULTI-BRANCH HOSPITALITY API (v2.0)');
+  console.log(' TRAVEL VIEW HOTEL MULTI-BRANCH HOSPITALITY API (v2.0)');
   console.log(` Environment : ${env.NODE_ENV}`);
   console.log(` Port        : ${env.PORT}`);
   console.log(` Health      : http://localhost:${env.PORT}/health`);

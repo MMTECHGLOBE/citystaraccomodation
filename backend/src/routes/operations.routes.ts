@@ -509,7 +509,7 @@ opsRouter.post(
             categoryId,
             assignedRoomId: room.id,
             guestName: guestName.trim(),
-            guestEmail: (guestEmail || `walkin-${bookingRef.toLowerCase()}@citystarhotel.com`).trim(),
+            guestEmail: (guestEmail || `walkin-${bookingRef.toLowerCase()}@travelviewhotel.com`).trim(),
             guestPhone: guestPhone.trim(),
             whatsappNumber: whatsappNumber || guestPhone.trim(),
             checkInDate: new Date(`${checkInDate}T00:00:00.000Z`),

@@ -26,10 +26,10 @@ const envSchema = z.object({
 
   // Notifications (Phase 4)
   RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default('"City Star Hotel & Suites" <reservations@citystarhotel.com>'),
+  EMAIL_FROM: z.string().default('"Travel View Hotel" <reservations@travelviewhotel.com>'),
   SMS_PROVIDER: z.enum(['mock', 'termii', 'twilio']).default('mock'),
   TERMII_API_KEY: z.string().optional(),
-  TERMII_SENDER_ID: z.string().default('CityStar'),
+  TERMII_SENDER_ID: z.string().default('TravelView'),
 
   // Monitoring (Phase 6)
   SENTRY_DSN: z.string().optional(),

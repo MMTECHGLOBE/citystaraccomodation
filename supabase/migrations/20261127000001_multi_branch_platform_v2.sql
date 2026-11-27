@@ -1,5 +1,5 @@
 -- =============================================================================
--- CITY STAR MULTI-BRANCH HOSPITALITY PLATFORM (V2) - PHASE 1 MIGRATION
+-- TRAVEL VIEW HOTEL MULTI-BRANCH HOSPITALITY PLATFORM (V2) - PHASE 1 MIGRATION
 -- Migration: 20261127000001_multi_branch_platform_v2.sql
 -- Entities: branches, branch_departments, staff_profiles, room_categories,
 --           rooms, bookings, payments, housekeeping_logs
