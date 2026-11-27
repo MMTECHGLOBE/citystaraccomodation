@@ -54,43 +54,43 @@ class NotificationService {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reservation Receipt - ${payload.bookingRef}</title>
 </head>
-<body style="margin:0;padding:24px 12px;background:#F4F6F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1E2538;">
-  <div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #E2E8F0;">
-    <div style="background:#080C15;padding:28px 24px;text-align:center;">
-      <div style="color:#D4AF37;font-size:11px;letter-spacing:3px;font-weight:700;text-transform:uppercase;">Travel View Hotel</div>
-      <h1 style="margin:8px 0 0;color:#ffffff;font-size:22px;font-weight:700;">Reservation Confirmed</h1>
-      <div style="margin-top:6px;color:#94A3B8;font-size:13px;">${payload.branchName}</div>
+<body style="margin:0;padding:24px 12px;background:#F7F7F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#091E32;">
+  <div style="max-width:580px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E2E6EC;">
+    <div style="background:#091E32;padding:28px 24px;text-align:center;border-bottom:3px solid #9E7328;">
+      <div style="color:#F6F0E4;font-size:11px;letter-spacing:3px;font-weight:700;text-transform:uppercase;">Travel View Hotels</div>
+      <h1 style="margin:8px 0 0;color:#FFFFFF;font-size:22px;font-weight:700;">Reservation Confirmed</h1>
+      <div style="margin-top:6px;color:#F7F7F9;font-size:13px;opacity:0.85;">${payload.branchName}</div>
     </div>
 
     <div style="padding:24px;">
-      <p style="margin:0 0 16px;font-size:14px;line-height:1.6;">
+      <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#091E32;">
         Dear <strong>${payload.guestName}</strong>,<br/>
-        Thank you for reserving with Travel View Hotel. Present your booking reference at Front Desk upon arrival for instant room assignment and check-in.
+        Thank you for reserving with Travel View Hotels. Present your booking reference at Front Desk upon arrival for instant room assignment and check-in.
       </p>
 
-      <div style="background:#F8FAFC;border:2px dashed #CBD5E1;border-radius:12px;padding:18px;text-align:center;margin:20px 0;">
-        <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#64748B;font-weight:700;">Official Booking Reference</div>
-        <div style="font-family:monospace;font-size:26px;font-weight:900;color:#080C15;letter-spacing:3px;margin:6px 0;">${payload.bookingRef}</div>
+      <div style="background:#F7F7F9;border:2px dashed #E2E6EC;border-radius:12px;padding:18px;text-align:center;margin:20px 0;">
+        <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#4A5568;font-weight:700;">Official Booking Reference</div>
+        <div style="font-family:monospace;font-size:26px;font-weight:900;color:#091E32;letter-spacing:3px;margin:6px 0;">${payload.bookingRef}</div>
         <img src="${qrUrl}" alt="Check-in QR ${payload.bookingRef}" width="110" height="110" style="margin:8px auto 0;display:block;border-radius:8px;" />
       </div>
 
       <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
-        <tr><td style="padding:10px 0;color:#64748B;border-bottom:1px solid #F1F5F9;">Branch</td><td style="padding:10px 0;text-align:right;font-weight:700;border-bottom:1px solid #F1F5F9;">${payload.branchName}</td></tr>
-        <tr><td style="padding:10px 0;color:#64748B;border-bottom:1px solid #F1F5F9;">Room Category</td><td style="padding:10px 0;text-align:right;font-weight:700;border-bottom:1px solid #F1F5F9;">${payload.categoryName}</td></tr>
-        <tr><td style="padding:10px 0;color:#64748B;border-bottom:1px solid #F1F5F9;">Check-In</td><td style="padding:10px 0;text-align:right;font-weight:700;border-bottom:1px solid #F1F5F9;">${payload.checkInDate}</td></tr>
-        <tr><td style="padding:10px 0;color:#64748B;border-bottom:1px solid #F1F5F9;">Check-Out</td><td style="padding:10px 0;text-align:right;font-weight:700;border-bottom:1px solid #F1F5F9;">${payload.checkOutDate} (${payload.nights} night${payload.nights > 1 ? 's' : ''})</td></tr>
-        <tr><td style="padding:10px 0;color:#64748B;border-bottom:1px solid #F1F5F9;">Payment</td><td style="padding:10px 0;text-align:right;font-weight:700;border-bottom:1px solid #F1F5F9;">${payload.paymentMethod} • ${payload.paymentStatus}</td></tr>
-        <tr><td style="padding:14px 0;font-weight:800;font-size:15px;">Total Amount</td><td style="padding:14px 0;text-align:right;font-weight:900;font-size:17px;color:#135846;">${formattedTotal}</td></tr>
+        <tr><td style="padding:10px 0;color:#4A5568;border-bottom:1px solid #E2E6EC;">Branch</td><td style="padding:10px 0;text-align:right;font-weight:700;color:#091E32;border-bottom:1px solid #E2E6EC;">${payload.branchName}</td></tr>
+        <tr><td style="padding:10px 0;color:#4A5568;border-bottom:1px solid #E2E6EC;">Room Category</td><td style="padding:10px 0;text-align:right;font-weight:700;color:#091E32;border-bottom:1px solid #E2E6EC;">${payload.categoryName}</td></tr>
+        <tr><td style="padding:10px 0;color:#4A5568;border-bottom:1px solid #E2E6EC;">Check-In</td><td style="padding:10px 0;text-align:right;font-weight:700;color:#091E32;border-bottom:1px solid #E2E6EC;">${payload.checkInDate}</td></tr>
+        <tr><td style="padding:10px 0;color:#4A5568;border-bottom:1px solid #E2E6EC;">Check-Out</td><td style="padding:10px 0;text-align:right;font-weight:700;color:#091E32;border-bottom:1px solid #E2E6EC;">${payload.checkOutDate} (${payload.nights} night${payload.nights > 1 ? 's' : ''})</td></tr>
+        <tr><td style="padding:10px 0;color:#4A5568;border-bottom:1px solid #E2E6EC;">Payment</td><td style="padding:10px 0;text-align:right;font-weight:700;color:#091E32;border-bottom:1px solid #E2E6EC;">${payload.paymentMethod} • ${payload.paymentStatus}</td></tr>
+        <tr><td style="padding:14px 0;font-weight:800;font-size:15px;color:#091E32;">Total Amount</td><td style="padding:14px 0;text-align:right;font-weight:900;font-size:17px;color:#127A82;">${formattedTotal}</td></tr>
       </table>
 
-      <div style="margin-top:18px;padding:12px 14px;background:#EBF7F2;border-left:4px solid #135846;border-radius:0 8px 8px 0;font-size:12.5px;color:#0D4334;">
+      <div style="margin-top:18px;padding:12px 14px;background:#E7F4F5;border-left:4px solid #127A82;border-radius:0 8px 8px 0;font-size:12.5px;color:#091E32;">
         <strong>Branch Address:</strong> ${payload.branchAddress}<br/>
         <strong>Front Desk Hotline:</strong> ${payload.branchPhone}
       </div>
     </div>
 
-    <div style="background:#F8FAFC;padding:16px;text-align:center;font-size:11px;color:#94A3B8;border-top:1px solid #E2E8F0;">
-      Travel View Hotel • Multi-Branch Hospitality Group
+    <div style="background:#F7F7F9;padding:16px;text-align:center;font-size:11px;color:#4A5568;border-top:1px solid #E2E6EC;">
+      Travel View Hotels • Multi-Branch Hospitality Group
     </div>
   </div>
 </body>

@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Building2,
-  Calendar,
   Check,
   ChevronDown,
   MapPin,
@@ -40,7 +39,6 @@ export default function HomePage() {
   const [branches, setBranches] = useState<Branch[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Strictly unselected by default — guest must consciously pick a branch
   const [selectedSlug, setSelectedSlug] = useState<string>('');
   const [branchMenuOpen, setBranchMenuOpen] = useState(false);
   const [branchAttention, setBranchAttention] = useState(false);
@@ -58,7 +56,6 @@ export default function HomePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Close custom branch dropdown when clicking outside
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -95,40 +92,40 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-brand-obsidian text-white">
+    <div className="min-h-screen flex flex-col bg-surface-canvas text-ink-primary">
       <PublicNavbar />
 
-      {/* Mobile-First Hero + Above-the-Fold Animated Search Widget */}
-      <section className="relative overflow-visible">
+      {/* Deep Midnight Navy Hero Banner + Elevated White Search Widget */}
+      <section className="relative bg-brand-navy text-ink-inverse overflow-visible">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-30 transition-all duration-700"
+          className="absolute inset-0 bg-cover bg-center opacity-25 transition-all duration-700"
           style={{ backgroundImage: `url('${settings.heroImageUrl || '/hero-main.jpg'}')` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-brand-obsidian/70 via-brand-obsidian/80 to-brand-obsidian" />
+        <div className="absolute inset-0 bg-gradient-to-b from-brand-navy/85 via-brand-navy/80 to-brand-navy" />
 
-        <div className="relative max-w-6xl mx-auto px-4 pt-10 pb-14 sm:pt-16 sm:pb-20 space-y-8">
-          <div className="text-center max-w-3xl mx-auto space-y-3 animate-fade-in-up">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-brand-gold/15 border border-brand-gold/30 text-brand-gold text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em]">
-              <Sparkles className="w-3.5 h-3.5 animate-pulse" /> {settings.heroBadge}
+        <div className="relative max-w-6xl mx-auto px-4 pt-12 pb-20 sm:pt-16 sm:pb-24 space-y-9">
+          <div className="text-center max-w-3xl mx-auto space-y-3.5 animate-fade-in-up">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-brand-gold-subtle text-brand-gold border border-brand-gold/40 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] shadow-sm">
+              <Sparkles className="w-3.5 h-3.5" /> {settings.heroBadge}
             </span>
-            <h1 className="font-serif text-3xl sm:text-5xl font-bold leading-tight">
+            <h1 className="font-serif text-3xl sm:text-5xl font-bold leading-tight text-ink-inverse">
               {settings.heroHeadline}
             </h1>
-            <p className="text-xs sm:text-base text-gray-300 leading-relaxed">
+            <p className="text-xs sm:text-base text-surface-canvas/85 leading-relaxed">
               {settings.heroSubheadline}
             </p>
           </div>
 
-          {/* Search Bar Card */}
+          {/* Elevated Pure White Search Card */}
           <form
             onSubmit={handleSearch}
-            className="animate-fade-in-up bg-brand-card/95 border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 relative z-20"
+            className="animate-fade-in-up bg-surface-card text-ink-primary border border-surface-border rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 relative z-20"
             style={{ animationDelay: '100ms' }}
           >
             {/* Animated Custom Destination Branch Selector (Defaults to None) */}
             <div className="space-y-1 relative" ref={dropdownRef}>
-              <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold flex items-center gap-1">
-                <MapPin className="w-3 h-3" /> Destination Branch
+              <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
+                <MapPin className="w-3 h-3 text-brand-teal" /> Destination Branch
               </label>
 
               <button
@@ -139,39 +136,42 @@ export default function HomePage() {
                 }}
                 aria-expanded={branchMenuOpen}
                 aria-haspopup="listbox"
-                className={`w-full min-h-[46px] rounded-xl px-3 text-left text-sm flex items-center justify-between gap-2 transition-all duration-200 border ${
+                className={`w-full min-h-[46px] rounded-xl px-3 text-left text-sm flex items-center justify-between gap-2 transition-all duration-200 border bg-surface-canvas ${
                   branchAttention
-                    ? 'animate-shake-attention border-red-400 bg-red-500/10'
+                    ? 'animate-shake-attention border-red-500 bg-red-50'
                     : branchMenuOpen
-                    ? 'border-brand-gold bg-white/10 shadow-[0_0_20px_rgba(212,175,55,0.2)]'
+                    ? 'border-brand-teal ring-2 ring-brand-teal/20 bg-surface-card'
                     : !selectedBranch
-                    ? 'border-brand-gold/55 bg-white/5 hover:border-brand-gold animate-gold-pulse'
-                    : 'border-white/20 bg-white/10 hover:border-brand-gold/70'
+                    ? 'border-brand-teal/60 hover:border-brand-teal animate-teal-pulse'
+                    : 'border-surface-border hover:border-brand-teal bg-surface-card'
                 }`}
               >
-                <span className={`truncate ${selectedBranch ? 'text-white font-semibold' : 'text-gray-400'}`}>
+                <span
+                  className={`truncate ${
+                    selectedBranch ? 'text-ink-primary font-semibold' : 'text-ink-muted'
+                  }`}
+                >
                   {selectedBranch
                     ? `${selectedBranch.name} (${selectedBranch.state})`
                     : 'Select a branch...'}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-brand-gold flex-shrink-0 transition-transform duration-300 ${
+                  className={`w-4 h-4 text-brand-teal flex-shrink-0 transition-transform duration-300 ${
                     branchMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
               </button>
 
               {branchHint && (
-                <p className="text-[11px] text-amber-300 font-medium pt-0.5 animate-fade-in-up">
+                <p className="text-[11px] text-red-600 font-semibold pt-0.5 animate-fade-in-up">
                   {branchHint}
                 </p>
               )}
 
-              {/* Animated Dropdown Panel */}
               {branchMenuOpen && (
                 <div
                   role="listbox"
-                  className="animate-dropdown-reveal absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-2xl bg-[#0D1424] border border-brand-gold/35 shadow-[0_18px_45px_rgba(0,0,0,0.65)] overflow-hidden p-1.5 space-y-1"
+                  className="animate-dropdown-reveal absolute left-0 right-0 top-[calc(100%+6px)] z-50 rounded-2xl bg-surface-card border border-surface-border shadow-2xl overflow-hidden p-1.5 space-y-1"
                 >
                   <button
                     type="button"
@@ -181,15 +181,15 @@ export default function HomePage() {
                     }}
                     className={`w-full px-3 py-2.5 rounded-xl text-left text-xs flex items-center justify-between transition-all ${
                       !selectedSlug
-                        ? 'bg-white/10 text-brand-gold font-bold'
-                        : 'text-gray-400 hover:bg-white/5 hover:text-white'
+                        ? 'bg-surface-canvas text-brand-teal font-bold'
+                        : 'text-ink-muted hover:bg-surface-canvas hover:text-ink-primary'
                     }`}
                   >
                     <span>None (Choose destination)</span>
-                    {!selectedSlug && <Check className="w-3.5 h-3.5 text-brand-gold" />}
+                    {!selectedSlug && <Check className="w-3.5 h-3.5 text-brand-teal" />}
                   </button>
 
-                  <div className="h-px bg-white/10 my-1" />
+                  <div className="h-px bg-surface-border my-1" />
 
                   {branchOptions.map((option, idx) => {
                     const isPicked = selectedSlug === option.slug;
@@ -203,24 +203,24 @@ export default function HomePage() {
                           setBranchMenuOpen(false);
                         }}
                         style={{ animationDelay: `${idx * 45}ms` }}
-                        className={`animate-fade-in-up w-full px-3 py-2.5 rounded-xl text-left transition-all duration-200 flex items-center justify-between gap-2 group ${
+                        className={`animate-fade-in-up w-full px-3 py-2.5 rounded-xl text-left transition-all duration-200 flex items-center justify-between gap-2 ${
                           isPicked
-                            ? 'bg-brand-gold text-brand-obsidian font-bold shadow-md'
-                            : 'text-white hover:bg-white/10 hover:translate-x-1'
+                            ? 'bg-brand-navy text-ink-inverse font-bold shadow-sm'
+                            : 'text-ink-primary hover:bg-brand-teal-subtle hover:translate-x-1'
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-bold truncate flex items-center gap-1.5">
                             <MapPin
                               className={`w-3.5 h-3.5 flex-shrink-0 ${
-                                isPicked ? 'text-brand-obsidian' : 'text-brand-gold'
+                                isPicked ? 'text-brand-gold-subtle' : 'text-brand-teal'
                               }`}
                             />
                             <span>{option.name}</span>
                           </div>
                           <div
                             className={`text-[10px] pl-5 truncate ${
-                              isPicked ? 'text-brand-obsidian/80' : 'text-gray-400'
+                              isPicked ? 'text-surface-canvas/80' : 'text-ink-muted'
                             }`}
                           >
                             {option.state}
@@ -246,16 +246,16 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold flex items-center gap-1">
-                <Users className="w-3 h-3" /> Guests
+              <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
+                <Users className="w-3 h-3 text-brand-teal" /> Guests
               </label>
               <select
                 value={guests}
                 onChange={(e) => setGuests(Number(e.target.value))}
-                className="w-full min-h-[46px] rounded-xl bg-white/5 border border-white/15 px-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-colors"
+                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
               >
                 {[1, 2, 3, 4].map((n) => (
-                  <option key={n} value={n} className="bg-brand-obsidian text-white">
+                  <option key={n} value={n}>
                     {n} Guest{n > 1 ? 's' : ''}
                   </option>
                 ))}
@@ -265,7 +265,7 @@ export default function HomePage() {
             <div className="flex items-end">
               <button
                 type="submit"
-                className="w-full min-h-[46px] rounded-xl bg-brand-gold text-brand-obsidian font-bold text-xs uppercase tracking-wider hover:opacity-95 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg"
+                className="w-full min-h-[46px] rounded-xl bg-brand-navy text-ink-inverse font-bold text-xs uppercase tracking-wider hover:bg-brand-navy-hover active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-md"
               >
                 <Search className="w-4 h-4" />
                 <span>{settings.heroCtaText}</span>
@@ -275,20 +275,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Live Branches Directory */}
-      <section className="max-w-6xl w-full mx-auto px-4 py-10 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      {/* Live Branches Directory on Soft Alabaster Canvas */}
+      <section className="max-w-6xl w-full mx-auto px-4 py-12 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-surface-border pb-4">
           <div>
             <span className="text-[11px] uppercase tracking-[0.2em] text-brand-gold font-bold">
               {settings.branchesEyebrow}
             </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold mt-1">
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
               {settings.branchesHeading}
             </h2>
           </div>
           <Link
             href="/manage-booking"
-            className="text-xs font-semibold text-brand-gold hover:underline inline-flex items-center gap-1"
+            className="text-xs font-bold text-brand-teal hover:text-brand-teal-hover hover:underline inline-flex items-center gap-1"
           >
             Manage Bookings <ArrowRight className="w-3.5 h-3.5" />
           </Link>
@@ -297,83 +297,81 @@ export default function HomePage() {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[1, 2].map((i) => (
-              <div key={i} className="h-64 rounded-2xl bg-brand-card border border-white/10 animate-pulse" />
-            ))}
-          </div>
-        ) : branches.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[
-              {
-                slug: 'damaturu',
-                name: 'Damaturu Branch',
-                state: 'Yobe State',
-                desc: 'Flagship full-service hotel with 8 room categories from Economy to Signature Suites.',
-                img: '/hero-main.jpg',
-              },
-              {
-                slug: 'gombe',
-                name: 'Gombe Branch',
-                state: 'Gombe State',
-                desc: 'Premier executive destination in central Gombe tailored for corporate and VIP travelers.',
-                img: '/experience-story.jpg',
-              },
-            ].map((b) => (
-              <Link
-                key={b.slug}
-                href={`/branches/${b.slug}`}
-                className="group rounded-2xl overflow-hidden bg-brand-card border border-white/10 hover:border-brand-gold/60 hover:-translate-y-1 transition-all duration-300 flex flex-col"
-              >
-                <div
-                  className="h-44 bg-cover bg-center group-hover:scale-105 transition duration-500"
-                  style={{ backgroundImage: `url('${b.img}')` }}
-                />
-                <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="text-[11px] uppercase tracking-wider text-brand-gold font-bold">
-                      {b.state}
-                    </div>
-                    <h3 className="font-serif text-xl font-bold mt-0.5">{b.name}</h3>
-                    <p className="text-xs text-gray-300 mt-1.5 leading-relaxed">{b.desc}</p>
-                  </div>
-                  <div className="pt-3 text-xs font-bold text-brand-gold inline-flex items-center gap-1">
-                    Browse Room Categories <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </Link>
+              <div
+                key={i}
+                className="h-64 rounded-2xl bg-surface-card border border-surface-border animate-pulse"
+              />
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {branches.map((branch, idx) => (
+            {(branches.length > 0
+              ? branches
+              : [
+                  {
+                    id: 'fallback-dmt',
+                    slug: 'damaturu',
+                    name: 'Damaturu Branch',
+                    state: 'Yobe State',
+                    address: 'Damaturu, Yobe State',
+                    phone: settings.contactPhone,
+                    email: settings.contactEmail,
+                    description:
+                      'Flagship full-service hotel with 8 room categories from Economy to Signature Suites.',
+                    heroImage: '/hero-main.jpg',
+                    galleryImages: [],
+                    policies: {},
+                    isActive: true,
+                    createdAt: '',
+                  },
+                  {
+                    id: 'fallback-gmb',
+                    slug: 'gombe',
+                    name: 'Gombe Branch',
+                    state: 'Gombe State',
+                    address: 'Gombe, Gombe State',
+                    phone: settings.contactPhone,
+                    email: settings.contactEmail,
+                    description:
+                      'Premier executive destination in central Gombe tailored for corporate and VIP travelers.',
+                    heroImage: '/experience-story.jpg',
+                    galleryImages: [],
+                    policies: {},
+                    isActive: true,
+                    createdAt: '',
+                  },
+                ]
+            ).map((branch, idx) => (
               <Link
                 key={branch.id}
                 href={`/branches/${branch.slug}?checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`}
                 style={{ animationDelay: `${idx * 80}ms` }}
-                className="animate-fade-in-up group rounded-2xl overflow-hidden bg-brand-card border border-white/10 hover:border-brand-gold/60 hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                className="animate-fade-in-up group rounded-2xl overflow-hidden bg-surface-card border border-surface-border hover:border-brand-teal hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
               >
                 <div
-                  className="h-48 bg-cover bg-center relative overflow-hidden"
+                  className="h-52 bg-cover bg-center relative overflow-hidden"
                   style={{ backgroundImage: `url('${branch.heroImage || '/hero-main.jpg'}')` }}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-card via-transparent to-transparent" />
-                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-brand-obsidian/80 border border-brand-gold/40 text-[10px] font-bold uppercase tracking-wider text-brand-gold">
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/65 via-transparent to-transparent" />
+                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-brand-gold-subtle border border-brand-gold/40 text-[10px] font-bold uppercase tracking-wider text-brand-gold shadow-sm">
                     {branch.state}
                   </span>
                 </div>
                 <div className="p-5 sm:p-6 space-y-3 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="font-serif text-xl font-bold flex items-center gap-2">
-                      <Building2 className="w-5 h-5 text-brand-gold flex-shrink-0" />
+                    <h3 className="font-serif text-xl font-bold text-brand-navy flex items-center gap-2">
+                      <Building2 className="w-5 h-5 text-brand-teal flex-shrink-0" />
                       {branch.name}
                     </h3>
-                    <p className="text-xs text-gray-300 mt-2 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-ink-muted mt-2 leading-relaxed">
                       {branch.description || branch.address}
                     </p>
                   </div>
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                    <span className="text-gray-400">{branch.phone}</span>
-                    <span className="text-brand-gold font-bold inline-flex items-center gap-1">
-                      View Rooms <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  <div className="pt-3 border-t border-surface-border flex items-center justify-between text-xs">
+                    <span className="text-ink-muted font-medium">{branch.phone}</span>
+                    <span className="text-brand-teal font-bold inline-flex items-center gap-1 group-hover:text-brand-teal-hover">
+                      View Rooms{' '}
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </span>
                   </div>
                 </div>
@@ -384,7 +382,7 @@ export default function HomePage() {
       </section>
 
       {/* Hospitality Pillars */}
-      <section className="max-w-6xl w-full mx-auto px-4 py-10">
+      <section className="max-w-6xl w-full mx-auto px-4 pb-14">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {settings.highlights.map((item, idx) => {
             const icons = [Shield, Zap, Wifi, Sparkles];
@@ -392,11 +390,13 @@ export default function HomePage() {
             return (
               <div
                 key={`${item.title}-${idx}`}
-                className="rounded-2xl bg-brand-card border border-white/10 p-4 space-y-2 hover:border-brand-gold/40 hover:-translate-y-0.5 transition-all duration-300"
+                className="rounded-2xl bg-surface-card border border-surface-border border-t-2 border-t-brand-gold/60 p-4 sm:p-5 space-y-2 shadow-sm hover:border-brand-teal hover:-translate-y-0.5 transition-all duration-300"
               >
-                <Icon className="w-5 h-5 text-brand-gold" />
-                <div className="font-bold text-xs sm:text-sm text-white">{item.title}</div>
-                <p className="text-[11px] text-gray-400 leading-relaxed">{item.description}</p>
+                <div className="w-9 h-9 rounded-xl bg-brand-gold-subtle text-brand-gold flex items-center justify-center">
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="font-bold text-xs sm:text-sm text-brand-navy">{item.title}</div>
+                <p className="text-[11px] text-ink-muted leading-relaxed">{item.description}</p>
               </div>
             );
           })}

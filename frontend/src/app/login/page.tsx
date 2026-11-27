@@ -41,7 +41,7 @@ export default function UnifiedLoginPage() {
         throw new Error(error?.message || 'Invalid email or password.');
       }
 
-      // Strictly verify JWT and resolve RBAC profile from Render backend (/api/me)
+      // Strictly verify JWT and resolve RBAC profile from backend (/api/me)
       const me = await fetchMe(data.session.access_token);
       await refreshMe(data.session.access_token);
       router.replace(me.defaultDashboard);
@@ -58,39 +58,48 @@ export default function UnifiedLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-obsidian flex flex-col items-center justify-center px-4 py-12 text-white">
+    <div className="min-h-screen bg-surface-canvas flex flex-col items-center justify-center px-4 py-12 text-ink-primary">
       <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <Link href="/" className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-brand-forest border border-brand-gold/50 font-serif font-bold text-2xl text-brand-gold shadow-lg overflow-hidden">
+        <div className="text-center space-y-2.5">
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-surface-card border border-brand-gold/40 font-serif font-bold text-2xl text-brand-navy shadow-md overflow-hidden hover:border-brand-teal transition"
+          >
             {settings.logoUrl ? (
-              <img src={settings.logoUrl} alt={settings.websiteName} className="w-full h-full object-contain bg-white p-1" />
+              <img
+                src={settings.logoUrl}
+                alt={settings.websiteName}
+                className="w-full h-full object-contain bg-surface-card p-1.5"
+              />
             ) : (
-              settings.monogram || 'TV'
+              <span>{settings.monogram || 'TV'}</span>
             )}
           </Link>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-wide">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-brand-navy">
             {settings.websiteName} Sign In
           </h1>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-ink-muted max-w-xs mx-auto">
             Guests, Branch Operations, and Corporate HQ — automatically routed to your workspace.
           </p>
         </div>
 
-        <div className="bg-brand-card border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
+        <div className="bg-surface-card border border-surface-border rounded-2xl p-6 sm:p-8 shadow-xl space-y-5">
+          <div className="h-0.5 w-16 mx-auto bg-brand-gold/50 rounded-full" />
+
           {(errorMsg || authError) && (
-            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-xs flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
               <span>{errorMsg || authError}</span>
             </div>
           )}
 
           <form onSubmit={handleSignIn} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="block text-[11px] uppercase tracking-wider text-brand-gold font-semibold">
+              <label className="block text-[11px] uppercase tracking-wider text-brand-navy font-bold">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   required
@@ -98,17 +107,17 @@ export default function UnifiedLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@travelviewhotel.com"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold"
+                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-[11px] uppercase tracking-wider text-brand-gold font-semibold">
+              <label className="block text-[11px] uppercase tracking-wider text-brand-navy font-bold">
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="password"
                   required
@@ -116,7 +125,7 @@ export default function UnifiedLoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-brand-gold"
+                  className="w-full bg-surface-canvas border border-surface-border rounded-xl pl-10 pr-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:bg-surface-card focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
                 />
               </div>
             </div>
@@ -124,7 +133,7 @@ export default function UnifiedLoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[46px] py-3 px-4 rounded-xl bg-brand-gold text-brand-obsidian font-bold text-xs uppercase tracking-wider hover:opacity-95 disabled:opacity-50 transition flex items-center justify-center gap-2"
+              className="w-full min-h-[46px] py-3 px-4 rounded-xl bg-brand-navy text-ink-inverse font-bold text-xs uppercase tracking-wider hover:bg-brand-navy-hover disabled:opacity-50 transition flex items-center justify-center gap-2 shadow-sm"
             >
               {submitting ? (
                 <>
@@ -140,14 +149,17 @@ export default function UnifiedLoginPage() {
             </button>
           </form>
 
-          <div className="pt-4 border-t border-white/10 flex flex-col gap-2 text-center text-xs text-gray-400">
-            <p className="flex items-center justify-center gap-1.5 text-[11px] text-gray-400">
-              <ShieldCheck className="w-3.5 h-3.5 text-brand-gold" />
-              Staff accounts are invite-only via Corporate HQ or Branch Managers.
+          <div className="pt-4 border-t border-surface-border flex flex-col gap-2 text-center text-xs text-ink-muted">
+            <p className="flex items-center justify-center gap-1.5 text-[11px] text-ink-muted">
+              <ShieldCheck className="w-3.5 h-3.5 text-brand-gold flex-shrink-0" />
+              <span>Staff accounts are invite-only via Corporate HQ or Branch Managers.</span>
             </p>
             <p>
               New guest?{' '}
-              <Link href="/signup" className="text-brand-gold font-semibold hover:underline">
+              <Link
+                href="/signup"
+                className="text-brand-teal hover:text-brand-teal-hover font-semibold hover:underline"
+              >
                 Create a guest account
               </Link>
             </p>

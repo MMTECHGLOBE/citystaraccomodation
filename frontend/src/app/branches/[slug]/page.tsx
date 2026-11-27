@@ -6,7 +6,6 @@ import { useParams, useSearchParams } from 'next/navigation';
 import {
   AlertCircle,
   ArrowRight,
-  Calendar,
   CheckCircle2,
   Loader2,
   MapPin,
@@ -60,45 +59,44 @@ function BranchDetailContent() {
   }, [slug, loadBranchAndAvailability]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-brand-obsidian text-white">
+    <div className="min-h-screen flex flex-col bg-surface-canvas text-ink-primary">
       <PublicNavbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
         {error && (
-          <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-200 text-xs flex items-center gap-2">
+          <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Branch Banner */}
-        <section className="relative rounded-3xl border border-white/10 bg-brand-card">
+        {/* Branch Banner + Filter Bar */}
+        <section className="relative rounded-3xl border border-surface-border bg-surface-card shadow-md">
           <div
-            className="h-52 sm:h-64 bg-cover bg-center rounded-t-3xl overflow-hidden"
+            className="h-56 sm:h-64 bg-cover bg-center rounded-t-3xl overflow-hidden"
             style={{ backgroundImage: `url('${branch?.heroImage || '/hero-main.jpg'}')` }}
           >
-            <div className="w-full h-full bg-gradient-to-t from-brand-card via-brand-obsidian/50 to-transparent flex flex-col justify-end p-5 sm:p-8">
-              <span className="text-[11px] uppercase tracking-[0.2em] text-brand-gold font-bold">
+            <div className="w-full h-full bg-gradient-to-t from-brand-navy via-brand-navy/60 to-transparent flex flex-col justify-end p-5 sm:p-8 text-ink-inverse">
+              <span className="inline-block w-fit px-3 py-1 rounded-full bg-brand-gold-subtle text-brand-gold text-[10px] font-bold uppercase tracking-[0.2em]">
                 {branch?.state || 'Nigeria'}
               </span>
-              <h1 className="font-serif text-2xl sm:text-4xl font-bold mt-1">
+              <h1 className="font-serif text-2xl sm:text-4xl font-bold mt-2">
                 {branch?.name || `${slug.charAt(0).toUpperCase() + slug.slice(1)} Branch`}
               </h1>
               {branch && (
-                <div className="flex flex-wrap gap-4 mt-2 text-xs text-gray-300">
+                <div className="flex flex-wrap gap-4 mt-2 text-xs text-surface-canvas/90">
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-brand-gold" /> {branch.address}
+                    <MapPin className="w-3.5 h-3.5 text-brand-teal-subtle" /> {branch.address}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-brand-gold" /> {branch.phone}
+                    <Phone className="w-3.5 h-3.5 text-brand-teal-subtle" /> {branch.phone}
                   </span>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Live Date & Guest Filter Bar */}
-          <div className="p-4 sm:p-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-4 gap-3 bg-brand-obsidian/50 rounded-b-3xl">
+          <div className="p-4 sm:p-6 border-t border-surface-border grid grid-cols-1 sm:grid-cols-4 gap-3 bg-surface-card rounded-b-3xl">
             <div className="sm:col-span-2">
               <LuxuryDateRangePicker
                 checkIn={checkIn}
@@ -111,16 +109,16 @@ function BranchDetailContent() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold flex items-center gap-1">
-                <Users className="w-3 h-3" /> Guests
+              <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
+                <Users className="w-3 h-3 text-brand-teal" /> Guests
               </label>
               <select
                 value={guests}
                 onChange={(e) => setGuests(Number(e.target.value))}
-                className="w-full min-h-[44px] rounded-xl bg-white/5 border border-white/15 px-3 text-sm text-white"
+                className="w-full min-h-[46px] rounded-xl bg-surface-canvas border border-surface-border px-3 text-sm font-semibold text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
               >
                 {[1, 2, 3, 4].map((n) => (
-                  <option key={n} value={n} className="bg-brand-obsidian">
+                  <option key={n} value={n}>
                     {n} Guest{n > 1 ? 's' : ''}
                   </option>
                 ))}
@@ -131,7 +129,7 @@ function BranchDetailContent() {
               <button
                 type="button"
                 onClick={loadBranchAndAvailability}
-                className="w-full min-h-[44px] rounded-xl bg-brand-gold text-brand-obsidian font-bold text-xs uppercase tracking-wider hover:opacity-95 transition"
+                className="w-full min-h-[46px] rounded-xl bg-brand-navy text-ink-inverse font-bold text-xs uppercase tracking-wider hover:bg-brand-navy-hover transition shadow-sm"
               >
                 Refresh Availability
               </button>
@@ -139,21 +137,23 @@ function BranchDetailContent() {
           </div>
         </section>
 
-        {/* Room Categories List */}
+        {/* Room Categories Grid */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-serif text-xl sm:text-2xl font-bold">Room Categories</h2>
-            <span className="text-xs text-gray-400">
+          <div className="flex flex-wrap items-end justify-between gap-2 border-b border-surface-border pb-3">
+            <h2 className="font-serif text-xl sm:text-2xl font-bold text-brand-navy">
+              Room Categories
+            </h2>
+            <span className="text-xs text-ink-muted">
               Physical room numbers are assigned by Front Desk at check-in
             </span>
           </div>
 
           {loading ? (
-            <div className="py-12 flex items-center justify-center gap-2 text-brand-gold text-sm">
+            <div className="py-12 flex items-center justify-center gap-2 text-brand-teal text-sm font-medium">
               <Loader2 className="w-5 h-5 animate-spin" /> Checking real-time inventory...
             </div>
           ) : categories.length === 0 ? (
-            <div className="rounded-2xl bg-brand-card border border-white/10 p-8 text-center text-sm text-gray-400">
+            <div className="rounded-2xl bg-surface-card border border-surface-border p-8 text-center text-sm text-ink-muted">
               No room categories match {guests} guest(s) at this branch.
             </div>
           ) : (
@@ -161,7 +161,7 @@ function BranchDetailContent() {
               {categories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="rounded-2xl overflow-hidden bg-brand-card border border-white/10 flex flex-col justify-between hover:border-brand-gold/50 transition"
+                  className="rounded-2xl overflow-hidden bg-surface-card border border-surface-border flex flex-col justify-between shadow-sm hover:border-brand-teal hover:shadow-lg transition-all duration-300"
                 >
                   <div>
                     <div
@@ -171,30 +171,30 @@ function BranchDetailContent() {
                       }}
                     >
                       <span
-                        className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                        className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold shadow-sm ${
                           cat.isAvailable
-                            ? 'bg-emerald-500/90 text-white'
-                            : 'bg-red-600/90 text-white'
+                            ? 'bg-brand-teal text-ink-inverse'
+                            : 'bg-red-600 text-ink-inverse'
                         }`}
                       >
                         {cat.isAvailable
-                          ? `${cat.availableCount} room${cat.availableCount > 1 ? 's' : ''} left for your dates`
+                          ? `${cat.availableCount} room${cat.availableCount > 1 ? 's' : ''} left`
                           : 'Sold Out for selected dates'}
                       </span>
                     </div>
 
                     <div className="p-5 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-serif text-lg font-bold text-white">{cat.name}</h3>
+                        <h3 className="font-serif text-lg font-bold text-brand-navy">{cat.name}</h3>
                         <div className="text-right flex-shrink-0">
-                          <div className="text-base font-bold text-brand-gold">
+                          <div className="text-base font-bold text-brand-navy">
                             {formatNaira(cat.basePricePerNight)}
                           </div>
-                          <div className="text-[10px] text-gray-400">per night</div>
+                          <div className="text-[10px] text-ink-muted">per night</div>
                         </div>
                       </div>
 
-                      <p className="text-xs text-gray-300 leading-relaxed line-clamp-2">
+                      <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
                         {cat.description}
                       </p>
 
@@ -202,7 +202,7 @@ function BranchDetailContent() {
                         {cat.amenities.slice(0, 4).map((am) => (
                           <span
                             key={am}
-                            className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] text-gray-300"
+                            className="px-2 py-0.5 rounded-md bg-surface-canvas border border-surface-border text-[10px] font-medium text-ink-primary"
                           >
                             {am}
                           </span>
@@ -211,20 +211,20 @@ function BranchDetailContent() {
                     </div>
                   </div>
 
-                  <div className="px-5 pb-5 pt-2 flex items-center justify-between gap-3">
-                    <span className="text-[11px] text-gray-400 inline-flex items-center gap-1">
-                      <Users className="w-3.5 h-3.5" /> Up to {cat.maxGuests} guests
+                  <div className="px-5 pb-5 pt-2 flex items-center justify-between gap-3 border-t border-surface-border/60">
+                    <span className="text-[11px] text-ink-muted inline-flex items-center gap-1">
+                      <Users className="w-3.5 h-3.5 text-brand-teal" /> Up to {cat.maxGuests} guests
                     </span>
 
                     <Link
                       href={`/branches/${slug}/rooms/${cat.slug}?checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`}
                       className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
                         cat.isAvailable
-                          ? 'bg-brand-gold text-brand-obsidian hover:opacity-95'
-                          : 'bg-white/10 text-gray-400 hover:bg-white/15'
+                          ? 'bg-brand-navy text-ink-inverse hover:bg-brand-navy-hover shadow-sm'
+                          : 'bg-surface-canvas text-ink-muted border border-surface-border hover:border-brand-teal hover:text-brand-teal'
                       }`}
                     >
-                      <span>{cat.isAvailable ? 'Reserve Category' : 'Check Other Dates'}</span>
+                      <span>{cat.isAvailable ? 'Book Now' : 'Other Dates'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -237,14 +237,14 @@ function BranchDetailContent() {
         {/* Branch Photo Gallery */}
         {branch?.galleryImages && branch.galleryImages.length > 1 && (
           <section className="space-y-3">
-            <h2 className="font-serif text-lg sm:text-xl font-bold text-white">
+            <h2 className="font-serif text-lg sm:text-xl font-bold text-brand-navy">
               Property Gallery
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {branch.galleryImages.map((imgUrl, idx) => (
                 <div
                   key={`${imgUrl.slice(0, 32)}-${idx}`}
-                  className="h-36 sm:h-44 rounded-2xl bg-cover bg-center border border-white/10"
+                  className="h-36 sm:h-44 rounded-2xl bg-cover bg-center border border-surface-border shadow-sm"
                   style={{ backgroundImage: `url('${imgUrl}')` }}
                 />
               ))}
@@ -254,27 +254,31 @@ function BranchDetailContent() {
 
         {/* Policies Card */}
         {branch?.policies && (
-          <section className="rounded-2xl bg-brand-card border border-white/10 p-5 sm:p-6 space-y-3">
-            <h3 className="font-serif text-lg font-bold text-white flex items-center gap-2">
+          <section className="rounded-2xl bg-surface-card border border-surface-border border-l-4 border-l-brand-gold p-5 sm:p-6 space-y-3 shadow-sm">
+            <h3 className="font-serif text-lg font-bold text-brand-navy flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-brand-gold" /> Branch Policies
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-gray-300">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-ink-muted">
               <div>
-                <div className="text-brand-gold font-bold uppercase text-[10px]">Check-In / Out</div>
+                <div className="text-brand-navy font-bold uppercase text-[10px]">
+                  Check-In / Out
+                </div>
                 <p className="mt-1">
                   Check-in from {branch.policies.checkInTime || '14:00'} • Check-out by{' '}
                   {branch.policies.checkOutTime || '12:00'}
                 </p>
               </div>
               <div>
-                <div className="text-brand-gold font-bold uppercase text-[10px]">Cancellation</div>
+                <div className="text-brand-navy font-bold uppercase text-[10px]">Cancellation</div>
                 <p className="mt-1">
                   {branch.policies.cancellationPolicy ||
                     'Free cancellation up to 24 hours before arrival.'}
                 </p>
               </div>
               <div>
-                <div className="text-brand-gold font-bold uppercase text-[10px]">Payment Options</div>
+                <div className="text-brand-navy font-bold uppercase text-[10px]">
+                  Payment Options
+                </div>
                 <p className="mt-1">
                   Paystack Online (Card / Transfer / USSD)
                   {branch.policies.allowPayAtHotel !== false ? ' & Pay at Hotel' : ''}.
@@ -294,7 +298,7 @@ export default function BranchDetailPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-brand-obsidian flex items-center justify-center text-brand-gold">
+        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-teal">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       }

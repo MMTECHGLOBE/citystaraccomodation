@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #091E32;
+  --color-primary-hover: #0E2D4A;
+  --color-secondary: #127A82;
+  --color-secondary-hover: #0E6269;
+  --color-accent-gold: #9E7328;
+  --color-accent-gold-subtle: #F6F0E4;
+  --color-bg-canvas: #F7F7F9;
+  --color-bg-surface: #FFFFFF;
+  --color-border: #E2E6EC;
+  --color-text-primary: #091E32;
+  --color-text-muted: #4A5568;
+  --color-text-inverse: #FFFFFF;
+}
+
 @layer base {
   html,
   body {
@@ -10,7 +25,14 @@
   }
 
   body {
-    @apply bg-brand-canvas text-brand-ink antialiased;
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
+    @apply antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-secondary);
+    color: var(--color-text-inverse);
   }
 }
 
@@ -48,12 +70,12 @@
   }
 }
 
-@keyframes goldPulseBorder {
+@keyframes tealPulseBorder {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35);
+    box-shadow: 0 0 0 0 rgba(18, 122, 130, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(212, 175, 55, 0);
+    box-shadow: 0 0 0 6px rgba(18, 122, 130, 0);
   }
 }
 
@@ -69,6 +91,6 @@
   animation: shakeAttention 0.42s ease-in-out;
 }
 
-.animate-gold-pulse {
-  animation: goldPulseBorder 2.2s infinite ease-in-out;
+.animate-teal-pulse {
+  animation: tealPulseBorder 2.2s infinite ease-in-out;
 }

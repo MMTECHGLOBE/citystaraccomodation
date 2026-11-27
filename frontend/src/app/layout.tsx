@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${outfit.variable} ${playfair.variable}`}>
-      <body className="font-sans min-h-screen bg-brand-canvas text-brand-ink">
+      <body className="font-sans min-h-screen bg-surface-canvas text-ink-primary">
         <ErrorBoundary>
           <SiteSettingsProvider>
             <AuthProvider>{children}</AuthProvider>

@@ -27,20 +27,22 @@ export default function MyBookingsPage() {
   }, [authLoading, user]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-brand-obsidian text-white">
+    <div className="min-h-screen flex flex-col bg-surface-canvas text-ink-primary">
       <PublicNavbar />
 
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-10 space-y-6">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold">My Reservations</h1>
-            <p className="text-xs text-gray-400">Your stay history across all Travel View Hotel branches.</p>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-navy">
+              My Reservations
+            </h1>
+            <p className="text-xs text-ink-muted">Your stay history across all branches.</p>
           </div>
           {user && (
             <button
               type="button"
               onClick={signOut}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-white/15 text-xs font-semibold hover:border-red-400"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-surface-border bg-surface-card text-xs font-semibold text-ink-primary hover:border-red-400 hover:text-red-600 transition"
             >
               <LogOut className="w-3.5 h-3.5" /> Sign Out
             </button>
@@ -48,49 +50,63 @@ export default function MyBookingsPage() {
         </div>
 
         {loading || authLoading ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-brand-gold text-sm">
+          <div className="py-12 flex items-center justify-center gap-2 text-brand-teal text-sm">
             <Loader2 className="w-5 h-5 animate-spin" /> Loading bookings...
           </div>
         ) : !user ? (
-          <div className="rounded-2xl bg-brand-card border border-white/10 p-8 text-center space-y-3">
-            <p className="text-sm text-gray-300">Sign in to view your saved booking history, or use Manage Booking with your reference.</p>
+          <div className="rounded-2xl bg-surface-card border border-surface-border p-8 text-center space-y-3 shadow-sm">
+            <p className="text-sm text-ink-muted">
+              Sign in to view your saved booking history, or use Manage Bookings with your reference.
+            </p>
             <div className="flex justify-center gap-3">
-              <Link href="/login" className="px-5 py-2.5 rounded-xl bg-brand-gold text-brand-obsidian text-xs font-bold">
+              <Link
+                href="/login"
+                className="px-5 py-2.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition"
+              >
                 Sign In
               </Link>
-              <Link href="/manage-booking" className="px-5 py-2.5 rounded-xl border border-white/15 text-xs font-semibold">
-                Lookup by Ref
+              <Link
+                href="/manage-booking"
+                className="px-5 py-2.5 rounded-xl border border-surface-border text-xs font-semibold text-brand-teal hover:border-brand-teal transition"
+              >
+                Manage Bookings
               </Link>
             </div>
           </div>
         ) : bookings.length === 0 ? (
-          <div className="rounded-2xl bg-brand-card border border-white/10 p-8 text-center text-sm text-gray-400">
-            No reservations found yet. <Link href="/" className="text-brand-gold underline">Explore branches</Link>.
+          <div className="rounded-2xl bg-surface-card border border-surface-border p-8 text-center text-sm text-ink-muted shadow-sm">
+            No reservations found yet.{' '}
+            <Link href="/" className="text-brand-teal font-semibold underline">
+              Explore branches
+            </Link>
+            .
           </div>
         ) : (
           <div className="space-y-3">
             {bookings.map((b) => (
               <div
                 key={b.id}
-                className="rounded-2xl bg-brand-card border border-white/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="rounded-2xl bg-surface-card border border-surface-border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-brand-gold">{b.bookingRef}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold">
+                    <span className="font-mono font-bold text-brand-navy">{b.bookingRef}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-brand-gold-subtle text-brand-gold border border-brand-gold/30 text-[10px] font-bold">
                       {b.bookingStatus}
                     </span>
                   </div>
-                  <div className="text-sm font-bold">
+                  <div className="text-sm font-bold text-ink-primary">
                     {b.branch?.name} — {b.category?.name}
                   </div>
-                  <div className="text-xs text-gray-400">
+                  <div className="text-xs text-ink-muted">
                     {b.checkInDate.slice(0, 10)} to {b.checkOutDate.slice(0, 10)} ({b.nights} nights)
                   </div>
                 </div>
                 <div className="text-left sm:text-right">
-                  <div className="text-base font-bold text-brand-gold">{formatNaira(b.totalAmount)}</div>
-                  <div className="text-[11px] text-gray-400">{b.paymentStatus}</div>
+                  <div className="text-base font-bold text-brand-navy">
+                    {formatNaira(b.totalAmount)}
+                  </div>
+                  <div className="text-[11px] text-brand-teal font-semibold">{b.paymentStatus}</div>
                 </div>
               </div>
             ))}

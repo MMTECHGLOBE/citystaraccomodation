@@ -10,18 +10,23 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          forest: '#135846',
-          'forest-dark': '#0D4334',
-          'forest-light': '#EBF7F2',
-          gold: '#D4AF37',
-          'gold-light': '#F3E5AB',
-          'gold-dark': '#AA820A',
-          obsidian: '#080C15',
-          card: '#0F1626',
-          coral: '#FE5757',
-          canvas: '#F4F6F9',
-          ink: '#1E2538',
-          muted: '#64748B',
+          navy: '#091E32',
+          'navy-hover': '#0E2D4A',
+          teal: '#127A82',
+          'teal-hover': '#0E6269',
+          'teal-subtle': '#E7F4F5',
+          gold: '#9E7328',
+          'gold-subtle': '#F6F0E4',
+        },
+        surface: {
+          canvas: '#F7F7F9',
+          card: '#FFFFFF',
+          border: '#E2E6EC',
+        },
+        ink: {
+          primary: '#091E32',
+          muted: '#4A5568',
+          inverse: '#FFFFFF',
         },
       },
       fontFamily: {

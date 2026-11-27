@@ -29,6 +29,9 @@ const BRANCH_INVITABLE_ROLES: StaffRole[] = [
   'food_and_beverage',
 ];
 
+const INPUT_CLASS =
+  'px-3 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition';
+
 function BranchManagerContent() {
   const searchParams = useSearchParams();
   const { staffProfile } = useAuth();
@@ -199,12 +202,12 @@ function BranchManagerContent() {
       allowedRoles={['branch_manager', 'super_admin']}
     >
       {isSuperAdmin && branches.length > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-bold text-brand-forest">Super Admin Branch Switcher:</span>
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-4 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs font-bold text-brand-navy">Super Admin Branch Switcher:</span>
           <select
             value={selectedBranchId}
             onChange={(e) => setSelectedBranchId(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+            className="px-3.5 py-2 rounded-xl border border-surface-border text-xs font-semibold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
           >
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name} ({b.state})</option>
@@ -217,7 +220,7 @@ function BranchManagerContent() {
         <div
           className={`p-3.5 rounded-xl text-xs font-medium border ${
             feedback.type === 'ok'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              ? 'bg-brand-teal-subtle border-brand-teal/30 text-brand-navy'
               : 'bg-red-50 border-red-200 text-red-700'
           }`}
         >
@@ -234,9 +237,9 @@ function BranchManagerContent() {
           { label: 'Dirty (Housekeeping)', val: allRooms.filter((r) => r.status === 'DIRTY').length },
           { label: 'Maintenance', val: allRooms.filter((r) => r.status === 'MAINTENANCE').length },
         ].map((k) => (
-          <div key={k.label} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <div className="text-[11px] text-brand-muted font-semibold">{k.label}</div>
-            <div className="text-2xl font-bold text-brand-ink mt-1">{k.val}</div>
+          <div key={k.label} className="bg-surface-card rounded-2xl border border-surface-border p-4 shadow-sm">
+            <div className="text-[11px] text-ink-muted font-semibold">{k.label}</div>
+            <div className="text-2xl font-bold text-brand-navy mt-1">{k.val}</div>
           </div>
         ))}
       </div>
@@ -245,10 +248,10 @@ function BranchManagerContent() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <form
           onSubmit={handleCreateCategory}
-          className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm"
+          className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3 shadow-sm"
         >
-          <h2 className="font-bold text-sm text-brand-ink flex items-center gap-2">
-            <Plus className="w-4 h-4 text-brand-forest" /> Add Room Category
+          <h2 className="font-bold text-sm text-brand-navy flex items-center gap-2">
+            <Plus className="w-4 h-4 text-brand-teal" /> Add Room Category
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <input
@@ -257,7 +260,7 @@ function BranchManagerContent() {
               value={catName}
               onChange={(e) => setCatName(e.target.value)}
               placeholder="Category Name"
-              className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={INPUT_CLASS}
             />
             <input
               type="number"
@@ -266,7 +269,7 @@ function BranchManagerContent() {
               value={catRate}
               onChange={(e) => setCatRate(e.target.value)}
               placeholder="Nightly Rate (₦)"
-              className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={INPUT_CLASS}
             />
             <input
               type="number"
@@ -276,26 +279,29 @@ function BranchManagerContent() {
               value={catMaxGuests}
               onChange={(e) => setCatMaxGuests(e.target.value)}
               placeholder="Max Guests"
-              className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={INPUT_CLASS}
             />
           </div>
-          <button type="submit" className="px-4 py-2 rounded-xl bg-brand-forest text-white text-xs font-bold">
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-ink-inverse text-xs font-bold transition"
+          >
             Create Category
           </button>
         </form>
 
         <form
           onSubmit={handleAddRoom}
-          className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-sm"
+          className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-3 shadow-sm"
         >
-          <h2 className="font-bold text-sm text-brand-ink flex items-center gap-2">
-            <BedDouble className="w-4 h-4 text-brand-forest" /> Add Physical Room Number
+          <h2 className="font-bold text-sm text-brand-navy flex items-center gap-2">
+            <BedDouble className="w-4 h-4 text-brand-teal" /> Add Physical Room Number
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select
               value={roomCategoryId}
               onChange={(e) => setRoomCategoryId(e.target.value)}
-              className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+              className={INPUT_CLASS}
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -307,7 +313,7 @@ function BranchManagerContent() {
               value={roomNumber}
               onChange={(e) => setRoomNumber(e.target.value)}
               placeholder="Room # (e.g. 218)"
-              className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={INPUT_CLASS}
             />
             <input
               type="text"
@@ -315,10 +321,13 @@ function BranchManagerContent() {
               value={roomFloor}
               onChange={(e) => setRoomFloor(e.target.value)}
               placeholder="Floor"
-              className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={INPUT_CLASS}
             />
           </div>
-          <button type="submit" className="px-4 py-2 rounded-xl bg-brand-forest text-white text-xs font-bold">
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-ink-inverse text-xs font-bold transition"
+          >
             Add Physical Room
           </button>
         </form>
@@ -327,18 +336,18 @@ function BranchManagerContent() {
       {/* Room Categories & Physical Room Maintenance Grid */}
       <section className="space-y-4">
         {categories.map((cat) => (
-          <div key={cat.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div key={cat.id} className="bg-surface-card rounded-2xl border border-surface-border p-5 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border pb-3">
               <div>
-                <h3 className="font-bold text-sm text-brand-ink">{cat.name}</h3>
-                <div className="text-xs text-brand-muted">
+                <h3 className="font-bold text-sm text-brand-navy">{cat.name}</h3>
+                <div className="text-xs text-ink-muted">
                   {formatNaira(cat.basePricePerNight)} / night • Max {cat.maxGuests} guests • {cat.rooms.length} rooms
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleQuickRateUpdate(cat)}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold hover:border-brand-forest"
+                className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold text-brand-teal hover:border-brand-teal hover:bg-brand-teal-subtle transition"
               >
                 Edit Rate
               </button>
@@ -350,23 +359,35 @@ function BranchManagerContent() {
                   key={room.id}
                   className={`p-2.5 rounded-xl border text-xs flex flex-col justify-between gap-2 ${
                     room.status === 'AVAILABLE'
-                      ? 'bg-emerald-50 border-emerald-200'
+                      ? 'bg-brand-teal-subtle border-brand-teal/30'
                       : room.status === 'OCCUPIED'
-                      ? 'bg-blue-50 border-blue-200'
+                      ? 'bg-brand-navy/5 border-brand-navy/25'
                       : room.status === 'DIRTY'
-                      ? 'bg-amber-50 border-amber-200'
+                      ? 'bg-brand-gold-subtle border-brand-gold/40'
                       : 'bg-red-50 border-red-200'
                   }`}
                 >
                   <div>
-                    <div className="font-bold text-brand-ink">Room {room.roomNumber}</div>
-                    <div className="text-[10px] font-bold uppercase opacity-75">{room.status}</div>
+                    <div className="font-bold text-brand-navy">Room {room.roomNumber}</div>
+                    <div
+                      className={`text-[10px] font-bold uppercase ${
+                        room.status === 'AVAILABLE'
+                          ? 'text-brand-teal'
+                          : room.status === 'OCCUPIED'
+                          ? 'text-brand-navy'
+                          : room.status === 'DIRTY'
+                          ? 'text-brand-gold'
+                          : 'text-red-700'
+                      }`}
+                    >
+                      {room.status}
+                    </div>
                   </div>
                   {room.status !== 'OCCUPIED' && (
                     <button
                       type="button"
                       onClick={() => handleToggleMaintenance(room)}
-                      className="inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold hover:border-brand-ink"
+                      className="inline-flex items-center justify-center gap-1 py-1 rounded-lg bg-surface-card border border-surface-border text-[10px] font-semibold text-ink-primary hover:border-brand-teal hover:text-brand-teal transition"
                     >
                       <Wrench className="w-3 h-3" />
                       {room.status === 'MAINTENANCE' ? 'Restore' : 'Maint.'}
@@ -380,9 +401,9 @@ function BranchManagerContent() {
       </section>
 
       {/* Branch Staff Manager */}
-      <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
-        <h2 className="font-bold text-sm text-brand-ink flex items-center gap-2">
-          <UserPlus className="w-4 h-4 text-brand-forest" /> Branch Staff &amp; Department Access
+      <section className="bg-surface-card rounded-2xl border border-surface-border p-5 space-y-4 shadow-sm">
+        <h2 className="font-bold text-sm text-brand-navy flex items-center gap-2">
+          <UserPlus className="w-4 h-4 text-brand-teal" /> Branch Staff &amp; Department Access
         </h2>
 
         <form onSubmit={handleInviteStaff} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
@@ -392,7 +413,7 @@ function BranchManagerContent() {
             value={inviteName}
             onChange={(e) => setInviteName(e.target.value)}
             placeholder="Full Name"
-            className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+            className={INPUT_CLASS}
           />
           <input
             type="email"
@@ -400,35 +421,40 @@ function BranchManagerContent() {
             value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)}
             placeholder="Staff Email"
-            className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs"
+            className={INPUT_CLASS}
           />
           <select
             value={inviteRole}
             onChange={(e) => setInviteRole(e.target.value as StaffRole)}
-            className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+            className={INPUT_CLASS}
           >
             {BRANCH_INVITABLE_ROLES.map((r) => (
               <option key={r} value={r}>{ROLE_LABELS[r]}</option>
             ))}
           </select>
-          <button type="submit" className="px-4 py-2.5 rounded-xl bg-brand-forest text-white text-xs font-bold">
+          <button
+            type="submit"
+            className="px-4 py-2.5 rounded-xl bg-brand-navy hover:bg-brand-navy-hover text-ink-inverse text-xs font-bold transition"
+          >
             Invite Staff
           </button>
         </form>
 
-        <div className="divide-y divide-slate-100 text-xs">
+        <div className="divide-y divide-surface-border text-xs">
           {staff.map((m) => (
             <div key={m.id} className="py-2.5 flex items-center justify-between gap-2">
               <div>
-                <div className="font-semibold text-brand-ink">{m.fullName} ({ROLE_LABELS[m.role]})</div>
-                <div className="text-[11px] text-brand-muted">{m.email}</div>
+                <div className="font-semibold text-ink-primary">{m.fullName} ({ROLE_LABELS[m.role]})</div>
+                <div className="text-[11px] text-ink-muted">{m.email}</div>
               </div>
               {m.id !== staffProfile?.id && m.role !== 'branch_manager' && (
                 <button
                   type="button"
                   onClick={() => updateStaffStatus(m.id, !m.isActive).then(loadBranchWorkspace)}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
-                    m.isActive ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-700'
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
+                    m.isActive
+                      ? 'bg-red-50 text-red-700 hover:bg-red-100'
+                      : 'bg-brand-teal-subtle text-brand-teal hover:bg-brand-teal hover:text-ink-inverse'
                   }`}
                 >
                   {m.isActive ? <><UserX className="w-3 h-3" /> Revoke</> : <><UserCheck className="w-3 h-3" /> Activate</>}
@@ -446,7 +472,7 @@ export default function BranchManagerDashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-brand-canvas flex items-center justify-center text-brand-forest">
+        <div className="min-h-screen bg-surface-canvas flex items-center justify-center text-brand-teal">
           <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       }

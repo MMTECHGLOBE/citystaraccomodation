@@ -151,7 +151,7 @@ export function LuxuryDateRangePicker({
 
     return (
       <div className="space-y-2.5">
-        <div className="text-center font-serif font-bold text-sm text-white tracking-wide">
+        <div className="text-center font-serif font-bold text-sm text-brand-navy tracking-wide">
           {MONTHS[monthIndex]} {year}
         </div>
 
@@ -159,7 +159,7 @@ export function LuxuryDateRangePicker({
           {WEEKDAYS.map((wd) => (
             <div
               key={wd}
-              className="text-[10px] font-bold uppercase tracking-wider text-gray-500 py-1"
+              className="text-[10px] font-bold uppercase tracking-wider text-ink-muted py-1"
             >
               {wd}
             </div>
@@ -188,19 +188,19 @@ export function LuxuryDateRangePicker({
                 onClick={() => handleDayClick(dateStr)}
                 className={`h-9 rounded-xl text-xs font-semibold transition-all duration-150 relative flex items-center justify-center ${
                   isBlocked
-                    ? 'text-gray-600/60 cursor-not-allowed line-through'
+                    ? 'text-ink-muted/40 cursor-not-allowed line-through'
                     : isStart || isEnd
-                    ? 'bg-brand-gold text-brand-obsidian font-extrabold shadow-[0_0_16px_rgba(212,175,55,0.45)] scale-105 z-10'
+                    ? 'bg-brand-navy text-ink-inverse font-extrabold shadow-md scale-105 z-10'
                     : isInRange
-                    ? 'bg-brand-gold/20 text-brand-gold-light rounded-lg'
+                    ? 'bg-brand-teal-subtle text-brand-teal font-bold rounded-lg'
                     : isSoldOut
-                    ? 'text-red-400/70 line-through hover:bg-white/5'
-                    : 'text-gray-200 hover:bg-white/10 hover:text-brand-gold hover:scale-105'
+                    ? 'text-red-500/70 line-through hover:bg-surface-canvas'
+                    : 'text-ink-primary hover:bg-brand-teal-subtle hover:text-brand-teal hover:scale-105'
                 }`}
               >
                 <span>{Number(dateStr.slice(8))}</span>
                 {isToday && !isStart && !isEnd && (
-                  <span className="absolute bottom-1 w-1 h-1 rounded-full bg-brand-gold" />
+                  <span className="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-brand-teal" />
                 )}
               </button>
             );
@@ -222,8 +222,8 @@ export function LuxuryDateRangePicker({
       <div className={`grid grid-cols-2 ${compact ? 'gap-2' : 'gap-3'}`}>
         {/* Check-In Pill */}
         <div className="space-y-1">
-          <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold flex items-center gap-1">
-            <Calendar className="w-3 h-3" /> Check-In
+          <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
+            <Calendar className="w-3 h-3 text-brand-teal" /> Check-In
           </label>
           <button
             type="button"
@@ -231,13 +231,13 @@ export function LuxuryDateRangePicker({
               setSelecting('checkIn');
               setOpen(true);
             }}
-            className={`w-full min-h-[46px] rounded-xl px-3 text-left transition-all duration-200 border flex items-center justify-between gap-2 ${
+            className={`w-full min-h-[46px] rounded-xl px-3 text-left transition-all duration-200 border flex items-center justify-between gap-2 bg-surface-canvas ${
               open && selecting === 'checkIn'
-                ? 'border-brand-gold bg-white/10 shadow-[0_0_18px_rgba(212,175,55,0.22)]'
-                : 'border-white/15 bg-white/5 hover:border-brand-gold/70'
+                ? 'border-brand-teal ring-2 ring-brand-teal/20 bg-surface-card'
+                : 'border-surface-border hover:border-brand-teal'
             }`}
           >
-            <span className="text-xs sm:text-sm font-semibold text-white truncate">
+            <span className="text-xs sm:text-sm font-semibold text-ink-primary truncate">
               {formatReadable(checkIn)}
             </span>
           </button>
@@ -246,10 +246,10 @@ export function LuxuryDateRangePicker({
         {/* Check-Out Pill */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold flex items-center gap-1">
-              <Calendar className="w-3 h-3" /> Check-Out
+            <label className="text-[10px] uppercase tracking-wider text-ink-muted font-bold flex items-center gap-1">
+              <Calendar className="w-3 h-3 text-brand-teal" /> Check-Out
             </label>
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-brand-gold bg-brand-gold/15 px-1.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-brand-gold bg-brand-gold-subtle border border-brand-gold/25 px-1.5 py-0.5 rounded-full">
               <Moon className="w-2.5 h-2.5" /> {nights}N
             </span>
           </div>
@@ -259,42 +259,44 @@ export function LuxuryDateRangePicker({
               setSelecting('checkOut');
               setOpen(true);
             }}
-            className={`w-full min-h-[46px] rounded-xl px-3 text-left transition-all duration-200 border flex items-center justify-between gap-2 ${
+            className={`w-full min-h-[46px] rounded-xl px-3 text-left transition-all duration-200 border flex items-center justify-between gap-2 bg-surface-canvas ${
               open && selecting === 'checkOut'
-                ? 'border-brand-gold bg-white/10 shadow-[0_0_18px_rgba(212,175,55,0.22)]'
-                : 'border-white/15 bg-white/5 hover:border-brand-gold/70'
+                ? 'border-brand-teal ring-2 ring-brand-teal/20 bg-surface-card'
+                : 'border-surface-border hover:border-brand-teal'
             }`}
           >
-            <span className="text-xs sm:text-sm font-semibold text-white truncate">
+            <span className="text-xs sm:text-sm font-semibold text-ink-primary truncate">
               {formatReadable(checkOut)}
             </span>
           </button>
         </div>
       </div>
 
-      {/* Animated Luxury Popover Calendar */}
+      {/* Animated Popover Calendar */}
       {open && (
         <div
           className={`animate-dropdown-reveal absolute z-50 top-[calc(100%+8px)] ${
-            compact ? 'left-0 right-0 sm:right-0 sm:left-auto sm:w-[340px]' : 'left-0 right-0 md:w-[620px] md:left-1/2 md:-translate-x-1/2'
-          } rounded-3xl bg-[#0C1323] border border-brand-gold/35 shadow-[0_24px_60px_rgba(0,0,0,0.75)] p-4 sm:p-5 space-y-4`}
+            compact
+              ? 'left-0 right-0 sm:right-0 sm:left-auto sm:w-[340px]'
+              : 'left-0 right-0 md:w-[620px] md:left-1/2 md:-translate-x-1/2'
+          } rounded-3xl bg-surface-card border border-surface-border shadow-2xl p-4 sm:p-5 space-y-4`}
         >
           {/* Top Navigation Bar */}
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="flex items-center justify-between border-b border-surface-border pb-3">
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-gray-200 hover:text-brand-gold transition"
+              className="p-2 rounded-xl bg-surface-canvas hover:bg-brand-teal-subtle text-ink-primary hover:text-brand-teal transition"
               aria-label="Previous Month"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
             <div className="text-center">
-              <div className="text-[10px] uppercase tracking-[0.2em] text-brand-gold font-bold">
+              <div className="text-[10px] uppercase tracking-[0.2em] text-brand-teal font-bold">
                 {selecting === 'checkIn' ? 'Select Check-In Date' : 'Select Check-Out Date'}
               </div>
-              <div className="text-xs text-gray-300 mt-0.5">
+              <div className="text-xs text-ink-muted mt-0.5 font-medium">
                 {formatReadable(checkIn)} &rarr; {formatReadable(checkOut)} ({nights} night
                 {nights > 1 ? 's' : ''})
               </div>
@@ -303,7 +305,7 @@ export function LuxuryDateRangePicker({
             <button
               type="button"
               onClick={() => shiftMonth(1)}
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-gray-200 hover:text-brand-gold transition"
+              className="p-2 rounded-xl bg-surface-canvas hover:bg-brand-teal-subtle text-ink-primary hover:text-brand-teal transition"
               aria-label="Next Month"
             >
               <ChevronRight className="w-4 h-4" />
@@ -317,7 +319,7 @@ export function LuxuryDateRangePicker({
           </div>
 
           {/* Quick Duration Presets + Done Button */}
-          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div className="pt-3 border-t border-surface-border flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
               {[
                 { label: '1 Night', n: 1 },
@@ -331,8 +333,8 @@ export function LuxuryDateRangePicker({
                   onClick={() => applyPreset(p.n)}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition ${
                     nights === p.n
-                      ? 'bg-brand-gold/20 border-brand-gold text-brand-gold'
-                      : 'bg-white/5 border-white/10 text-gray-300 hover:border-brand-gold/50 hover:text-white'
+                      ? 'bg-brand-teal text-ink-inverse border-brand-teal'
+                      : 'bg-surface-canvas border-surface-border text-ink-primary hover:border-brand-teal hover:text-brand-teal'
                   }`}
                 >
                   {p.label}
@@ -343,7 +345,7 @@ export function LuxuryDateRangePicker({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="px-4 py-1.5 rounded-xl bg-brand-gold text-brand-obsidian text-xs font-bold hover:opacity-95 transition"
+              className="px-4 py-1.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover transition"
             >
               Done
             </button>

@@ -54,22 +54,22 @@ export default function HousekeepingDashboardPage() {
       allowedRoles={['housekeeping', 'branch_manager', 'super_admin']}
     >
       {/* Live Alert Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex items-center justify-between gap-3 shadow-sm">
+      <div className="bg-surface-card rounded-2xl border border-surface-border p-4 sm:p-5 flex items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-3">
           <div
             className={`w-11 h-11 rounded-2xl flex items-center justify-center ${
               (data?.pendingCount ?? 0) > 0
-                ? 'bg-amber-100 text-amber-700 animate-pulse'
-                : 'bg-emerald-100 text-emerald-700'
+                ? 'bg-brand-gold-subtle text-brand-gold border border-brand-gold/40 animate-pulse'
+                : 'bg-brand-teal-subtle text-brand-teal'
             }`}
           >
             <BellRing className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-sm font-bold text-brand-ink">
+            <div className="text-sm font-bold text-brand-navy">
               {data?.pendingCount ?? 0} Dirty Room{(data?.pendingCount ?? 0) === 1 ? '' : 's'} Pending
             </div>
-            <div className="text-xs text-brand-muted">
+            <div className="text-xs text-ink-muted">
               Auto-refreshes every 15 seconds when Front Desk checks out a guest
             </div>
           </div>
@@ -78,7 +78,7 @@ export default function HousekeepingDashboardPage() {
         <button
           type="button"
           onClick={loadQueue}
-          className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+          className="p-2.5 rounded-xl border border-surface-border text-brand-teal hover:bg-brand-teal-subtle hover:border-brand-teal transition"
           title="Refresh Queue"
         >
           <RefreshCw className="w-4 h-4" />
@@ -86,20 +86,20 @@ export default function HousekeepingDashboardPage() {
       </div>
 
       {feedback && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+        <div className="p-3.5 rounded-xl bg-brand-teal-subtle border border-brand-teal/30 text-brand-navy text-xs font-medium">
           {feedback}
         </div>
       )}
 
       {loading ? (
-        <div className="py-12 flex items-center justify-center gap-2 text-xs text-brand-muted">
-          <Loader2 className="w-4 h-4 animate-spin" /> Loading cleaning queue...
+        <div className="py-12 flex items-center justify-center gap-2 text-xs text-ink-muted">
+          <Loader2 className="w-4 h-4 animate-spin text-brand-teal" /> Loading cleaning queue...
         </div>
       ) : (data?.queue ?? []).length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2 shadow-sm">
-          <Sparkles className="w-8 h-8 text-emerald-500 mx-auto" />
-          <div className="font-bold text-sm text-brand-ink">All Rooms Sparkling Clean!</div>
-          <p className="text-xs text-brand-muted">
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-10 text-center space-y-2 shadow-sm">
+          <Sparkles className="w-8 h-8 text-brand-teal mx-auto" />
+          <div className="font-bold text-sm text-brand-navy">All Rooms Sparkling Clean!</div>
+          <p className="text-xs text-ink-muted">
             New turnover alerts will appear here immediately after guest check-out.
           </p>
         </div>
@@ -108,21 +108,21 @@ export default function HousekeepingDashboardPage() {
           {data?.queue.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-2xl border-2 border-amber-300 p-5 flex flex-col justify-between gap-4 shadow-sm"
+              className="bg-surface-card rounded-2xl border-2 border-brand-gold/60 p-5 flex flex-col justify-between gap-4 shadow-sm"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">
+                  <span className="px-2.5 py-0.5 rounded-full bg-brand-gold-subtle text-brand-gold border border-brand-gold/30 text-[10px] font-bold uppercase">
                     DIRTY ALERT
                   </span>
-                  <h2 className="text-xl font-bold text-brand-ink mt-1.5">
+                  <h2 className="text-xl font-bold text-brand-navy mt-1.5">
                     Room {item.room.roomNumber}
                   </h2>
-                  <p className="text-xs text-brand-muted">
+                  <p className="text-xs text-ink-muted">
                     {item.room.floor} • {item.room.category.name}
                   </p>
                 </div>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-ink-muted">
                   {new Date(item.triggeredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
@@ -131,7 +131,7 @@ export default function HousekeepingDashboardPage() {
                 type="button"
                 disabled={cleaningId === item.id}
                 onClick={() => handleMarkCleaned(item.id, item.room.roomNumber)}
-                className="w-full min-h-[52px] rounded-xl bg-brand-forest text-white font-bold text-sm hover:bg-brand-forest-dark disabled:opacity-50 transition flex items-center justify-center gap-2"
+                className="w-full min-h-[52px] rounded-xl bg-brand-teal text-ink-inverse font-bold text-sm hover:bg-brand-teal-hover disabled:opacity-50 transition flex items-center justify-center gap-2"
               >
                 {cleaningId === item.id ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -147,16 +147,16 @@ export default function HousekeepingDashboardPage() {
 
       {/* Recently Cleaned Log */}
       {(data?.recentCleaned ?? []).length > 0 && (
-        <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 className="font-bold text-sm text-brand-ink">Recently Cleaned Rooms</h3>
-          <div className="divide-y divide-slate-100 text-xs">
+        <section className="bg-surface-card rounded-2xl border border-surface-border p-5 shadow-sm space-y-3">
+          <h3 className="font-bold text-sm text-brand-navy">Recently Cleaned Rooms</h3>
+          <div className="divide-y divide-surface-border text-xs">
             {data?.recentCleaned.map((c) => (
               <div key={c.id} className="py-2 flex items-center justify-between">
-                <span>
-                  <strong>Room {c.room.roomNumber}</strong> ({c.room.floor}) — Cleaned by{' '}
+                <span className="text-ink-primary">
+                  <strong className="text-brand-navy">Room {c.room.roomNumber}</strong> ({c.room.floor}) — Cleaned by{' '}
                   {c.cleanedStaff?.fullName || 'Housekeeping'}
                 </span>
-                <span className="text-brand-muted">
+                <span className="text-ink-muted">
                   {c.cleanedAt ? new Date(c.cleanedAt).toLocaleString() : '—'}
                 </span>
               </div>

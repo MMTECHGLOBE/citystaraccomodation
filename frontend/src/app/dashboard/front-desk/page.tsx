@@ -22,6 +22,9 @@ import {
 } from '@/lib/api';
 import { formatNaira } from '@/lib/utils';
 
+const INPUT_CLASS =
+  'px-3.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition';
+
 function getToday(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -172,12 +175,12 @@ export default function FrontDeskDashboardPage() {
       allowedRoles={['front_desk', 'branch_manager', 'super_admin']}
     >
       {isSuperAdmin && branches.length > 0 && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between gap-2">
-          <span className="text-xs font-bold text-brand-forest">Active Branch:</span>
+        <div className="bg-surface-card rounded-2xl border border-surface-border p-3.5 flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-brand-navy">Active Branch:</span>
           <select
             value={branchId}
             onChange={(e) => setBranchId(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white"
+            className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold bg-surface-card text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
           >
             {branches.map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
@@ -190,7 +193,7 @@ export default function FrontDeskDashboardPage() {
         <div
           className={`p-3.5 rounded-xl text-xs font-medium border ${
             feedback.type === 'ok'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              ? 'bg-brand-teal-subtle border-brand-teal/30 text-brand-navy'
               : 'bg-red-50 border-red-200 text-red-700'
           }`}
         >
@@ -213,8 +216,8 @@ export default function FrontDeskDashboardPage() {
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition ${
                 tab === t.id
-                  ? 'bg-brand-forest text-white shadow-sm'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:text-brand-ink'
+                  ? 'bg-brand-teal text-ink-inverse shadow-sm'
+                  : 'bg-surface-card border border-surface-border text-ink-muted hover:border-brand-teal hover:text-brand-navy'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -225,24 +228,24 @@ export default function FrontDeskDashboardPage() {
       </div>
 
       {loading ? (
-        <div className="py-12 flex items-center justify-center gap-2 text-xs text-brand-muted">
-          <Loader2 className="w-4 h-4 animate-spin" /> Syncing front desk...
+        <div className="py-12 flex items-center justify-center gap-2 text-xs text-ink-muted">
+          <Loader2 className="w-4 h-4 animate-spin text-brand-teal" /> Syncing front desk...
         </div>
       ) : tab === 'checkin' ? (
         <section className="space-y-4">
           <div className="relative max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-brand-teal absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search booking_ref (e.g. DMT-2026-...) or guest name"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface-card border border-surface-border text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition"
             />
           </div>
 
           {filteredArrivals.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-brand-muted">
+            <div className="bg-surface-card rounded-2xl border border-surface-border p-6 text-center text-xs text-ink-muted">
               No pending online arrivals found.
             </div>
           ) : (
@@ -254,18 +257,18 @@ export default function FrontDeskDashboardPage() {
                 return (
                   <div
                     key={b.id}
-                    className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm"
+                    className="bg-surface-card rounded-2xl border border-surface-border p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-sm text-brand-forest">{b.bookingRef}</span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                        <span className="font-mono font-bold text-sm text-brand-navy">{b.bookingRef}</span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-teal-subtle text-brand-teal">
                           {b.paymentStatus}
                         </span>
                       </div>
-                      <div className="text-sm font-bold text-brand-ink">{b.guestName}</div>
-                      <div className="text-xs text-brand-muted">
-                        Category: <strong>{b.category?.name}</strong> • {b.checkInDate.slice(0, 10)} to{' '}
+                      <div className="text-sm font-bold text-ink-primary">{b.guestName}</div>
+                      <div className="text-xs text-ink-muted">
+                        Category: <strong className="text-ink-primary">{b.category?.name}</strong> • {b.checkInDate.slice(0, 10)} to{' '}
                         {b.checkOutDate.slice(0, 10)} • {formatNaira(b.totalAmount)}
                       </div>
                     </div>
@@ -276,7 +279,7 @@ export default function FrontDeskDashboardPage() {
                         onChange={(e) =>
                           setRoomPickMap((prev) => ({ ...prev, [b.id]: e.target.value }))
                         }
-                        className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-white min-w-[200px]"
+                        className="px-3 py-2.5 rounded-xl border border-surface-border text-xs bg-surface-card text-ink-primary min-w-[200px] focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
                       >
                         <option value="">
                           {eligibleRooms.length > 0
@@ -294,7 +297,7 @@ export default function FrontDeskDashboardPage() {
                         type="button"
                         disabled={eligibleRooms.length === 0}
                         onClick={() => handleCheckIn(b.id)}
-                        className="px-4 py-2.5 rounded-xl bg-brand-forest text-white text-xs font-bold hover:bg-brand-forest-dark disabled:opacity-40"
+                        className="px-4 py-2.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover disabled:opacity-40 transition"
                       >
                         Check In
                       </button>
@@ -308,9 +311,9 @@ export default function FrontDeskDashboardPage() {
       ) : tab === 'walkin' ? (
         <form
           onSubmit={handleWalkIn}
-          className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4 max-w-3xl"
+          className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-4 max-w-3xl"
         >
-          <h2 className="font-bold text-base text-brand-ink">Express Walk-In Guest Check-In</h2>
+          <h2 className="font-bold text-base text-brand-navy">Express Walk-In Guest Check-In</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <select
               required
@@ -322,7 +325,7 @@ export default function FrontDeskDashboardPage() {
                 const cat = data?.categories.find((c) => c.id === id);
                 if (cat) setWAmount(String(cat.basePricePerNight));
               }}
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+              className={INPUT_CLASS}
             >
               {data?.categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -335,7 +338,7 @@ export default function FrontDeskDashboardPage() {
               required
               value={wRoomId}
               onChange={(e) => setWRoomId(e.target.value)}
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+              className={INPUT_CLASS}
             >
               <option value="">
                 {walkInEligibleRooms.length > 0
@@ -355,7 +358,7 @@ export default function FrontDeskDashboardPage() {
               value={wName}
               onChange={(e) => setWName(e.target.value)}
               placeholder="Guest Full Name"
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={INPUT_CLASS}
             />
             <input
               type="tel"
@@ -363,14 +366,14 @@ export default function FrontDeskDashboardPage() {
               value={wPhone}
               onChange={(e) => setWPhone(e.target.value)}
               placeholder="Phone Number"
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={INPUT_CLASS}
             />
             <input
               type="email"
               value={wEmail}
               onChange={(e) => setWEmail(e.target.value)}
               placeholder="Guest Email (optional)"
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={INPUT_CLASS}
             />
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -378,21 +381,21 @@ export default function FrontDeskDashboardPage() {
                 required
                 value={wCheckIn}
                 onChange={(e) => setWCheckIn(e.target.value)}
-                className="px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
               />
               <input
                 type="date"
                 required
                 value={wCheckOut}
                 onChange={(e) => setWCheckOut(e.target.value)}
-                className="px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                className="px-2.5 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20"
               />
             </div>
 
             <select
               value={wPayMethod}
               onChange={(e) => setWPayMethod(e.target.value as TransactionPaymentMethod)}
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white"
+              className={INPUT_CLASS}
             >
               <option value="POS">POS Terminal</option>
               <option value="CASH">Cash</option>
@@ -406,21 +409,21 @@ export default function FrontDeskDashboardPage() {
               value={wAmount}
               onChange={(e) => setWAmount(e.target.value)}
               placeholder="Amount Paid (₦)"
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={INPUT_CLASS}
             />
             <input
               type="text"
               value={wRef}
               onChange={(e) => setWRef(e.target.value)}
               placeholder="POS / Transfer Slip Ref (optional)"
-              className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+              className={`sm:col-span-2 ${INPUT_CLASS}`}
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || !wRoomId}
-            className="px-5 py-3 rounded-xl bg-brand-forest text-white text-xs font-bold hover:bg-brand-forest-dark disabled:opacity-40"
+            className="px-5 py-3 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover disabled:opacity-40 transition"
           >
             {submitting ? 'Processing Walk-In...' : 'Complete Payment & Check In Guest'}
           </button>
@@ -428,24 +431,24 @@ export default function FrontDeskDashboardPage() {
       ) : (
         <section className="space-y-3">
           {(data?.inHouseGuests ?? []).length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-brand-muted">
+            <div className="bg-surface-card rounded-2xl border border-surface-border p-6 text-center text-xs text-ink-muted">
               No active checked-in guests right now.
             </div>
           ) : (
             data?.inHouseGuests.map((g) => (
               <div
                 key={g.id}
-                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+                className="bg-surface-card rounded-2xl border border-surface-border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 font-bold text-xs">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-brand-navy/10 text-brand-navy border border-brand-navy/20 font-bold text-xs">
                       Room {g.assignedRoom?.roomNumber || '—'}
                     </span>
-                    <span className="font-mono text-xs text-brand-muted">{g.bookingRef}</span>
+                    <span className="font-mono text-xs text-ink-muted">{g.bookingRef}</span>
                   </div>
-                  <div className="font-bold text-sm text-brand-ink">{g.guestName}</div>
-                  <div className="text-xs text-brand-muted">
+                  <div className="font-bold text-sm text-brand-navy">{g.guestName}</div>
+                  <div className="text-xs text-ink-muted">
                     {g.category?.name} • Out: {g.checkOutDate.slice(0, 10)} • {g.guestPhone}
                   </div>
                 </div>
@@ -453,7 +456,7 @@ export default function FrontDeskDashboardPage() {
                 <button
                   type="button"
                   onClick={() => handleCheckOut(g.id, g.assignedRoom?.roomNumber)}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-coral text-white text-xs font-bold hover:opacity-95"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-ink-inverse text-xs font-bold hover:bg-red-700 transition"
                 >
                   <CheckCircle2 className="w-4 h-4" /> Check Out &amp; Alert Housekeeping
                 </button>
