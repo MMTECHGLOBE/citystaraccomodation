@@ -21,6 +21,7 @@ import { Branch } from '@citystar/shared';
 import { fetchPublicBranches } from '@/lib/api';
 import { PublicNavbar } from '@/components/PublicNavbar';
 import { PublicFooter } from '@/components/PublicFooter';
+import { LuxuryDateRangePicker } from '@/components/LuxuryDateRangePicker';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 function getDateOffset(days: number): string {
@@ -233,39 +234,14 @@ export default function HomePage() {
               )}
             </div>
 
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold flex items-center gap-1">
-                <Calendar className="w-3 h-3" /> Check-In
-              </label>
-              <input
-                type="date"
-                required
-                min={getDateOffset(0)}
-                value={checkIn}
-                onChange={(e) => {
-                  const nextIn = e.target.value;
+            <div className="sm:col-span-2">
+              <LuxuryDateRangePicker
+                checkIn={checkIn}
+                checkOut={checkOut}
+                onChange={(nextIn, nextOut) => {
                   setCheckIn(nextIn);
-                  if (nextIn >= checkOut) {
-                    const d = new Date(`${nextIn}T00:00:00Z`);
-                    d.setUTCDate(d.getUTCDate() + 1);
-                    setCheckOut(d.toISOString().slice(0, 10));
-                  }
+                  setCheckOut(nextOut);
                 }}
-                className="w-full min-h-[46px] rounded-xl bg-white/5 border border-white/15 px-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-colors"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold flex items-center gap-1">
-                <Calendar className="w-3 h-3" /> Check-Out
-              </label>
-              <input
-                type="date"
-                required
-                min={checkIn}
-                value={checkOut}
-                onChange={(e) => setCheckOut(e.target.value)}
-                className="w-full min-h-[46px] rounded-xl bg-white/5 border border-white/15 px-3 text-sm text-white focus:outline-none focus:border-brand-gold transition-colors"
               />
             </div>
 

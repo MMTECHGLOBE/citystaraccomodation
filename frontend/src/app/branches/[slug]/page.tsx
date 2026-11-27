@@ -18,6 +18,7 @@ import { AvailableCategoryItem, fetchAvailability, fetchBranchBySlug } from '@/l
 import { formatNaira } from '@/lib/utils';
 import { PublicNavbar } from '@/components/PublicNavbar';
 import { PublicFooter } from '@/components/PublicFooter';
+import { LuxuryDateRangePicker } from '@/components/LuxuryDateRangePicker';
 
 function getDateOffset(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
@@ -71,9 +72,9 @@ function BranchDetailContent() {
         )}
 
         {/* Branch Banner */}
-        <section className="relative rounded-3xl overflow-hidden border border-white/10 bg-brand-card">
+        <section className="relative rounded-3xl border border-white/10 bg-brand-card">
           <div
-            className="h-52 sm:h-64 bg-cover bg-center"
+            className="h-52 sm:h-64 bg-cover bg-center rounded-t-3xl overflow-hidden"
             style={{ backgroundImage: `url('${branch?.heroImage || '/hero-main.jpg'}')` }}
           >
             <div className="w-full h-full bg-gradient-to-t from-brand-card via-brand-obsidian/50 to-transparent flex flex-col justify-end p-5 sm:p-8">
@@ -97,38 +98,15 @@ function BranchDetailContent() {
           </div>
 
           {/* Live Date & Guest Filter Bar */}
-          <div className="p-4 sm:p-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-4 gap-3 bg-brand-obsidian/50">
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold flex items-center gap-1">
-                <Calendar className="w-3 h-3" /> Check-In
-              </label>
-              <input
-                type="date"
-                min={getDateOffset(0)}
-                value={checkIn}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setCheckIn(val);
-                  if (val >= checkOut) {
-                    const next = new Date(`${val}T00:00:00Z`);
-                    next.setUTCDate(next.getUTCDate() + 1);
-                    setCheckOut(next.toISOString().slice(0, 10));
-                  }
+          <div className="p-4 sm:p-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-4 gap-3 bg-brand-obsidian/50 rounded-b-3xl">
+            <div className="sm:col-span-2">
+              <LuxuryDateRangePicker
+                checkIn={checkIn}
+                checkOut={checkOut}
+                onChange={(nextIn, nextOut) => {
+                  setCheckIn(nextIn);
+                  setCheckOut(nextOut);
                 }}
-                className="w-full min-h-[44px] rounded-xl bg-white/5 border border-white/15 px-3 text-sm text-white"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase tracking-wider text-brand-gold font-bold flex items-center gap-1">
-                <Calendar className="w-3 h-3" /> Check-Out
-              </label>
-              <input
-                type="date"
-                min={checkIn}
-                value={checkOut}
-                onChange={(e) => setCheckOut(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl bg-white/5 border border-white/15 px-3 text-sm text-white"
               />
             </div>
 

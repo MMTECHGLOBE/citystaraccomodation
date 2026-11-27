@@ -26,6 +26,7 @@ import { formatNaira } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { PublicNavbar } from '@/components/PublicNavbar';
 import { PublicFooter } from '@/components/PublicFooter';
+import { LuxuryDateRangePicker } from '@/components/LuxuryDateRangePicker';
 
 function getDateOffset(days: number): string {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
@@ -350,37 +351,16 @@ function RoomCategoryCheckoutContent() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase text-brand-gold font-bold">Check-In</label>
-                    <input
-                      type="date"
-                      required
-                      min={getDateOffset(0)}
-                      value={checkIn}
-                      onChange={(e) => {
-                        setCheckIn(e.target.value);
-                        if (e.target.value >= checkOut) {
-                          const d = new Date(`${e.target.value}T00:00:00Z`);
-                          d.setUTCDate(d.getUTCDate() + 1);
-                          setCheckOut(d.toISOString().slice(0, 10));
-                        }
-                      }}
-                      className="w-full rounded-xl bg-white/5 border border-white/15 px-3 py-2.5 text-xs text-white"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase text-brand-gold font-bold">Check-Out</label>
-                    <input
-                      type="date"
-                      required
-                      min={checkIn}
-                      value={checkOut}
-                      onChange={(e) => setCheckOut(e.target.value)}
-                      className="w-full rounded-xl bg-white/5 border border-white/15 px-3 py-2.5 text-xs text-white"
-                    />
-                  </div>
-                </div>
+                <LuxuryDateRangePicker
+                  compact
+                  checkIn={checkIn}
+                  checkOut={checkOut}
+                  disabledDates={soldOutSet}
+                  onChange={(nextIn, nextOut) => {
+                    setCheckIn(nextIn);
+                    setCheckOut(nextOut);
+                  }}
+                />
 
                 <div className="space-y-3">
                   <input
