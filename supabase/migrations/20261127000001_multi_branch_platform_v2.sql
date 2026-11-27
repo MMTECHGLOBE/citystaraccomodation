@@ -109,6 +109,47 @@ EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
 -- -----------------------------------------------------------------------------
+-- 1B. SAFELY ARCHIVE LEGACY V1 TABLES (ZERO DATA LOSS) IF PRESENT
+-- -----------------------------------------------------------------------------
+DO $$ BEGIN
+  -- Archive v1 payments if it lacks v2 `branch_id` column
+  IF EXISTS (
+    SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'payments'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'payments' AND column_name = 'branch_id'
+  ) THEN
+    ALTER TABLE public.payments RENAME TO legacy_v1_payments;
+  END IF;
+
+  -- Archive v1 bookings if it lacks v2 `booking_ref` column
+  IF EXISTS (
+    SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'bookings'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'bookings' AND column_name = 'booking_ref'
+  ) THEN
+    ALTER TABLE public.bookings RENAME TO legacy_v1_bookings;
+  END IF;
+
+  -- Archive v1 rooms if it lacks v2 `category_id` column
+  IF EXISTS (
+    SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'rooms'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'rooms' AND column_name = 'category_id'
+  ) THEN
+    ALTER TABLE public.rooms RENAME TO legacy_v1_rooms;
+  END IF;
+
+  -- Archive v1 branches if it lacks v2 `slug` column
+  IF EXISTS (
+    SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'branches'
+  ) AND NOT EXISTS (
+    SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'branches' AND column_name = 'slug'
+  ) THEN
+    ALTER TABLE public.branches RENAME TO legacy_v1_branches;
+  END IF;
+END $$;
+
+-- -----------------------------------------------------------------------------
 -- 2. TABLES
 -- -----------------------------------------------------------------------------
 

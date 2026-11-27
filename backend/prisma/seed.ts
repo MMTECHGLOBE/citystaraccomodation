@@ -191,76 +191,83 @@ const GOMBE_CATEGORIES: SeedCategory[] = [
 async function seedSuperAdmin(): Promise<void> {
   console.log(`\n[Seed] Provisioning Corporate Super Admin (${SUPER_ADMIN_EMAIL})...`);
 
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-    console.warn(
-      '[Seed] WARNING: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing. ' +
-        'Skipping Supabase Auth user creation. Provide SUPABASE_SERVICE_ROLE_KEY in backend/.env to seed Auth + staff_profiles.'
-    );
-    return;
-  }
+  let authUserId: string | undefined;
 
-  const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-
-  // 1. Check if auth user already exists
-  const { data: listData, error: listErr } = await supabaseAdmin.auth.admin.listUsers({
-    page: 1,
-    perPage: 1000,
-  });
-
-  if (listErr) {
-    throw new Error(`Failed to list Supabase auth users: ${listErr.message}`);
-  }
-
-  let authUserId = listData.users.find(
-    (u) => (u.email || '').toLowerCase() === SUPER_ADMIN_EMAIL
-  )?.id;
-
-  if (!authUserId) {
-    let createResult = await supabaseAdmin.auth.admin.createUser({
-      email: SUPER_ADMIN_EMAIL,
-      password: SUPER_ADMIN_PASSWORD,
-      email_confirm: true,
-      user_metadata: {
-        full_name: 'Corporate Super Admin',
-        role: 'super_admin',
-      },
+  if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
+    const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    // If Supabase enforces minimum 6-character passwords and password was '00000', retry cleanly with fallback '000000'
-    if (
-      createResult.error &&
-      SUPER_ADMIN_PASSWORD.length < 6 &&
-      createResult.error.message.toLowerCase().includes('password')
-    ) {
-      const fallbackPassword = `${SUPER_ADMIN_PASSWORD}0`.padEnd(6, '0');
-      console.warn(
-        `[Seed] Supabase Auth rejected ${SUPER_ADMIN_PASSWORD.length}-char password ("${createResult.error.message}"). ` +
-          `Retrying with 6-char fallback "${fallbackPassword}". ` +
-          `To use "00000", lower Minimum Password Length to 5 in Supabase Dashboard -> Auth -> Providers -> Email.`
-      );
-      createResult = await supabaseAdmin.auth.admin.createUser({
+    const { data: listData, error: listErr } = await supabaseAdmin.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    });
+
+    if (listErr) {
+      throw new Error(`Failed to list Supabase auth users: ${listErr.message}`);
+    }
+
+    authUserId = listData.users.find(
+      (u) => (u.email || '').toLowerCase() === SUPER_ADMIN_EMAIL
+    )?.id;
+
+    if (!authUserId) {
+      let createResult = await supabaseAdmin.auth.admin.createUser({
         email: SUPER_ADMIN_EMAIL,
-        password: fallbackPassword,
+        password: SUPER_ADMIN_PASSWORD,
         email_confirm: true,
         user_metadata: {
           full_name: 'Corporate Super Admin',
           role: 'super_admin',
         },
       });
-    }
 
-    if (createResult.error || !createResult.data.user) {
-      throw new Error(
-        `Failed to create Super Admin in Supabase Auth: ${createResult.error?.message || 'Unknown error'}`
-      );
-    }
+      if (
+        createResult.error &&
+        SUPER_ADMIN_PASSWORD.length < 6 &&
+        createResult.error.message.toLowerCase().includes('password')
+      ) {
+        const fallbackPassword = `${SUPER_ADMIN_PASSWORD}0`.padEnd(6, '0');
+        console.warn(
+          `[Seed] Supabase Auth rejected ${SUPER_ADMIN_PASSWORD.length}-char password ("${createResult.error.message}"). ` +
+            `Retrying with 6-char fallback "${fallbackPassword}".`
+        );
+        createResult = await supabaseAdmin.auth.admin.createUser({
+          email: SUPER_ADMIN_EMAIL,
+          password: fallbackPassword,
+          email_confirm: true,
+          user_metadata: {
+            full_name: 'Corporate Super Admin',
+            role: 'super_admin',
+          },
+        });
+      }
 
-    authUserId = createResult.data.user.id;
-    console.log(`[Seed] Created Supabase Auth user for ${SUPER_ADMIN_EMAIL} (${authUserId})`);
+      if (createResult.error || !createResult.data.user) {
+        throw new Error(
+          `Failed to create Super Admin in Supabase Auth: ${createResult.error?.message || 'Unknown error'}`
+        );
+      }
+
+      authUserId = createResult.data.user.id;
+      console.log(`[Seed] Created Supabase Auth user for ${SUPER_ADMIN_EMAIL} (${authUserId})`);
+    } else {
+      console.log(`[Seed] Found existing Supabase Auth user for ${SUPER_ADMIN_EMAIL} (${authUserId})`);
+    }
   } else {
-    console.log(`[Seed] Found existing Supabase Auth user for ${SUPER_ADMIN_EMAIL} (${authUserId})`);
+    // Fallback: link directly to existing auth.users row in Supabase PostgreSQL
+    const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT id::text AS id FROM auth.users WHERE lower(email) = lower(${SUPER_ADMIN_EMAIL}) LIMIT 1
+    `;
+    authUserId = rows[0]?.id;
+    if (!authUserId) {
+      console.warn(
+        '[Seed] WARNING: SUPABASE_SERVICE_ROLE_KEY is missing and no existing auth.users record was found. ' +
+          'Set SUPABASE_SERVICE_ROLE_KEY to auto-create the Super Admin auth user.'
+      );
+      return;
+    }
+    console.log(`[Seed] Linked existing Supabase auth.users record for ${SUPER_ADMIN_EMAIL} (${authUserId})`);
   }
 
   // 2. Upsert into PostgreSQL staff_profiles (Authorization Source of Truth)
