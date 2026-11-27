@@ -2,10 +2,14 @@
   "name": "@citystar/api-render-bridge",
   "version": "2.0.0",
   "private": true,
-  "description": "Render compatibility bridge forwarding builds and startup to Travel View Hotel v2 backend",
+  "description": "Render compatibility bridge forwarding all workspace scripts to Travel View Hotel v2 backend",
   "scripts": {
     "build": "cd ../.. && npm install --include=dev && npm run build:shared && npm run prisma:generate && npm run build:backend",
-    "start": "cd ../.. && npm run start:backend"
+    "build:shared": "cd ../.. && npm install --include=dev && npm run build:shared",
+    "prisma:generate": "cd ../.. && npm run prisma:generate",
+    "build:backend": "cd ../.. && npm run build:backend",
+    "start": "cd ../.. && npm run start:backend",
+    "start:backend": "cd ../.. && npm run start:backend"
   },
   "engines": {
     "node": ">=18.0.0"
