@@ -69,36 +69,37 @@ app.use('/api', apiRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-// 5. Background Hold-Expiry Worker (releases unpaid 10-min PENDING_PAYMENT holds)
-const holdExpiryTimer = startBookingHoldExpiryWorker(60_000);
+// 5. Background Hold-Expiry Worker & Server Lifecycle (skipped in Vercel Serverless runtime)
+if (!process.env.VERCEL) {
+  const holdExpiryTimer = startBookingHoldExpiryWorker(60_000);
 
-// 6. Server Lifecycle & Graceful Shutdown
-const server = app.listen(env.PORT, () => {
-  console.log('==============================================================');
-  console.log(' TRAVEL VIEW HOTEL MULTI-BRANCH HOSPITALITY API (v2.0)');
-  console.log(` Environment : ${env.NODE_ENV}`);
-  console.log(` Port        : ${env.PORT}`);
-  console.log(` Health      : http://localhost:${env.PORT}/health`);
-  console.log(` API Root    : http://localhost:${env.PORT}/api`);
-  console.log('==============================================================');
-});
-
-const shutdown = async (signal: string) => {
-  console.log(`\n[Server] Received ${signal}. Draining HTTP & Prisma connections...`);
-  clearInterval(holdExpiryTimer);
-  server.close(async () => {
-    try {
-      await disconnectPrisma();
-      process.exit(0);
-    } catch (err) {
-      console.error('[Server] Error during shutdown:', err);
-      process.exit(1);
-    }
+  const server = app.listen(env.PORT, () => {
+    console.log('==============================================================');
+    console.log(' TRAVEL VIEW HOTEL MULTI-BRANCH HOSPITALITY API (v2.0)');
+    console.log(` Environment : ${env.NODE_ENV}`);
+    console.log(` Port        : ${env.PORT}`);
+    console.log(` Health      : http://localhost:${env.PORT}/health`);
+    console.log(` API Root    : http://localhost:${env.PORT}/api`);
+    console.log('==============================================================');
   });
-  setTimeout(() => process.exit(1), 10000).unref();
-};
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+  const shutdown = async (signal: string) => {
+    console.log(`\n[Server] Received ${signal}. Draining HTTP & Prisma connections...`);
+    clearInterval(holdExpiryTimer);
+    server.close(async () => {
+      try {
+        await disconnectPrisma();
+        process.exit(0);
+      } catch (err) {
+        console.error('[Server] Error during shutdown:', err);
+        process.exit(1);
+      }
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
 
 export default app;
