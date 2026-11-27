@@ -256,6 +256,24 @@ function BranchDetailContent() {
           )}
         </section>
 
+        {/* Branch Photo Gallery */}
+        {branch?.galleryImages && branch.galleryImages.length > 1 && (
+          <section className="space-y-3">
+            <h2 className="font-serif text-lg sm:text-xl font-bold text-white">
+              Property Gallery
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {branch.galleryImages.map((imgUrl, idx) => (
+                <div
+                  key={`${imgUrl.slice(0, 32)}-${idx}`}
+                  className="h-36 sm:h-44 rounded-2xl bg-cover bg-center border border-white/10"
+                  style={{ backgroundImage: `url('${imgUrl}')` }}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Policies Card */}
         {branch?.policies && (
           <section className="rounded-2xl bg-brand-card border border-white/10 p-5 sm:p-6 space-y-3">

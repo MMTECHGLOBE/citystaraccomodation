@@ -48,12 +48,15 @@ export default function WebsiteBrandCmsPage() {
     phone: '',
     email: '',
     description: '',
+    heroImage: '' as string,
+    galleryImages: [] as string[],
   });
+  const [newGalleryUrl, setNewGalleryUrl] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [savingCms, setSavingCms] = useState(false);
   const [savingBranch, setSavingBranch] = useState(false);
-  const [uploading, setUploading] = useState<'logo' | 'hero' | null>(null);
+  const [uploading, setUploading] = useState<'logo' | 'hero' | 'branchHero' | 'branchGallery' | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
@@ -83,7 +86,60 @@ export default function WebsiteBrandCmsPage() {
       phone: branch.phone,
       email: branch.email,
       description: branch.description || '',
+      heroImage: branch.heroImage || '/hero-main.jpg',
+      galleryImages: Array.isArray(branch.galleryImages) ? branch.galleryImages : [],
     });
+  };
+
+  const handleBranchImageUpload = async (
+    file: File | undefined,
+    mode: 'branchHero' | 'branchGallery'
+  ) => {
+    if (!file || !selectedBranchId) return;
+    setUploading(mode);
+    setFeedback(null);
+    try {
+      const dataUri = await readFileAsDataUri(file);
+      const uploaded = await uploadBrandAsset({
+        fileName: file.name,
+        dataUri,
+        folder: 'branches',
+      });
+
+      const nextHero = mode === 'branchHero' ? uploaded.url : branchForm.heroImage;
+      const nextGallery =
+        mode === 'branchGallery'
+          ? [...branchForm.galleryImages, uploaded.url]
+          : branchForm.galleryImages.includes(uploaded.url)
+          ? branchForm.galleryImages
+          : [uploaded.url, ...branchForm.galleryImages];
+
+      setBranchForm((prev) => ({
+        ...prev,
+        heroImage: nextHero,
+        galleryImages: nextGallery,
+      }));
+
+      const updated = await updateBranch(selectedBranchId, {
+        heroImage: nextHero || null,
+        galleryImages: nextGallery,
+      });
+      setBranches((prev) => prev.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)));
+      setFeedback({
+        type: 'ok',
+        text:
+          mode === 'branchHero'
+            ? `Branch cover photo uploaded and published live for "${updated.name}"!`
+            : `Photo added to "${updated.name}" gallery!`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Branch image upload failed.',
+      });
+    } finally {
+      setUploading(null);
+    }
   };
 
   const handleImageUpload = async (
@@ -161,11 +217,13 @@ export default function WebsiteBrandCmsPage() {
         phone: branchForm.phone,
         email: branchForm.email,
         description: branchForm.description,
+        heroImage: branchForm.heroImage || null,
+        galleryImages: branchForm.galleryImages,
       });
       setBranches((prev) => prev.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)));
       setFeedback({
         type: 'ok',
-        text: `Updated contact details & location for "${updated.name}".`,
+        text: `Updated images, contact details & location for "${updated.name}".`,
       });
     } catch (err) {
       setFeedback({
@@ -590,7 +648,7 @@ export default function WebsiteBrandCmsPage() {
               <div className="flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-brand-forest" />
                 <h2 className="font-bold text-base text-brand-ink">
-                  4. Edit Individual Branch Phone, Email &amp; Location
+                  4. Edit Individual Branch Images, Phone, Email &amp; Location
                 </h2>
               </div>
 
@@ -679,6 +737,136 @@ export default function WebsiteBrandCmsPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
                 />
               </div>
+
+              {/* Branch Cover / Hero Image */}
+              <div className="sm:col-span-2 pt-3 border-t border-slate-100 space-y-3">
+                <label className="text-[11px] font-bold uppercase text-slate-500 flex items-center gap-1.5">
+                  <ImageIcon className="w-3.5 h-3.5" /> Branch Cover / Hero Image
+                </label>
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div className="md:col-span-4">
+                    <div
+                      className="h-32 w-full rounded-xl bg-cover bg-center border border-slate-200 bg-slate-100"
+                      style={{
+                        backgroundImage: `url('${branchForm.heroImage || '/hero-main.jpg'}')`,
+                      }}
+                    />
+                  </div>
+                  <div className="md:col-span-8 space-y-2.5">
+                    <input
+                      type="text"
+                      value={branchForm.heroImage}
+                      onChange={(e) => setBranchForm({ ...branchForm, heroImage: e.target.value })}
+                      placeholder="https://... or /hero-main.jpg"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                    />
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-forest text-white text-xs font-bold hover:bg-brand-forest-dark">
+                      {uploading === 'branchHero' ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {uploading === 'branchHero' ? 'Uploading...' : 'Upload Branch Cover Photo'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={(e) => handleBranchImageUpload(e.target.files?.[0], 'branchHero')}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Branch Photo Gallery */}
+              <div className="sm:col-span-2 pt-3 border-t border-slate-100 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-[11px] font-bold uppercase text-slate-500">
+                    Branch Photo Gallery ({branchForm.galleryImages.length} photos)
+                  </label>
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-brand-ink hover:bg-slate-200">
+                    {uploading === 'branchGallery' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    <span>{uploading === 'branchGallery' ? 'Uploading...' : '+ Upload Gallery Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => handleBranchImageUpload(e.target.files?.[0], 'branchGallery')}
+                    />
+                  </label>
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newGalleryUrl}
+                    onChange={(e) => setNewGalleryUrl(e.target.value)}
+                    placeholder="Or paste an image URL to add to gallery..."
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const clean = newGalleryUrl.trim();
+                      if (!clean) return;
+                      setBranchForm((prev) => ({
+                        ...prev,
+                        galleryImages: [...prev.galleryImages, clean],
+                      }));
+                      setNewGalleryUrl('');
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold"
+                  >
+                    Add URL
+                  </button>
+                </div>
+
+                {branchForm.galleryImages.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {branchForm.galleryImages.map((imgUrl, idx) => (
+                      <div
+                        key={`${imgUrl.slice(0, 32)}-${idx}`}
+                        className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex flex-col"
+                      >
+                        <div
+                          className="h-24 bg-cover bg-center"
+                          style={{ backgroundImage: `url('${imgUrl}')` }}
+                        />
+                        <div className="p-1.5 flex items-center justify-between gap-1 bg-white">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBranchForm((prev) => ({ ...prev, heroImage: imgUrl }))
+                            }
+                            className="text-[10px] font-bold text-brand-forest hover:underline"
+                          >
+                            Set Cover
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBranchForm((prev) => ({
+                                ...prev,
+                                galleryImages: prev.galleryImages.filter((_, i) => i !== idx),
+                              }))
+                            }
+                            className="p-1 text-red-500 hover:bg-red-50 rounded"
+                            title="Remove Photo"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             <button
@@ -687,7 +875,7 @@ export default function WebsiteBrandCmsPage() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-ink text-white text-xs font-bold hover:opacity-90 disabled:opacity-50"
             >
               {savingBranch ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              <span>{savingBranch ? 'Saving Branch...' : 'Save Branch Contact & Location'}</span>
+              <span>{savingBranch ? 'Saving Branch...' : 'Save Branch Images, Contact & Location'}</span>
             </button>
           </form>
         </div>

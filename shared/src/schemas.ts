@@ -47,7 +47,7 @@ export const createBranchSchema = z.object({
   phone: z.string().min(7).max(40),
   email: z.string().email().max(150),
   description: z.string().max(2000).optional(),
-  heroImage: z.string().url().optional().nullable(),
+  heroImage: z.string().optional().nullable(),
   galleryImages: z.array(z.string()).default([]),
   policies: branchPoliciesSchema.default({}),
   isActive: z.boolean().default(true),
