@@ -167,11 +167,7 @@ export default function ManageBookingPage() {
 
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-10 space-y-6">
         <div className="text-center space-y-2 animate-fade-in-up">
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold">Manage, Edit or Cancel Booking</h1>
-          <p className="text-xs sm:text-sm text-gray-400">
-            Made a typo or need to change your dates? Look up your booking reference to edit your
-            guest details, reschedule dates, print your receipt, or cancel.
-          </p>
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold">Manage Bookings</h1>
         </div>
 
         <form

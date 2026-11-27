@@ -29,7 +29,7 @@ export function PublicFooter() {
           <ul className="space-y-1.5">
             <li><Link href="/branches/damaturu" className="hover:text-brand-gold">Damaturu Branch</Link></li>
             <li><Link href="/branches/gombe" className="hover:text-brand-gold">Gombe Branch</Link></li>
-            <li><Link href="/manage-booking" className="hover:text-brand-gold">Manage / Cancel Reservation</Link></li>
+            <li><Link href="/manage-booking" className="hover:text-brand-gold">Manage Bookings</Link></li>
             <li><Link href="/login" className="hover:text-brand-gold">Staff &amp; Guest Sign In</Link></li>
           </ul>
         </div>

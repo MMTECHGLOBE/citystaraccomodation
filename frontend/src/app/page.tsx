@@ -290,7 +290,7 @@ export default function HomePage() {
             href="/manage-booking"
             className="text-xs font-semibold text-brand-gold hover:underline inline-flex items-center gap-1"
           >
-            Already booked? Manage or cancel reservation <ArrowRight className="w-3.5 h-3.5" />
+            Manage Bookings <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 

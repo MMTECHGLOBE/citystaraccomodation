@@ -48,7 +48,7 @@ export function PublicNavbar() {
             Gombe
           </Link>
           <Link href="/manage-booking" className="hover:text-brand-gold transition inline-flex items-center gap-1">
-            <Search className="w-3.5 h-3.5" /> Manage Booking
+            <Search className="w-3.5 h-3.5" /> Manage Bookings
           </Link>
           {user && !staffProfile && (
             <Link href="/my-bookings" className="hover:text-brand-gold transition">
@@ -103,7 +103,7 @@ export function PublicNavbar() {
             { label: 'All Branches', href: '/' },
             { label: 'Damaturu Branch', href: '/branches/damaturu' },
             { label: 'Gombe Branch', href: '/branches/gombe' },
-            { label: 'Manage / Cancel Booking', href: '/manage-booking' },
+            { label: 'Manage Bookings', href: '/manage-booking' },
           ].map((item) => (
             <Link
               key={item.href}
