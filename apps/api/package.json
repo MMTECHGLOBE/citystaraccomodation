@@ -8,8 +8,10 @@
     "build:shared": "cd ../.. && npm install --include=dev --workspace=@citystar/shared && npm run build:shared",
     "prisma:generate": "cd ../.. && npm run prisma:generate",
     "build:backend": "cd ../.. && npm run build:backend",
+    "build:backendyarn": "cd ../.. && npm run build:backend",
     "start": "cd ../.. && npm run start:backend",
-    "start:backend": "cd ../.. && npm run start:backend"
+    "start:backend": "cd ../.. && npm run start:backend",
+    "start:backendyarn": "cd ../.. && npm run start:backend"
   },
   "engines": {
     "node": ">=18.0.0"
