@@ -2,7 +2,7 @@
   "name": "@citystar/backend",
   "version": "2.0.0",
   "private": true,
-  "description": "City Star Hotel & Suites - Multi-Branch Enterprise REST API (Express + Prisma + Supabase Auth)",
+  "description": "Travel View Hotel - Multi-Branch Enterprise REST API (Express + Prisma + Supabase Auth)",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -18,22 +18,22 @@
     "@citystar/shared": "*",
     "@prisma/client": "^5.22.0",
     "@supabase/supabase-js": "^2.46.1",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/morgan": "^1.9.9",
+    "@types/node": "^22.9.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
     "helmet": "^8.0.0",
     "morgan": "^1.10.0",
+    "prisma": "^5.22.0",
     "resend": "^6.35.0",
+    "typescript": "^5.6.3",
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.17",
-    "@types/express": "^4.17.21",
-    "@types/morgan": "^1.9.9",
-    "@types/node": "^22.9.0",
-    "prisma": "^5.22.0",
-    "tsx": "^4.19.2",
-    "typescript": "^5.6.3"
+    "tsx": "^4.19.2"
   },
   "engines": {
     "node": ">=18.0.0"

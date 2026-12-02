@@ -1,151 +1,341 @@
 // =============================================================================
-// PRISMA SCHEMA - CITY STAR HOTEL API
-// Database Provider: PostgreSQL (Supabase with Transaction Pooler & Direct URL)
+// PRISMA SCHEMA - TRAVEL VIEW HOTEL MULTI-BRANCH HOSPITALITY PLATFORM (v2)
+// Database Provider: PostgreSQL (Supabase Transaction Pooler + Direct URL)
 // =============================================================================
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-enum UserRole {
-  guest
-  receptionist
-  admin
+// -----------------------------------------------------------------------------
+// ENUMS
+// -----------------------------------------------------------------------------
 
-  @@map("user_role")
+enum DepartmentKey {
+  admin
+  front_desk
+  procurement
+  kitchen
+  food_and_beverage
+  housekeeping
+  maintenance
+  accounts
+
+  @@map("department_key")
+}
+
+enum StaffRole {
+  super_admin
+  corporate_viewer
+  branch_manager
+  front_desk
+  housekeeping
+  accounts
+  kitchen
+  procurement
+  food_and_beverage
+
+  @@map("staff_role")
 }
 
 enum RoomStatus {
-  available
-  occupied
-  maintenance
-  cleaning
-  out_of_order
+  AVAILABLE
+  OCCUPIED
+  DIRTY
+  MAINTENANCE
 
-  @@map("room_status")
+  @@map("v2_room_status")
+}
+
+enum BookingPaymentMethod {
+  PAYSTACK
+  PAY_AT_HOTEL
+
+  @@map("booking_payment_method")
+}
+
+enum BookingPaymentStatus {
+  PENDING
+  PAID
+  PARTIAL
+  REFUNDED
+  FAILED
+
+  @@map("booking_payment_status")
 }
 
 enum BookingStatus {
-  pending
-  confirmed
-  checked_in
-  checked_out
-  cancelled
-  no_show
+  PENDING_PAYMENT
+  CONFIRMED
+  CHECKED_IN
+  CHECKED_OUT
+  CANCELLED
+  EXPIRED
 
-  @@map("booking_status")
+  @@map("v2_booking_status")
 }
 
-enum PaymentStatus {
-  pending
-  completed
-  failed
-  refunded
+enum TransactionMethod {
+  PAYSTACK
+  POS
+  BANK_TRANSFER
+  CASH
 
-  @@map("payment_status")
+  @@map("transaction_method")
 }
 
-enum PaymentMethod {
-  credit_card
-  debit_card
-  bank_transfer
-  cash
-  stripe
-  paystack
+enum TransactionStatus {
+  SUCCESS
+  PENDING
+  FAILED
 
-  @@map("payment_method")
+  @@map("transaction_status")
 }
 
-model Profile {
-  id          String   @id @db.Uuid
-  email       String   @unique
-  fullName    String   @map("full_name")
-  phoneNumber String?  @map("phone_number")
-  role        UserRole @default(guest)
-  avatarUrl   String?  @map("avatar_url")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+enum HousekeepingStatus {
+  DIRTY_ALERT
+  IN_PROGRESS
+  CLEANED
 
+  @@map("housekeeping_status")
+}
+
+// -----------------------------------------------------------------------------
+// 1. BRANCHES
+// -----------------------------------------------------------------------------
+
+model Branch {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String   @db.VarChar(150)
+  slug          String   @unique @db.VarChar(80)
+  state         String   @db.VarChar(100)
+  address       String   @db.Text
+  phone         String   @db.VarChar(40)
+  email         String   @db.VarChar(150)
+  description   String?  @db.Text
+  heroImage     String?  @map("hero_image") @db.Text
+  galleryImages Json     @default("[]") @map("gallery_images")
+  policies      Json     @default("{}")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  departments      BranchDepartment[]
+  staffProfiles    StaffProfile[]
+  roomCategories   RoomCategory[]
+  rooms            Room[]
+  bookings         Booking[]
+  payments         Payment[]
+  housekeepingLogs HousekeepingLog[]
+
+  @@index([isActive])
+  @@map("branches")
+}
+
+// -----------------------------------------------------------------------------
+// 2. BRANCH DEPARTMENTS
+// -----------------------------------------------------------------------------
+
+model BranchDepartment {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branchId      String        @map("branch_id") @db.Uuid
+  name          String        @db.VarChar(100)
+  departmentKey DepartmentKey @map("department_key")
+  isActive      Boolean       @default(true) @map("is_active")
+
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  staffProfiles StaffProfile[]
+
+  @@unique([branchId, departmentKey])
+  @@index([branchId])
+  @@map("branch_departments")
+}
+
+// -----------------------------------------------------------------------------
+// 3. STAFF PROFILES (RBAC AUTHORIZATION SOURCE OF TRUTH)
+// -----------------------------------------------------------------------------
+
+model StaffProfile {
+  id           String    @id @db.Uuid // Matches Supabase auth.users.id
+  branchId     String?   @map("branch_id") @db.Uuid // NULL for super_admin and corporate_viewer
+  departmentId String?   @map("department_id") @db.Uuid
+  fullName     String    @map("full_name") @db.VarChar(150)
+  email        String    @unique @db.VarChar(180)
+  phone        String?   @db.VarChar(40)
+  role         StaffRole
+  isActive     Boolean   @default(true) @map("is_active")
+  invitedBy    String?   @map("invited_by") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  branch     Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  department BranchDepartment? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  inviter    StaffProfile?     @relation("StaffInvites", fields: [invitedBy], references: [id], onDelete: SetNull)
+  invitees   StaffProfile[]    @relation("StaffInvites")
+
+  checkedInBookings  Booking[]         @relation("BookingCheckedInBy")
+  checkedOutBookings Booking[]         @relation("BookingCheckedOutBy")
+  recordedPayments   Payment[]         @relation("PaymentRecordedBy")
+  cleanedLogs        HousekeepingLog[] @relation("HousekeepingCleanedBy")
+
+  @@index([branchId])
+  @@index([role])
+  @@index([isActive])
+  @@map("staff_profiles")
+}
+
+// -----------------------------------------------------------------------------
+// 4. ROOM CATEGORIES (CUSTOMER-FACING INVENTORY UNITS)
+// -----------------------------------------------------------------------------
+
+model RoomCategory {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branchId          String   @map("branch_id") @db.Uuid
+  name              String   @db.VarChar(120)
+  slug              String   @db.VarChar(100)
+  description       String?  @db.Text
+  basePricePerNight Decimal  @map("base_price_per_night") @db.Decimal(12, 2)
+  maxGuests         Int      @default(2) @map("max_guests")
+  amenities         Json     @default("[]")
+  images            String[] @default([])
+  isActive          Boolean  @default(true) @map("is_active")
+
+  branch   Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  rooms    Room[]
   bookings Booking[]
 
-  @@map("profiles")
+  @@unique([branchId, slug])
+  @@index([branchId, isActive])
+  @@map("room_categories")
 }
 
-model RoomType {
-  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name              String   @unique
-  slug              String   @unique
-  description       String?
-  basePricePerNight Decimal  @map("base_price_per_night") @db.Decimal(10, 2)
-  maxOccupancy      Int      @map("max_occupancy")
-  amenities         Json     @default("[]")
-  images            Json     @default("[]")
-  isActive          Boolean  @default(true) @map("is_active")
-  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-
-  rooms Room[]
-
-  @@map("room_types")
-}
+// -----------------------------------------------------------------------------
+// 5. ROOMS (PHYSICAL ROOM INVENTORY — ASSIGNED BY FRONT DESK AT CHECK-IN)
+// -----------------------------------------------------------------------------
 
 model Room {
-  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  roomNumber String     @unique @map("room_number")
-  roomTypeId String     @map("room_type_id") @db.Uuid
-  floor      Int
-  status     RoomStatus @default(available)
-  notes      String?
-  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt  DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branchId          String     @map("branch_id") @db.Uuid
+  categoryId        String     @map("category_id") @db.Uuid
+  roomNumber        String     @map("room_number") @db.VarChar(30)
+  floor             String     @default("Ground Floor") @db.VarChar(40)
+  status            RoomStatus @default(AVAILABLE)
+  maintenanceReason String?    @map("maintenance_reason") @db.Text
+  updatedAt         DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  roomType RoomType  @relation(fields: [roomTypeId], references: [id], onDelete: Restrict)
-  bookings Booking[]
+  branch           Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  category         RoomCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  bookings         Booking[]         @relation("AssignedRoomBookings")
+  housekeepingLogs HousekeepingLog[]
 
+  @@unique([branchId, roomNumber])
+  @@index([branchId, categoryId, status])
   @@map("rooms")
 }
 
+// -----------------------------------------------------------------------------
+// 6. BOOKINGS (CATEGORY-BASED RESERVATIONS WITH HOLD EXPIRY)
+// -----------------------------------------------------------------------------
+
 model Booking {
-  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  bookingReference String        @unique @map("booking_reference")
-  guestId          String        @map("guest_id") @db.Uuid
-  roomId           String        @map("room_id") @db.Uuid
-  checkInDate      DateTime      @map("check_in_date") @db.Date
-  checkOutDate     DateTime      @map("check_out_date") @db.Date
-  totalNights      Int?          @map("total_nights")
-  totalAmount      Decimal       @map("total_amount") @db.Decimal(10, 2)
-  status           BookingStatus @default(pending)
-  specialRequests  String?       @map("special_requests")
-  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookingRef     String               @unique @map("booking_ref") @db.VarChar(40)
+  branchId       String               @map("branch_id") @db.Uuid
+  categoryId     String               @map("category_id") @db.Uuid
+  assignedRoomId String?              @map("assigned_room_id") @db.Uuid
+  customerId     String?              @map("customer_id") @db.Uuid
+  guestName      String               @map("guest_name") @db.VarChar(150)
+  guestEmail     String               @map("guest_email") @db.VarChar(180)
+  guestPhone     String               @map("guest_phone") @db.VarChar(40)
+  whatsappNumber String?              @map("whatsapp_number") @db.VarChar(40)
+  checkInDate    DateTime             @map("check_in_date") @db.Date
+  checkOutDate   DateTime             @map("check_out_date") @db.Date
+  nights         Int
+  totalAmount    Decimal              @map("total_amount") @db.Decimal(12, 2)
+  paymentMethod  BookingPaymentMethod @map("payment_method")
+  paymentStatus  BookingPaymentStatus @default(PENDING) @map("payment_status")
+  bookingStatus  BookingStatus        @default(PENDING_PAYMENT) @map("booking_status")
+  holdExpiresAt  DateTime?            @map("hold_expires_at") @db.Timestamptz(6)
+  checkedInBy    String?              @map("checked_in_by") @db.Uuid
+  checkedOutBy   String?              @map("checked_out_by") @db.Uuid
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  guest    Profile   @relation(fields: [guestId], references: [id], onDelete: Restrict)
-  room     Room      @relation(fields: [roomId], references: [id], onDelete: Restrict)
-  payments Payment[]
+  branch           Branch            @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  category         RoomCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  assignedRoom     Room?             @relation("AssignedRoomBookings", fields: [assignedRoomId], references: [id], onDelete: SetNull)
+  checkedInStaff   StaffProfile?     @relation("BookingCheckedInBy", fields: [checkedInBy], references: [id], onDelete: SetNull)
+  checkedOutStaff  StaffProfile?     @relation("BookingCheckedOutBy", fields: [checkedOutBy], references: [id], onDelete: SetNull)
+  payments         Payment[]
+  housekeepingLogs HousekeepingLog[]
 
+  @@index([branchId, categoryId, bookingStatus, checkInDate, checkOutDate])
+  @@index([branchId, bookingStatus])
+  @@index([holdExpiresAt])
+  @@index([customerId])
   @@map("bookings")
 }
 
+// -----------------------------------------------------------------------------
+// 7. PAYMENTS
+// -----------------------------------------------------------------------------
+
 model Payment {
-  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  paymentReference String        @unique @map("payment_reference")
-  bookingId        String        @map("booking_id") @db.Uuid
-  amount           Decimal       @db.Decimal(10, 2)
-  currency         String        @default("USD") @db.VarChar(3)
-  status           PaymentStatus @default(pending)
-  paymentMethod    PaymentMethod @map("payment_method")
-  transactionId    String?       @map("transaction_id")
-  gatewayResponse  Json?         @default("{}") @map("gateway_response")
-  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branchId   String            @map("branch_id") @db.Uuid
+  bookingId  String            @map("booking_id") @db.Uuid
+  amount     Decimal           @db.Decimal(12, 2)
+  method     TransactionMethod
+  reference  String            @unique @db.VarChar(120)
+  status     TransactionStatus @default(PENDING)
+  verifiedAt DateTime?         @map("verified_at") @db.Timestamptz(6)
+  recordedBy String?           @map("recorded_by") @db.Uuid
 
-  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  branch        Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  recordedStaff StaffProfile? @relation("PaymentRecordedBy", fields: [recordedBy], references: [id], onDelete: SetNull)
 
+  @@index([branchId, status])
+  @@index([bookingId])
   @@map("payments")
+}
+
+// -----------------------------------------------------------------------------
+// 8. HOUSEKEEPING LOGS
+// -----------------------------------------------------------------------------
+
+model HousekeepingLog {
+  id          String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  branchId    String             @map("branch_id") @db.Uuid
+  roomId      String             @map("room_id") @db.Uuid
+  bookingId   String?            @map("booking_id") @db.Uuid
+  status      HousekeepingStatus @default(DIRTY_ALERT)
+  triggeredAt DateTime           @default(now()) @map("triggered_at") @db.Timestamptz(6)
+  cleanedBy   String?            @map("cleaned_by") @db.Uuid
+  cleanedAt   DateTime?          @map("cleaned_at") @db.Timestamptz(6)
+
+  branch       Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  room         Room          @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  booking      Booking?      @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  cleanedStaff StaffProfile? @relation("HousekeepingCleanedBy", fields: [cleanedBy], references: [id], onDelete: SetNull)
+
+  @@index([branchId, status, triggeredAt])
+  @@index([roomId])
+  @@map("housekeeping_logs")
+}
+
+// -----------------------------------------------------------------------------
+// 9. WEBSITE & BRAND CMS SETTINGS (SUPER ADMIN LIVE CONFIGURATION)
+// -----------------------------------------------------------------------------
+
+model SiteSetting {
+  key       String   @id @db.Text
+  value     Json     @default("{}")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?  @map("updated_by") @db.Uuid
+
+  @@map("site_settings")
 }

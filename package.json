@@ -9,7 +9,8 @@
     "frontend"
   ],
   "scripts": {
-    "build": "npm run build:shared && npm run prisma:generate && npm run build:backend && npm run build:frontend",
+    "build": "npm run build:shared && npm run prisma:generate && npm run build:backend",
+    "build:all": "npm run build:shared && npm run prisma:generate && npm run build:backend && npm run build:frontend",
     "build:shared": "npm run build --workspace=@citystar/shared",
     "build:backend": "npm run build --workspace=@citystar/backend",
     "build:frontend": "npm run build --workspace=@citystar/frontend",
