@@ -5,18 +5,58 @@ import { z } from 'zod';
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
+const DEFAULT_SUPABASE_URL = 'https://eyxorfozdtpysnsdwkib.supabase.co';
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY =
+  'sb_publishable_h-sttQXNSVGqSSoNa3p7fw_RrFbQU-J';
+
 const emptyToUndefined = (val: unknown) =>
-  typeof val === 'string' && val.trim() === '' ? undefined : typeof val === 'string' ? val.trim() : val;
+  typeof val === 'string' && val.trim() === ''
+    ? undefined
+    : typeof val === 'string'
+    ? val.trim()
+    : val;
+
+const sanitizeSupabaseUrl = (val: unknown) => {
+  if (typeof val !== 'string' || !val.trim()) return DEFAULT_SUPABASE_URL;
+  const cleaned = val.trim().replace(/^['"]|['"]$/g, '');
+  if (
+    cleaned.startsWith('postgresql://') ||
+    cleaned.startsWith('postgres://') ||
+    cleaned.includes('host=')
+  ) {
+    return DEFAULT_SUPABASE_URL;
+  }
+  return /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+};
+
+const sanitizeFrontendUrl = (val: unknown) => {
+  if (typeof val !== 'string' || !val.trim()) {
+    return process.env.NODE_ENV === 'production'
+      ? 'https://citystaraccomodation.vercel.app'
+      : 'http://localhost:3000';
+  }
+  const cleaned = val.trim().replace(/^['"]|['"]$/g, '');
+  return /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+};
 
 const envSchema = z.object({
-  NODE_ENV: z.preprocess(emptyToUndefined, z.enum(['development', 'test', 'production']).default('development')),
+  NODE_ENV: z.preprocess(
+    (val) => (typeof val === 'string' ? val.toLowerCase().trim() || undefined : val),
+    z.enum(['development', 'test', 'production']).default('development')
+  ),
   PORT: z.coerce.number().int().positive().default(10000),
-  CORS_ORIGIN: z.preprocess(emptyToUndefined, z.string().default('http://localhost:3000')),
-  FRONTEND_URL: z.preprocess(emptyToUndefined, z.string().url().default('http://localhost:3000')),
+  CORS_ORIGIN: z.preprocess(
+    emptyToUndefined,
+    z.string().default('http://localhost:3000,https://citystaraccomodation.vercel.app')
+  ),
+  FRONTEND_URL: z.preprocess(sanitizeFrontendUrl, z.string().url()),
 
   // Supabase Auth & Admin
-  SUPABASE_URL: z.preprocess(emptyToUndefined, z.string().url('SUPABASE_URL must be a valid https URL')),
-  SUPABASE_ANON_KEY: z.preprocess(emptyToUndefined, z.string().min(10, 'SUPABASE_ANON_KEY is required')),
+  SUPABASE_URL: z.preprocess(sanitizeSupabaseUrl, z.string().url()),
+  SUPABASE_ANON_KEY: z.preprocess(
+    emptyToUndefined,
+    z.string().min(10).default(DEFAULT_SUPABASE_PUBLISHABLE_KEY)
+  ),
   SUPABASE_SERVICE_ROLE_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
 
   // PostgreSQL

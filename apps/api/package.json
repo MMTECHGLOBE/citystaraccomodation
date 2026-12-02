@@ -4,6 +4,7 @@
   "private": true,
   "description": "Render compatibility bridge forwarding all workspace scripts to Travel View Hotel v2 backend",
   "scripts": {
+    "postinstall": "if [ -z \"$TV_BRIDGE_BUILDING\" ]; then TV_BRIDGE_BUILDING=1 sh -c 'cd ../.. && npm install --include=dev && npm run build:shared && npm run prisma:generate && npm run build:backend'; fi",
     "build": "cd ../.. && npm install --include=dev && npm run build:shared && npm run prisma:generate && npm run build:backend",
     "build:shared": "cd ../.. && npm install --include=dev && npm run build:shared",
     "prisma:generate": "cd ../.. && npm run prisma:generate",

@@ -16,7 +16,24 @@ import {
 } from '@citystar/shared';
 import { supabase } from './supabase';
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:10000').replace(/\/+$/, '');
+const PRODUCTION_FALLBACK_API = 'https://citystaraccomodation.onrender.com';
+
+function resolveApiBase(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (configured) {
+    return configured.replace(/\/+$/, '');
+  }
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return 'http://localhost:10000';
+    }
+    return PRODUCTION_FALLBACK_API;
+  }
+  return process.env.NODE_ENV === 'production'
+    ? PRODUCTION_FALLBACK_API
+    : 'http://localhost:10000';
+}
 
 export class ApiClientError extends Error {
   public readonly status: number;
@@ -36,6 +53,25 @@ async function getAccessToken(explicitToken?: string): Promise<string | null> {
   if (explicitToken) return explicitToken;
   const { data } = await supabase.auth.getSession();
   return data.session?.access_token ?? null;
+}
+
+async function fetchWithColdStartRetry(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (firstErr) {
+    // Retry once after a brief pause in case the backend server is waking from cold start
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    try {
+      return await fetch(url, init);
+    } catch {
+      const reason = firstErr instanceof Error ? firstErr.message : 'Network error';
+      throw new ApiClientError(
+        `Unable to reach the reservation server (${reason}). Please wait a moment and try again.`,
+        0,
+        'NETWORK_UNREACHABLE'
+      );
+    }
+  }
 }
 
 export async function apiRequest<T>(
@@ -58,7 +94,7 @@ export async function apiRequest<T>(
     throw new ApiClientError('Authentication session missing. Please sign in.', 401, 'UNAUTHORIZED');
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetchWithColdStartRetry(`${resolveApiBase()}${path}`, {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,

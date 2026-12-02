@@ -11,10 +11,11 @@ import { startBookingHoldExpiryWorker } from './services/booking-expiry.worker';
 
 const app = express();
 
-// 1. Security Headers & Strict CORS Whitelist
+// 1. Security Headers & Cross-Origin Policy (Safari-safe for Vercel -> Render API calls)
 app.use(
   helmet({
     contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
 
@@ -27,11 +28,14 @@ app.use(
     origin: (origin, callback) => {
       const isVercelPreviewOrProd =
         typeof origin === 'string' && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin);
+      const isLocalDev =
+        typeof origin === 'string' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
       if (
         !origin ||
         allowedOrigins.includes('*') ||
         allowedOrigins.includes(origin) ||
-        isVercelPreviewOrProd
+        isVercelPreviewOrProd ||
+        isLocalDev
       ) {
         callback(null, true);
       } else {
