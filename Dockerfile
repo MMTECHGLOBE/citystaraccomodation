@@ -3,7 +3,7 @@
 # Build context: repository root (/)
 # =============================================================================
 
-FROM node:20-slim AS base
+FROM node:22-slim AS base
 
 # Install OpenSSL (required by Prisma) and curl (for healthchecks)
 RUN apt-get update -y \
@@ -19,7 +19,7 @@ COPY backend/package.json ./backend/package.json
 COPY frontend/package.json ./frontend/package.json
 
 # Install dependencies for shared + backend workspaces (including devDeps for tsc/prisma)
-RUN npm ci --workspace=@citystar/shared --workspace=@citystar/backend --include-workspace-root
+RUN npm ci --include=dev --workspace=@citystar/shared --workspace=@citystar/backend --include-workspace-root
 
 # Copy source code for shared and backend
 COPY shared ./shared
