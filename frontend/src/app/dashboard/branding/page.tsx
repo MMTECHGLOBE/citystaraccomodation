@@ -26,6 +26,7 @@ import {
   Trash2,
   Type,
   Upload,
+  X,
 } from 'lucide-react';
 import { DashboardShell } from '@/components/DashboardShell';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
@@ -49,6 +50,34 @@ function readFileAsDataUri(file: File): Promise<string> {
     reader.onload = () => resolve(String(reader.result || ''));
     reader.onerror = () => reject(new Error('Failed to read image file.'));
     reader.readAsDataURL(file);
+  });
+}
+
+async function compressImageToDataUri(file: File, maxDim = 1200, quality = 0.82): Promise<string> {
+  const raw = await readFileAsDataUri(file);
+  if (file.type === 'image/svg+xml') return raw;
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onerror = () => resolve(raw);
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(raw);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      } catch {
+        resolve(raw);
+      }
+    };
+    img.src = raw;
   });
 }
 
@@ -130,20 +159,26 @@ export default function WebsiteBrandCmsPage() {
     setUploading(mode);
     setFeedback(null);
     try {
-      const dataUri = await readFileAsDataUri(file);
-      const uploaded = await uploadBrandAsset({
-        fileName: file.name,
-        dataUri,
-        folder: 'branches',
-      });
+      const dataUri = await compressImageToDataUri(file);
+      let imageUrl = dataUri;
+      try {
+        const uploaded = await uploadBrandAsset({
+          fileName: file.name,
+          dataUri,
+          folder: 'branches',
+        });
+        imageUrl = uploaded.url;
+      } catch {
+        // Fallback to compressed inline data URI if asset upload endpoint is unavailable
+      }
 
-      const nextHero = mode === 'branchHero' ? uploaded.url : branchForm.heroImage;
+      const nextHero = mode === 'branchHero' ? imageUrl : branchForm.heroImage;
       const nextGallery =
         mode === 'branchGallery'
-          ? [...branchForm.galleryImages, uploaded.url]
-          : branchForm.galleryImages.includes(uploaded.url)
+          ? [...branchForm.galleryImages, imageUrl]
+          : branchForm.galleryImages.includes(imageUrl)
           ? branchForm.galleryImages
-          : [uploaded.url, ...branchForm.galleryImages];
+          : [imageUrl, ...branchForm.galleryImages];
 
       setBranchForm((prev) => ({
         ...prev,
@@ -181,20 +216,25 @@ export default function WebsiteBrandCmsPage() {
     setUploading(target);
     setFeedback(null);
     try {
-      const dataUri = await readFileAsDataUri(file);
-      const uploaded = await uploadBrandAsset({
-        fileName: file.name,
-        dataUri,
-        folder: target === 'logo' ? 'logos' : 'hero',
-      });
+      const dataUri =
+        target === 'logo' ? await readFileAsDataUri(file) : await compressImageToDataUri(file, 1400, 0.84);
+      let assetUrl = dataUri;
+      try {
+        const uploaded = await uploadBrandAsset({
+          fileName: file.name,
+          dataUri,
+          folder: target === 'logo' ? 'logos' : 'hero',
+        });
+        assetUrl = uploaded.url;
+      } catch {
+        // Fallback to inline compressed data URI if storage upload fails
+      }
 
-      const nextForm =
-        target === 'logo'
-          ? { ...form, logoUrl: uploaded.url }
-          : { ...form, heroImageUrl: uploaded.url };
-
+      const patch = target === 'logo' ? { logoUrl: assetUrl } : { heroImageUrl: assetUrl };
+      const nextForm = { ...form, ...patch };
       setForm(nextForm);
-      const saved = await updateSiteSettings(nextForm);
+      const saved = normalizeSiteSettings(await updateSiteSettings(patch));
+      setForm(saved);
       setSettingsState(saved);
       setFeedback({
         type: 'ok',
@@ -213,20 +253,32 @@ export default function WebsiteBrandCmsPage() {
     }
   };
 
-  const publishCmsSnapshot = async (nextForm: SiteSettingsConfig, successMessage: string) => {
-    setForm(nextForm);
-    const saved = normalizeSiteSettings(await updateSiteSettings(nextForm));
+  const publishCmsSectionPatch = async <
+    K extends 'editorialShowcase' | 'stayFeature' | 'showroomGallery' | 'businessEvents'
+  >(
+    sectionKey: K,
+    nextValue: SiteSettingsConfig[K],
+    successMessage: string
+  ) => {
+    setForm((prev) => ({ ...prev, [sectionKey]: nextValue }));
+    const rawSaved = await updateSiteSettings({ [sectionKey]: nextValue });
+    if (!rawSaved || typeof rawSaved !== 'object' || !(sectionKey in rawSaved)) {
+      throw new Error(
+        `Backend API did not save "${sectionKey}" yet. Please redeploy the backend service (Coolify) to the latest commit so CMS image changes persist.`
+      );
+    }
+    const saved = normalizeSiteSettings(rawSaved);
     setForm(saved);
     setSettingsState(saved);
     setFeedback({ type: 'ok', text: successMessage });
   };
 
   const handleCmsSectionUpload = async (
-    files: FileList | null,
+    fileArray: File[],
     section: 'editorial' | 'stay' | 'showroom' | 'events',
     replaceIndex?: number
   ) => {
-    if (!files || files.length === 0) return;
+    if (fileArray.length === 0) return;
     const uploadKey = `${section}-${replaceIndex !== undefined ? replaceIndex : 'add'}`;
     const folderMap = {
       editorial: 'editorial',
@@ -238,18 +290,23 @@ export default function WebsiteBrandCmsPage() {
     setUploading(uploadKey);
     setFeedback(null);
     try {
-      const fileArray = Array.from(files);
       const uploadedItems: Array<{ url: string; label: string }> = [];
 
       for (const file of fileArray) {
-        const dataUri = await readFileAsDataUri(file);
-        const uploaded = await uploadBrandAsset({
-          fileName: file.name,
-          dataUri,
-          folder: folderMap[section],
-        });
+        const compressedUri = await compressImageToDataUri(file, 1200, 0.82);
+        let finalUrl = compressedUri;
+        try {
+          const uploaded = await uploadBrandAsset({
+            fileName: file.name.replace(/\.[^.]+$/, '') + '.jpg',
+            dataUri: compressedUri,
+            folder: folderMap[section],
+          });
+          finalUrl = uploaded.url;
+        } catch {
+          // Use compressed JPEG data URI directly when storage upload fails
+        }
         uploadedItems.push({
-          url: uploaded.url,
+          url: finalUrl,
           label: fileNameToLabel(file.name, 'Travel View Hotel'),
         });
       }
@@ -268,10 +325,11 @@ export default function WebsiteBrandCmsPage() {
             });
           }
         }
-        await publishCmsSnapshot(
-          { ...form, editorialShowcase: nextTiles },
+        await publishCmsSectionPatch(
+          'editorialShowcase',
+          nextTiles,
           replaceIndex !== undefined
-            ? 'Showcase card image updated and published live!'
+            ? 'Showcase card image replaced and published live!'
             : `Added ${uploadedItems.length} showcase card${uploadedItems.length > 1 ? 's' : ''} live!`
         );
       } else if (section === 'stay') {
@@ -286,10 +344,11 @@ export default function WebsiteBrandCmsPage() {
             });
           }
         }
-        await publishCmsSnapshot(
-          { ...form, stayFeature: { ...form.stayFeature, slides: nextSlides } },
+        await publishCmsSectionPatch(
+          'stayFeature',
+          { ...form.stayFeature, slides: nextSlides },
           replaceIndex !== undefined
-            ? '"A Stay Above Ordinary" slide image updated and published live!'
+            ? '"A Stay Above Ordinary" slide image replaced and published live!'
             : `Added ${uploadedItems.length} photo${uploadedItems.length > 1 ? 's' : ''} to "A Stay Above Ordinary" slider!`
         );
       } else if (section === 'showroom') {
@@ -304,8 +363,9 @@ export default function WebsiteBrandCmsPage() {
             });
           }
         }
-        await publishCmsSnapshot(
-          { ...form, showroomGallery: nextGallery },
+        await publishCmsSectionPatch(
+          'showroomGallery',
+          nextGallery,
           replaceIndex !== undefined
             ? 'Showroom gallery photo replaced and published live!'
             : `Added ${uploadedItems.length} photo${uploadedItems.length > 1 ? 's' : ''} to the Showroom gallery!`
@@ -322,8 +382,9 @@ export default function WebsiteBrandCmsPage() {
             });
           }
         }
-        await publishCmsSnapshot(
-          { ...form, businessEvents: { ...form.businessEvents, items: nextItems } },
+        await publishCmsSectionPatch(
+          'businessEvents',
+          { ...form.businessEvents, items: nextItems },
           replaceIndex !== undefined
             ? 'Business & Events photo replaced and published live!'
             : `Added ${uploadedItems.length} Business & Events card${uploadedItems.length > 1 ? 's' : ''} live!`
@@ -339,12 +400,60 @@ export default function WebsiteBrandCmsPage() {
     }
   };
 
+  const handleDeleteCmsItem = async (
+    section: 'editorial' | 'stay' | 'showroom' | 'events',
+    index: number
+  ) => {
+    setFeedback(null);
+    try {
+      if (section === 'editorial') {
+        const nextTiles = form.editorialShowcase.filter((_, i) => i !== index);
+        await publishCmsSectionPatch('editorialShowcase', nextTiles, 'Showcase card deleted and published live!');
+      } else if (section === 'stay') {
+        const nextSlides = form.stayFeature.slides.filter((_, i) => i !== index);
+        await publishCmsSectionPatch(
+          'stayFeature',
+          { ...form.stayFeature, slides: nextSlides },
+          'Slide deleted from "A Stay Above Ordinary"!'
+        );
+      } else if (section === 'showroom') {
+        const nextGallery = form.showroomGallery.filter((_, i) => i !== index);
+        await publishCmsSectionPatch('showroomGallery', nextGallery, 'Showroom gallery photo deleted!');
+      } else if (section === 'events') {
+        const nextItems = form.businessEvents.items.filter((_, i) => i !== index);
+        await publishCmsSectionPatch(
+          'businessEvents',
+          { ...form.businessEvents, items: nextItems },
+          'Business & Events card deleted!'
+        );
+      }
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Failed to delete item.',
+      });
+    }
+  };
+
   const handleSaveCms = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingCms(true);
     setFeedback(null);
     try {
-      const saved = normalizeSiteSettings(await updateSiteSettings(form));
+      const rawSaved = await updateSiteSettings(form);
+      if (
+        !rawSaved ||
+        typeof rawSaved !== 'object' ||
+        !('editorialShowcase' in rawSaved) ||
+        !('stayFeature' in rawSaved) ||
+        !('showroomGallery' in rawSaved) ||
+        !('businessEvents' in rawSaved)
+      ) {
+        throw new Error(
+          'Backend API is running an older version without Showroom / Stay / Business & Events fields. Please redeploy the backend service (Coolify) to the latest commit.'
+        );
+      }
+      const saved = normalizeSiteSettings(rawSaved);
       setForm(saved);
       setSettingsState(saved);
       setFeedback({
@@ -761,8 +870,9 @@ export default function WebsiteBrandCmsPage() {
                       accept="image/png,image/jpeg,image/webp"
                       className="hidden"
                       onChange={(e) => {
-                        handleCmsSectionUpload(e.target.files, 'editorial');
+                        const files = e.target.files ? Array.from(e.target.files) : [];
                         e.target.value = '';
+                        handleCmsSectionUpload(files, 'editorial');
                       }}
                     />
                   </label>
@@ -819,19 +929,15 @@ export default function WebsiteBrandCmsPage() {
                               accept="image/png,image/jpeg,image/webp"
                               className="hidden"
                               onChange={(e) => {
-                                handleCmsSectionUpload(e.target.files, 'editorial', idx);
+                                const files = e.target.files ? Array.from(e.target.files) : [];
                                 e.target.value = '';
+                                handleCmsSectionUpload(files, 'editorial', idx);
                               }}
                             />
                           </label>
                           <button
                             type="button"
-                            onClick={() =>
-                              setForm((prev) => ({
-                                ...prev,
-                                editorialShowcase: prev.editorialShowcase.filter((_, i) => i !== idx),
-                              }))
-                            }
+                            onClick={() => handleDeleteCmsItem('editorial', idx)}
                             className="p-1.5 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition"
                             title="Delete showcase card"
                           >
@@ -1037,8 +1143,9 @@ export default function WebsiteBrandCmsPage() {
                       accept="image/png,image/jpeg,image/webp"
                       className="hidden"
                       onChange={(e) => {
-                        handleCmsSectionUpload(e.target.files, 'stay');
+                        const files = e.target.files ? Array.from(e.target.files) : [];
                         e.target.value = '';
+                        handleCmsSectionUpload(files, 'stay');
                       }}
                     />
                   </label>
@@ -1113,22 +1220,15 @@ export default function WebsiteBrandCmsPage() {
                                 accept="image/png,image/jpeg,image/webp"
                                 className="hidden"
                                 onChange={(e) => {
-                                  handleCmsSectionUpload(e.target.files, 'stay', idx);
+                                  const files = e.target.files ? Array.from(e.target.files) : [];
                                   e.target.value = '';
+                                  handleCmsSectionUpload(files, 'stay', idx);
                                 }}
                               />
                             </label>
                             <button
                               type="button"
-                              onClick={() =>
-                                setForm((prev) => ({
-                                  ...prev,
-                                  stayFeature: {
-                                    ...prev.stayFeature,
-                                    slides: prev.stayFeature.slides.filter((_, i) => i !== idx),
-                                  },
-                                }))
-                              }
+                              onClick={() => handleDeleteCmsItem('stay', idx)}
                               className="p-1.5 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition"
                               title="Delete slide"
                             >
@@ -1202,8 +1302,9 @@ export default function WebsiteBrandCmsPage() {
                     accept="image/png,image/jpeg,image/webp"
                     className="hidden"
                     onChange={(e) => {
-                      handleCmsSectionUpload(e.target.files, 'showroom');
+                      const files = e.target.files ? Array.from(e.target.files) : [];
                       e.target.value = '';
+                      handleCmsSectionUpload(files, 'showroom');
                     }}
                   />
                 </label>
@@ -1275,19 +1376,15 @@ export default function WebsiteBrandCmsPage() {
                               accept="image/png,image/jpeg,image/webp"
                               className="hidden"
                               onChange={(e) => {
-                                handleCmsSectionUpload(e.target.files, 'showroom', idx);
+                                const files = e.target.files ? Array.from(e.target.files) : [];
                                 e.target.value = '';
+                                handleCmsSectionUpload(files, 'showroom', idx);
                               }}
                             />
                           </label>
                           <button
                             type="button"
-                            onClick={() =>
-                              setForm((prev) => ({
-                                ...prev,
-                                showroomGallery: prev.showroomGallery.filter((_, i) => i !== idx),
-                              }))
-                            }
+                            onClick={() => handleDeleteCmsItem('showroom', idx)}
                             className="p-1.5 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition"
                             title="Delete showroom photo"
                           >
@@ -1358,8 +1455,9 @@ export default function WebsiteBrandCmsPage() {
                     accept="image/png,image/jpeg,image/webp"
                     className="hidden"
                     onChange={(e) => {
-                      handleCmsSectionUpload(e.target.files, 'events');
+                      const files = e.target.files ? Array.from(e.target.files) : [];
                       e.target.value = '';
+                      handleCmsSectionUpload(files, 'events');
                     }}
                   />
                 </label>
@@ -1474,22 +1572,15 @@ export default function WebsiteBrandCmsPage() {
                               accept="image/png,image/jpeg,image/webp"
                               className="hidden"
                               onChange={(e) => {
-                                handleCmsSectionUpload(e.target.files, 'events', idx);
+                                const files = e.target.files ? Array.from(e.target.files) : [];
                                 e.target.value = '';
+                                handleCmsSectionUpload(files, 'events', idx);
                               }}
                             />
                           </label>
                           <button
                             type="button"
-                            onClick={() =>
-                              setForm((prev) => ({
-                                ...prev,
-                                businessEvents: {
-                                  ...prev.businessEvents,
-                                  items: prev.businessEvents.items.filter((_, i) => i !== idx),
-                                },
-                              }))
-                            }
+                            onClick={() => handleDeleteCmsItem('events', idx)}
                             className="p-1.5 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition"
                             title="Delete event card"
                           >
@@ -1874,6 +1965,30 @@ export default function WebsiteBrandCmsPage() {
               <span>{savingBranch ? 'Saving Branch...' : 'Save Branch Images, Contact & Location'}</span>
             </button>
           </form>
+        </div>
+      )}
+      {feedback && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 max-w-md p-4 rounded-2xl text-xs font-semibold border shadow-2xl flex items-start gap-2.5 ${
+            feedback.type === 'ok'
+              ? 'bg-emerald-950 border-emerald-700 text-white'
+              : 'bg-red-950 border-red-700 text-white'
+          }`}
+        >
+          <CheckCircle2
+            className={`w-4 h-4 flex-shrink-0 mt-0.5 ${
+              feedback.type === 'ok' ? 'text-emerald-400' : 'text-red-400'
+            }`}
+          />
+          <span className="flex-1 leading-relaxed">{feedback.text}</span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            aria-label="Dismiss message"
+            className="text-white/70 hover:text-white transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       )}
     </DashboardShell>

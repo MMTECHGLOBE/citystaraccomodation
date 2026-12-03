@@ -34,6 +34,7 @@ settingsRouter.get('/', async (_req: Request, res: Response, next: NextFunction)
       where: { key: WEBSITE_CMS_KEY },
     });
 
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
     res.json(successResponse(mergeSettings(row?.value)));
   } catch (err) {
     next(err);
@@ -57,9 +58,32 @@ settingsRouter.put(
         where: { key: WEBSITE_CMS_KEY },
       });
 
+      const existingObj =
+        existing?.value && typeof existing.value === 'object'
+          ? (existing.value as Record<string, unknown>)
+          : {};
+
       const merged = mergeSettings({
-        ...(existing?.value && typeof existing.value === 'object' ? existing.value : {}),
+        ...existingObj,
         ...req.body,
+        ...(req.body.stayFeature && existingObj.stayFeature && typeof existingObj.stayFeature === 'object'
+          ? {
+              stayFeature: {
+                ...(existingObj.stayFeature as Record<string, unknown>),
+                ...req.body.stayFeature,
+              },
+            }
+          : {}),
+        ...(req.body.businessEvents &&
+        existingObj.businessEvents &&
+        typeof existingObj.businessEvents === 'object'
+          ? {
+              businessEvents: {
+                ...(existingObj.businessEvents as Record<string, unknown>),
+                ...req.body.businessEvents,
+              },
+            }
+          : {}),
       });
 
       const saved = await prisma.siteSetting.upsert({
@@ -111,8 +135,8 @@ settingsRouter.post(
       const base64Data = matches[2];
       const buffer = Buffer.from(base64Data, 'base64');
 
-      if (buffer.length > 3 * 1024 * 1024) {
-        throw new BadRequestError('Image file must be 3MB or smaller.');
+      if (buffer.length > 8 * 1024 * 1024) {
+        throw new BadRequestError('Image file must be 8MB or smaller.');
       }
 
       const safeExt = contentType.split('/')[1]?.replace('jpeg', 'jpg').replace('svg+xml', 'svg') || 'png';
