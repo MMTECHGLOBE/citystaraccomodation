@@ -5,6 +5,7 @@ import {
   isCorporateRole,
   ROLE_TO_DEPARTMENT_KEY,
   StaffRole,
+  updateStaffRoleSchema,
   updateStaffStatusSchema,
   uuidSchema,
 } from '@citystar/shared';
@@ -292,6 +293,95 @@ staffRouter.patch(
       const updated = await prisma.staffProfile.update({
         where: { id },
         data: { isActive },
+        include: {
+          branch: { select: { id: true, name: true, slug: true, state: true } },
+          department: { select: { id: true, name: true, departmentKey: true } },
+        },
+      });
+
+      res.json(successResponse(updated));
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+/**
+ * PATCH /api/staff/:id/role
+ * Allows Super Admin to reassign a staff member's role and branch (syncs Supabase app_metadata too).
+ */
+staffRouter.patch(
+  '/:id/role',
+  authenticateJwt,
+  attachStaffProfile,
+  requireStaff,
+  requireRole('super_admin'),
+  validateRequest({ params: idParamSchema, body: updateStaffRoleSchema }),
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const caller = req.staff!;
+      const { id } = req.params;
+      const { role, branchId } = req.body as {
+        role: StaffRole;
+        branchId?: string | null;
+      };
+
+      if (id === caller.id) {
+        throw new BadRequestError('You cannot change your own active Super Admin role.');
+      }
+
+      const target = await prisma.staffProfile.findUnique({
+        where: { id },
+      });
+
+      if (!target) {
+        throw new NotFoundError('Staff profile not found.');
+      }
+
+      let targetBranchId: string | null = null;
+      let targetDepartmentId: string | null = null;
+
+      if (isCorporateRole(role)) {
+        targetBranchId = null;
+        targetDepartmentId = null;
+      } else {
+        targetBranchId = branchId ?? target.branchId;
+        if (!targetBranchId) {
+          throw new BadRequestError(
+            `Operational role "${role}" requires a branch assignment.`
+          );
+        }
+
+        const expectedDeptKey = ROLE_TO_DEPARTMENT_KEY[role];
+        if (expectedDeptKey) {
+          const dept = await prisma.branchDepartment.findUnique({
+            where: {
+              branchId_departmentKey: {
+                branchId: targetBranchId,
+                departmentKey: expectedDeptKey,
+              },
+            },
+          });
+          targetDepartmentId = dept?.id ?? null;
+        }
+      }
+
+      const supabaseAdmin = requireSupabaseAdmin();
+      await supabaseAdmin.auth.admin.updateUserById(id, {
+        app_metadata: {
+          role,
+          branch_id: targetBranchId,
+          department_id: targetDepartmentId,
+        },
+      });
+
+      const updated = await prisma.staffProfile.update({
+        where: { id },
+        data: {
+          role,
+          branchId: targetBranchId,
+          departmentId: targetDepartmentId,
+        },
         include: {
           branch: { select: { id: true, name: true, slug: true, state: true } },
           department: { select: { id: true, name: true, departmentKey: true } },

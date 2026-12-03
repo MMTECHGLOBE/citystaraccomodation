@@ -5,7 +5,9 @@ import Link from 'next/link';
 import {
   DepartmentKey,
   DEPARTMENT_KEYS,
+  isCorporateRole,
   ROLE_LABELS,
+  STAFF_ROLES,
   StaffProfile,
   StaffRole,
 } from '@citystar/shared';
@@ -28,15 +30,12 @@ import {
   fetchCorporateOverview,
   fetchStaffList,
   inviteStaff,
+  updateStaffRole,
   updateStaffStatus,
 } from '@/lib/api';
 import { formatNaira } from '@/lib/utils';
 
-const CORPORATE_INVITABLE_ROLES: StaffRole[] = [
-  'super_admin',
-  'corporate_viewer',
-  'branch_manager',
-];
+const CORPORATE_INVITABLE_ROLES: StaffRole[] = [...STAFF_ROLES];
 
 const DEPARTMENT_LABELS: Record<DepartmentKey, string> = {
   admin: 'Branch Manager (Admin)',
@@ -197,6 +196,33 @@ export default function CorporateDashboardPage() {
       await loadData();
     } catch (err) {
       setFeedback({ type: 'err', text: err instanceof Error ? err.message : 'Status update failed.' });
+    }
+  };
+
+  const handleRoleChange = async (
+    member: StaffProfile,
+    nextRole: StaffRole,
+    nextBranchId?: string | null
+  ) => {
+    if (!isSuperAdmin) return;
+    const resolvedBranchId = isCorporateRole(nextRole)
+      ? null
+      : nextBranchId ?? member.branchId ?? overview?.branches[0]?.id ?? null;
+
+    if (!isCorporateRole(nextRole) && !resolvedBranchId) {
+      setFeedback({ type: 'err', text: 'Create a branch first before assigning an operational role.' });
+      return;
+    }
+
+    try {
+      await updateStaffRole(member.id, { role: nextRole, branchId: resolvedBranchId });
+      setFeedback({
+        type: 'ok',
+        text: `Updated ${member.fullName} to ${ROLE_LABELS[nextRole]}.`,
+      });
+      await loadData();
+    } catch (err) {
+      setFeedback({ type: 'err', text: err instanceof Error ? err.message : 'Role update failed.' });
     }
   };
 
@@ -435,7 +461,7 @@ export default function CorporateDashboardPage() {
           <div className="flex items-center gap-2">
             <UserPlus className="w-5 h-5 text-brand-action" />
             <h2 className="font-bold text-base text-ink-primary">
-              Invite Corporate Staff or Branch Manager
+              Authorize & Invite Staff (Managers, Front Desk, Housekeeping, Accounts)
             </h2>
           </div>
 
@@ -514,8 +540,40 @@ export default function CorporateDashboardPage() {
                     <div className="font-semibold text-ink-primary">{m.fullName}</div>
                     <div className="text-[11px] text-ink-muted">{m.email}</div>
                   </td>
-                  <td className="px-5 py-3 font-medium text-ink-primary">{ROLE_LABELS[m.role]}</td>
-                  <td className="px-5 py-3 text-ink-muted">{m.branch?.name || 'Global HQ'}</td>
+                  <td className="px-5 py-3 font-medium text-ink-primary">
+                    {isSuperAdmin && m.id !== staffProfile?.id ? (
+                      <select
+                        value={m.role}
+                        onChange={(e) => handleRoleChange(m, e.target.value as StaffRole)}
+                        className="px-2.5 py-1.5 rounded-lg border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:ring-2 focus:ring-brand-action"
+                      >
+                        {STAFF_ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {ROLE_LABELS[r]}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      ROLE_LABELS[m.role]
+                    )}
+                  </td>
+                  <td className="px-5 py-3 text-ink-muted">
+                    {isSuperAdmin && m.id !== staffProfile?.id && !isCorporateRole(m.role) ? (
+                      <select
+                        value={m.branchId || ''}
+                        onChange={(e) => handleRoleChange(m, m.role, e.target.value)}
+                        className="px-2.5 py-1.5 rounded-lg border border-surface-border bg-surface-card text-xs text-ink-primary focus:outline-none focus:ring-2 focus:ring-brand-action"
+                      >
+                        {overview?.branches.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      m.branch?.name || 'Global HQ'
+                    )}
+                  </td>
                   <td className="px-5 py-3">
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${

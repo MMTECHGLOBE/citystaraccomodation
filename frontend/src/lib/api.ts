@@ -9,6 +9,7 @@ import {
   MeResponse,
   SiteSettingsConfig,
   StaffProfile,
+  StaffRole,
   UpdateBranchInput,
   UpdateSiteSettingsInput,
   UploadBrandAssetInput,
@@ -139,6 +140,17 @@ export function updateStaffStatus(staffId: string, isActive: boolean): Promise<S
   return apiRequest(`/api/staff/${encodeURIComponent(staffId)}/status`, {
     method: 'PATCH',
     body: { isActive },
+    requireAuth: true,
+  });
+}
+
+export function updateStaffRole(
+  staffId: string,
+  payload: { role: StaffRole; branchId?: string | null }
+): Promise<StaffProfile> {
+  return apiRequest(`/api/staff/${encodeURIComponent(staffId)}/role`, {
+    method: 'PATCH',
+    body: payload,
     requireAuth: true,
   });
 }

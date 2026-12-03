@@ -69,6 +69,11 @@ export const updateStaffStatusSchema = z.object({
   isActive: z.boolean(),
 });
 
+export const updateStaffRoleSchema = z.object({
+  role: z.enum(STAFF_ROLES),
+  branchId: uuidSchema.nullable().optional(),
+});
+
 export const createRoomCategorySchema = z.object({
   branchId: uuidSchema.optional(),
   name: z.string().min(2).max(120),
