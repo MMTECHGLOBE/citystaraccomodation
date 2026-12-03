@@ -2,17 +2,27 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Branch, DEFAULT_SITE_SETTINGS, SiteSettingsConfig } from '@citystar/shared';
 import {
+  Branch,
+  DEFAULT_SITE_SETTINGS,
+  SiteSettingsConfig,
+  normalizeSiteSettings,
+} from '@citystar/shared';
+import {
+  Briefcase,
   Building2,
   CheckCircle2,
   ExternalLink,
+  GalleryHorizontalEnd,
   Image as ImageIcon,
+  LayoutGrid,
   Loader2,
   MapPin,
   Palette,
   Phone,
+  Plus,
   Save,
+  Sparkles,
   Trash2,
   Type,
   Upload,
@@ -42,6 +52,15 @@ function readFileAsDataUri(file: File): Promise<string> {
   });
 }
 
+function fileNameToLabel(fileName: string, fallback: string): string {
+  const cleaned = fileName
+    .replace(/\.[^.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned.length > 0 ? cleaned : fallback;
+}
+
 export default function WebsiteBrandCmsPage() {
   const { setSettingsState } = useSiteSettings();
   const [form, setForm] = useState<SiteSettingsConfig>(DEFAULT_SITE_SETTINGS);
@@ -58,17 +77,23 @@ export default function WebsiteBrandCmsPage() {
     galleryImages: [] as string[],
   });
   const [newGalleryUrl, setNewGalleryUrl] = useState('');
+  const [newShowroomUrl, setNewShowroomUrl] = useState('');
+  const [newShowroomAlt, setNewShowroomAlt] = useState('');
+  const [newStaySlideUrl, setNewStaySlideUrl] = useState('');
+  const [newStaySlideCaption, setNewStaySlideCaption] = useState('');
+  const [newEventUrl, setNewEventUrl] = useState('');
+  const [newEventTitle, setNewEventTitle] = useState('');
 
   const [loading, setLoading] = useState(true);
   const [savingCms, setSavingCms] = useState(false);
   const [savingBranch, setSavingBranch] = useState(false);
-  const [uploading, setUploading] = useState<'logo' | 'hero' | 'branchHero' | 'branchGallery' | null>(null);
+  const [uploading, setUploading] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   useEffect(() => {
     Promise.all([fetchSiteSettings(), fetchPublicBranches()])
       .then(([cms, branchList]) => {
-        setForm(cms);
+        setForm(normalizeSiteSettings(cms));
         setBranches(branchList);
         if (branchList[0]) {
           selectBranch(branchList[0]);
@@ -188,17 +213,143 @@ export default function WebsiteBrandCmsPage() {
     }
   };
 
+  const publishCmsSnapshot = async (nextForm: SiteSettingsConfig, successMessage: string) => {
+    setForm(nextForm);
+    const saved = normalizeSiteSettings(await updateSiteSettings(nextForm));
+    setForm(saved);
+    setSettingsState(saved);
+    setFeedback({ type: 'ok', text: successMessage });
+  };
+
+  const handleCmsSectionUpload = async (
+    files: FileList | null,
+    section: 'editorial' | 'stay' | 'showroom' | 'events',
+    replaceIndex?: number
+  ) => {
+    if (!files || files.length === 0) return;
+    const uploadKey = `${section}-${replaceIndex !== undefined ? replaceIndex : 'add'}`;
+    const folderMap = {
+      editorial: 'editorial',
+      stay: 'showroom',
+      showroom: 'showroom',
+      events: 'events',
+    } as const;
+
+    setUploading(uploadKey);
+    setFeedback(null);
+    try {
+      const fileArray = Array.from(files);
+      const uploadedItems: Array<{ url: string; label: string }> = [];
+
+      for (const file of fileArray) {
+        const dataUri = await readFileAsDataUri(file);
+        const uploaded = await uploadBrandAsset({
+          fileName: file.name,
+          dataUri,
+          folder: folderMap[section],
+        });
+        uploadedItems.push({
+          url: uploaded.url,
+          label: fileNameToLabel(file.name, 'Travel View Hotel'),
+        });
+      }
+
+      if (section === 'editorial') {
+        const nextTiles = [...form.editorialShowcase];
+        if (replaceIndex !== undefined && nextTiles[replaceIndex]) {
+          nextTiles[replaceIndex] = { ...nextTiles[replaceIndex], image: uploadedItems[0].url };
+        } else {
+          for (const item of uploadedItems) {
+            nextTiles.push({
+              title: item.label,
+              subtitle: 'Explore at Travel View',
+              href: '/branches/damaturu',
+              image: item.url,
+            });
+          }
+        }
+        await publishCmsSnapshot(
+          { ...form, editorialShowcase: nextTiles },
+          replaceIndex !== undefined
+            ? 'Showcase card image updated and published live!'
+            : `Added ${uploadedItems.length} showcase card${uploadedItems.length > 1 ? 's' : ''} live!`
+        );
+      } else if (section === 'stay') {
+        const nextSlides = [...form.stayFeature.slides];
+        if (replaceIndex !== undefined && nextSlides[replaceIndex]) {
+          nextSlides[replaceIndex] = { ...nextSlides[replaceIndex], src: uploadedItems[0].url };
+        } else {
+          for (const item of uploadedItems) {
+            nextSlides.push({
+              src: item.url,
+              caption: item.label,
+            });
+          }
+        }
+        await publishCmsSnapshot(
+          { ...form, stayFeature: { ...form.stayFeature, slides: nextSlides } },
+          replaceIndex !== undefined
+            ? '"A Stay Above Ordinary" slide image updated and published live!'
+            : `Added ${uploadedItems.length} photo${uploadedItems.length > 1 ? 's' : ''} to "A Stay Above Ordinary" slider!`
+        );
+      } else if (section === 'showroom') {
+        const nextGallery = [...form.showroomGallery];
+        if (replaceIndex !== undefined && nextGallery[replaceIndex]) {
+          nextGallery[replaceIndex] = { ...nextGallery[replaceIndex], src: uploadedItems[0].url };
+        } else {
+          for (const item of uploadedItems) {
+            nextGallery.push({
+              src: item.url,
+              alt: item.label,
+            });
+          }
+        }
+        await publishCmsSnapshot(
+          { ...form, showroomGallery: nextGallery },
+          replaceIndex !== undefined
+            ? 'Showroom gallery photo replaced and published live!'
+            : `Added ${uploadedItems.length} photo${uploadedItems.length > 1 ? 's' : ''} to the Showroom gallery!`
+        );
+      } else if (section === 'events') {
+        const nextItems = [...form.businessEvents.items];
+        if (replaceIndex !== undefined && nextItems[replaceIndex]) {
+          nextItems[replaceIndex] = { ...nextItems[replaceIndex], img: uploadedItems[0].url };
+        } else {
+          for (const item of uploadedItems) {
+            nextItems.push({
+              title: item.label,
+              img: item.url,
+            });
+          }
+        }
+        await publishCmsSnapshot(
+          { ...form, businessEvents: { ...form.businessEvents, items: nextItems } },
+          replaceIndex !== undefined
+            ? 'Business & Events photo replaced and published live!'
+            : `Added ${uploadedItems.length} Business & Events card${uploadedItems.length > 1 ? 's' : ''} live!`
+        );
+      }
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Image upload failed.',
+      });
+    } finally {
+      setUploading(null);
+    }
+  };
+
   const handleSaveCms = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingCms(true);
     setFeedback(null);
     try {
-      const saved = await updateSiteSettings(form);
+      const saved = normalizeSiteSettings(await updateSiteSettings(form));
       setForm(saved);
       setSettingsState(saved);
       setFeedback({
         type: 'ok',
-        text: 'All website brand settings, texts, contact details, and location are now LIVE!',
+        text: 'All website brand settings, Showroom, Stay Above Ordinary, Business & Events, and contact details are now LIVE!',
       });
     } catch (err) {
       setFeedback({
@@ -246,6 +397,42 @@ export default function WebsiteBrandCmsPage() {
       const next = [...prev.highlights];
       next[index] = { ...next[index], [field]: value };
       return { ...prev, highlights: next };
+    });
+  };
+
+  const updateEditorialTile = (
+    index: number,
+    field: 'title' | 'subtitle' | 'href' | 'image',
+    value: string
+  ) => {
+    setForm((prev) => {
+      const next = [...prev.editorialShowcase];
+      next[index] = { ...next[index], [field]: value };
+      return { ...prev, editorialShowcase: next };
+    });
+  };
+
+  const updateStaySlide = (index: number, field: 'src' | 'caption', value: string) => {
+    setForm((prev) => {
+      const next = [...prev.stayFeature.slides];
+      next[index] = { ...next[index], [field]: value };
+      return { ...prev, stayFeature: { ...prev.stayFeature, slides: next } };
+    });
+  };
+
+  const updateShowroomItem = (index: number, field: 'src' | 'alt', value: string) => {
+    setForm((prev) => {
+      const next = [...prev.showroomGallery];
+      next[index] = { ...next[index], [field]: value };
+      return { ...prev, showroomGallery: next };
+    });
+  };
+
+  const updateBusinessEventItem = (index: number, field: 'title' | 'img', value: string) => {
+    setForm((prev) => {
+      const next = [...prev.businessEvents.items];
+      next[index] = { ...next[index], [field]: value };
+      return { ...prev, businessEvents: { ...prev.businessEvents, items: next } };
     });
   };
 
@@ -543,12 +730,815 @@ export default function WebsiteBrandCmsPage() {
               </div>
             </section>
 
-            {/* 3. Corporate Contact Details, Location & Footer */}
+            {/* 3. Showroom Featured Grid (2x2 Editorial Showcase) */}
+            <section className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-3">
+                <div className="flex items-center gap-2">
+                  <LayoutGrid className="w-5 h-5 text-brand-action" />
+                  <div>
+                    <h2 className="font-bold text-base text-ink-primary">
+                      3. Showroom Featured Grid ({form.editorialShowcase.length} cards)
+                    </h2>
+                    <p className="text-[11px] text-ink-muted">
+                      The full-bleed 2×2 showcase cards directly under the homepage hero.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover transition">
+                    {uploading === 'editorial-add' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {uploading === 'editorial-add' ? 'Uploading...' : '+ Upload Showcase Image'}
+                    </span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        handleCmsSectionUpload(e.target.files, 'editorial');
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        editorialShowcase: [
+                          ...prev.editorialShowcase,
+                          {
+                            title: 'New Showcase',
+                            subtitle: 'Explore at Travel View',
+                            href: '/branches/damaturu',
+                            image: '/hero-main.jpg',
+                          },
+                        ],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-surface-border bg-surface-canvas text-xs font-bold text-ink-primary hover:border-brand-action transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Card
+                  </button>
+                </div>
+              </div>
+
+              {form.editorialShowcase.length === 0 ? (
+                <div className="p-6 rounded-xl border border-dashed border-surface-border text-center text-xs text-ink-muted">
+                  No showcase cards yet. Upload an image or click &ldquo;Add Card&rdquo; above.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {form.editorialShowcase.map((tile, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-surface-border bg-surface-canvas overflow-hidden flex flex-col"
+                    >
+                      <div className="relative h-36 bg-slate-200">
+                        <img
+                          src={tile.image || '/hero-main.jpg'}
+                          alt={tile.title || `Showcase ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                          <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-black/70 text-white text-[11px] font-bold hover:bg-black/85 transition">
+                            {uploading === `editorial-${idx}` ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Upload className="w-3 h-3" />
+                            )}
+                            <span>{uploading === `editorial-${idx}` ? 'Uploading...' : 'Replace'}</span>
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              className="hidden"
+                              onChange={(e) => {
+                                handleCmsSectionUpload(e.target.files, 'editorial', idx);
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                editorialShowcase: prev.editorialShowcase.filter((_, i) => i !== idx),
+                              }))
+                            }
+                            className="p-1.5 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition"
+                            title="Delete showcase card"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 space-y-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-bold uppercase text-ink-muted">
+                              Title
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={tile.title}
+                              onChange={(e) => updateEditorialTile(idx, 'title', e.target.value)}
+                              className={FIELD_XS_CLASS}
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-bold uppercase text-ink-muted">
+                              Subtitle / Price
+                            </label>
+                            <input
+                              type="text"
+                              value={tile.subtitle}
+                              onChange={(e) => updateEditorialTile(idx, 'subtitle', e.target.value)}
+                              className={FIELD_XS_CLASS}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-bold uppercase text-ink-muted">
+                              Link URL / Path
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={tile.href}
+                              onChange={(e) => updateEditorialTile(idx, 'href', e.target.value)}
+                              placeholder="/branches/damaturu or #business-events"
+                              className={FIELD_XS_CLASS}
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-bold uppercase text-ink-muted">
+                              Image URL
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={tile.image}
+                              onChange={(e) => updateEditorialTile(idx, 'image', e.target.value)}
+                              className={FIELD_XS_CLASS}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={savingCms}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold uppercase tracking-wider hover:bg-brand-action-hover disabled:opacity-50 transition shadow-sm"
+                >
+                  {savingCms ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  <span>{savingCms ? 'Publishing...' : 'Save Showroom Grid'}</span>
+                </button>
+              </div>
+            </section>
+
+            {/* 4. "A Stay Above Ordinary" — Texts & Slider Images */}
+            <section className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-5">
+              <div className="flex items-center gap-2 border-b border-surface-border pb-3">
+                <Sparkles className="w-5 h-5 text-brand-action" />
+                <div>
+                  <h2 className="font-bold text-base text-ink-primary">
+                    4. &ldquo;A Stay Above Ordinary&rdquo; — Texts &amp; Image Slider
+                  </h2>
+                  <p className="text-[11px] text-ink-muted">
+                    Edit the editorial story heading, subtitle, body paragraph, button, and carousel images.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold uppercase text-ink-muted">
+                    Section Heading
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.stayFeature.heading}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        stayFeature: { ...prev.stayFeature, heading: e.target.value },
+                      }))
+                    }
+                    className={`${FIELD_CLASS} font-semibold`}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold uppercase text-ink-muted">
+                    Section Subtitle
+                  </label>
+                  <input
+                    type="text"
+                    value={form.stayFeature.subtitle}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        stayFeature: { ...prev.stayFeature, subtitle: e.target.value },
+                      }))
+                    }
+                    className={FIELD_CLASS}
+                  />
+                </div>
+
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="text-[11px] font-bold uppercase text-ink-muted">
+                    Story Description Text
+                  </label>
+                  <textarea
+                    rows={3}
+                    required
+                    value={form.stayFeature.description}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        stayFeature: { ...prev.stayFeature, description: e.target.value },
+                      }))
+                    }
+                    className={FIELD_CLASS}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold uppercase text-ink-muted">
+                    Button Text
+                  </label>
+                  <input
+                    type="text"
+                    value={form.stayFeature.ctaText}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        stayFeature: { ...prev.stayFeature, ctaText: e.target.value },
+                      }))
+                    }
+                    placeholder="Know More"
+                    className={FIELD_CLASS}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold uppercase text-ink-muted">
+                    Button Link Path
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.stayFeature.ctaHref}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        stayFeature: { ...prev.stayFeature, ctaHref: e.target.value },
+                      }))
+                    }
+                    placeholder="/branches/damaturu"
+                    className={FIELD_CLASS}
+                  />
+                </div>
+              </div>
+
+              {/* Stay Feature Carousel Slides */}
+              <div className="pt-4 border-t border-surface-border space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-[11px] font-bold uppercase text-ink-muted">
+                    Carousel Images ({form.stayFeature.slides.length} slides)
+                  </label>
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover transition">
+                    {uploading === 'stay-add' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="w-3.5 h-3.5" />
+                    )}
+                    <span>{uploading === 'stay-add' ? 'Uploading...' : '+ Upload Slide Photo'}</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        handleCmsSectionUpload(e.target.files, 'stay');
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input
+                    type="text"
+                    value={newStaySlideUrl}
+                    onChange={(e) => setNewStaySlideUrl(e.target.value)}
+                    placeholder="Paste image URL..."
+                    className={`sm:col-span-5 ${FIELD_XS_CLASS}`}
+                  />
+                  <input
+                    type="text"
+                    value={newStaySlideCaption}
+                    onChange={(e) => setNewStaySlideCaption(e.target.value)}
+                    placeholder="Slide caption (optional)..."
+                    className={`sm:col-span-5 ${FIELD_XS_CLASS}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = newStaySlideUrl.trim();
+                      if (!url) return;
+                      setForm((prev) => ({
+                        ...prev,
+                        stayFeature: {
+                          ...prev.stayFeature,
+                          slides: [
+                            ...prev.stayFeature.slides,
+                            { src: url, caption: newStaySlideCaption.trim() },
+                          ],
+                        },
+                      }));
+                      setNewStaySlideUrl('');
+                      setNewStaySlideCaption('');
+                    }}
+                    className="sm:col-span-2 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-brand-action hover:bg-brand-action-hover text-ink-inverse text-xs font-bold transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Slide
+                  </button>
+                </div>
+
+                {form.stayFeature.slides.length === 0 ? (
+                  <div className="p-5 rounded-xl border border-dashed border-surface-border text-center text-xs text-ink-muted">
+                    No slider photos yet. Upload a photo or add an image URL above.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {form.stayFeature.slides.map((slide, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-surface-border bg-surface-canvas overflow-hidden flex flex-col"
+                      >
+                        <div className="relative h-36 bg-slate-200">
+                          <img
+                            src={slide.src}
+                            alt={slide.caption || `Slide ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                            <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-black/70 text-white text-[11px] font-bold hover:bg-black/85 transition">
+                              {uploading === `stay-${idx}` ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <Upload className="w-3 h-3" />
+                              )}
+                              <span>{uploading === `stay-${idx}` ? 'Uploading...' : 'Replace'}</span>
+                              <input
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp"
+                                className="hidden"
+                                onChange={(e) => {
+                                  handleCmsSectionUpload(e.target.files, 'stay', idx);
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setForm((prev) => ({
+                                  ...prev,
+                                  stayFeature: {
+                                    ...prev.stayFeature,
+                                    slides: prev.stayFeature.slides.filter((_, i) => i !== idx),
+                                  },
+                                }))
+                              }
+                              className="p-1.5 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition"
+                              title="Delete slide"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="p-3 space-y-2">
+                          <input
+                            type="text"
+                            value={slide.caption}
+                            onChange={(e) => updateStaySlide(idx, 'caption', e.target.value)}
+                            placeholder="Slide caption..."
+                            className={FIELD_XS_CLASS}
+                          />
+                          <input
+                            type="text"
+                            required
+                            value={slide.src}
+                            onChange={(e) => updateStaySlide(idx, 'src', e.target.value)}
+                            placeholder="Image URL..."
+                            className={FIELD_XS_CLASS}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={savingCms}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold uppercase tracking-wider hover:bg-brand-action-hover disabled:opacity-50 transition shadow-sm"
+                >
+                  {savingCms ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  <span>{savingCms ? 'Publishing...' : 'Save Stay Above Ordinary'}</span>
+                </button>
+              </div>
+            </section>
+
+            {/* 5. Showroom Horizontal Photo Gallery */}
+            <section className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-3">
+                <div className="flex items-center gap-2">
+                  <GalleryHorizontalEnd className="w-5 h-5 text-brand-action" />
+                  <div>
+                    <h2 className="font-bold text-base text-ink-primary">
+                      5. Showroom Photo Gallery ({form.showroomGallery.length} photos)
+                    </h2>
+                    <p className="text-[11px] text-ink-muted">
+                      Add, edit, replace, or delete images shown in the scrolling homepage Showroom gallery strip.
+                    </p>
+                  </div>
+                </div>
+
+                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover transition">
+                  {uploading === 'showroom-add' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {uploading === 'showroom-add' ? 'Uploading...' : '+ Upload Showroom Photo'}
+                  </span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      handleCmsSectionUpload(e.target.files, 'showroom');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input
+                  type="text"
+                  value={newShowroomUrl}
+                  onChange={(e) => setNewShowroomUrl(e.target.value)}
+                  placeholder="Or paste showroom image URL..."
+                  className={`sm:col-span-5 ${FIELD_XS_CLASS}`}
+                />
+                <input
+                  type="text"
+                  value={newShowroomAlt}
+                  onChange={(e) => setNewShowroomAlt(e.target.value)}
+                  placeholder="Photo caption / label (optional)..."
+                  className={`sm:col-span-5 ${FIELD_XS_CLASS}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = newShowroomUrl.trim();
+                    if (!url) return;
+                    setForm((prev) => ({
+                      ...prev,
+                      showroomGallery: [
+                        ...prev.showroomGallery,
+                        { src: url, alt: newShowroomAlt.trim() },
+                      ],
+                    }));
+                    setNewShowroomUrl('');
+                    setNewShowroomAlt('');
+                  }}
+                  className="sm:col-span-2 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-brand-action hover:bg-brand-action-hover text-ink-inverse text-xs font-bold transition"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Photo
+                </button>
+              </div>
+
+              {form.showroomGallery.length === 0 ? (
+                <div className="p-6 rounded-xl border border-dashed border-surface-border text-center text-xs text-ink-muted">
+                  No showroom photos yet. Upload photos or paste an image URL above.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {form.showroomGallery.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-surface-border bg-surface-canvas overflow-hidden flex flex-col"
+                    >
+                      <div className="relative h-36 bg-slate-200">
+                        <img
+                          src={item.src}
+                          alt={item.alt || `Showroom photo ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                          <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-black/70 text-white text-[11px] font-bold hover:bg-black/85 transition">
+                            {uploading === `showroom-${idx}` ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Upload className="w-3 h-3" />
+                            )}
+                            <span>{uploading === `showroom-${idx}` ? 'Uploading...' : 'Replace'}</span>
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              className="hidden"
+                              onChange={(e) => {
+                                handleCmsSectionUpload(e.target.files, 'showroom', idx);
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                showroomGallery: prev.showroomGallery.filter((_, i) => i !== idx),
+                              }))
+                            }
+                            className="p-1.5 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition"
+                            title="Delete showroom photo"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="p-3 space-y-2">
+                        <input
+                          type="text"
+                          value={item.alt}
+                          onChange={(e) => updateShowroomItem(idx, 'alt', e.target.value)}
+                          placeholder="Photo caption / alt text..."
+                          className={FIELD_XS_CLASS}
+                        />
+                        <input
+                          type="text"
+                          required
+                          value={item.src}
+                          onChange={(e) => updateShowroomItem(idx, 'src', e.target.value)}
+                          placeholder="Image URL..."
+                          className={FIELD_XS_CLASS}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={savingCms}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold uppercase tracking-wider hover:bg-brand-action-hover disabled:opacity-50 transition shadow-sm"
+                >
+                  {savingCms ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  <span>{savingCms ? 'Publishing...' : 'Save Showroom Gallery'}</span>
+                </button>
+              </div>
+            </section>
+
+            {/* 6. Business & Events — Texts & Event Cards */}
+            <section className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border pb-3">
+                <div className="flex items-center gap-2">
+                  <Briefcase className="w-5 h-5 text-brand-action" />
+                  <div>
+                    <h2 className="font-bold text-base text-ink-primary">
+                      6. Business &amp; Events — Texts &amp; Event Cards ({form.businessEvents.items.length})
+                    </h2>
+                    <p className="text-[11px] text-ink-muted">
+                      Edit the Business &amp; Events heading, subtitle, and add, edit, or delete event photos &amp; texts.
+                    </p>
+                  </div>
+                </div>
+
+                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover transition">
+                  {uploading === 'events-add' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" />
+                  )}
+                  <span>{uploading === 'events-add' ? 'Uploading...' : '+ Upload Event Photo'}</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      handleCmsSectionUpload(e.target.files, 'events');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold uppercase text-ink-muted">
+                    Section Heading
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.businessEvents.heading}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        businessEvents: { ...prev.businessEvents, heading: e.target.value },
+                      }))
+                    }
+                    className={`${FIELD_CLASS} font-semibold`}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold uppercase text-ink-muted">
+                    Section Subtitle
+                  </label>
+                  <input
+                    type="text"
+                    value={form.businessEvents.subtitle}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        businessEvents: { ...prev.businessEvents, subtitle: e.target.value },
+                      }))
+                    }
+                    className={FIELD_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input
+                  type="text"
+                  value={newEventUrl}
+                  onChange={(e) => setNewEventUrl(e.target.value)}
+                  placeholder="Or paste event image URL..."
+                  className={`sm:col-span-5 ${FIELD_XS_CLASS}`}
+                />
+                <input
+                  type="text"
+                  value={newEventTitle}
+                  onChange={(e) => setNewEventTitle(e.target.value)}
+                  placeholder="Event card caption / description..."
+                  className={`sm:col-span-5 ${FIELD_XS_CLASS}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = newEventUrl.trim();
+                    if (!url) return;
+                    setForm((prev) => ({
+                      ...prev,
+                      businessEvents: {
+                        ...prev.businessEvents,
+                        items: [
+                          ...prev.businessEvents.items,
+                          {
+                            title: newEventTitle.trim() || 'Executive business & event space',
+                            img: url,
+                          },
+                        ],
+                      },
+                    }));
+                    setNewEventUrl('');
+                    setNewEventTitle('');
+                  }}
+                  className="sm:col-span-2 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-brand-action hover:bg-brand-action-hover text-ink-inverse text-xs font-bold transition"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Card
+                </button>
+              </div>
+
+              {form.businessEvents.items.length === 0 ? (
+                <div className="p-6 rounded-xl border border-dashed border-surface-border text-center text-xs text-ink-muted">
+                  No Business &amp; Events cards yet. Upload a photo or add a card above.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {form.businessEvents.items.map((ev, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-surface-border bg-surface-canvas overflow-hidden flex flex-col"
+                    >
+                      <div className="relative h-36 bg-slate-200">
+                        <img
+                          src={ev.img}
+                          alt={ev.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                          <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-black/70 text-white text-[11px] font-bold hover:bg-black/85 transition">
+                            {uploading === `events-${idx}` ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Upload className="w-3 h-3" />
+                            )}
+                            <span>{uploading === `events-${idx}` ? 'Uploading...' : 'Replace'}</span>
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              className="hidden"
+                              onChange={(e) => {
+                                handleCmsSectionUpload(e.target.files, 'events', idx);
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                businessEvents: {
+                                  ...prev.businessEvents,
+                                  items: prev.businessEvents.items.filter((_, i) => i !== idx),
+                                },
+                              }))
+                            }
+                            className="p-1.5 rounded-lg bg-red-600/90 text-white hover:bg-red-700 transition"
+                            title="Delete event card"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="p-3 space-y-2">
+                        <textarea
+                          rows={2}
+                          required
+                          value={ev.title}
+                          onChange={(e) => updateBusinessEventItem(idx, 'title', e.target.value)}
+                          placeholder="Event description text..."
+                          className={FIELD_XS_CLASS}
+                        />
+                        <input
+                          type="text"
+                          required
+                          value={ev.img}
+                          onChange={(e) => updateBusinessEventItem(idx, 'img', e.target.value)}
+                          placeholder="Image URL..."
+                          className={FIELD_XS_CLASS}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={savingCms}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold uppercase tracking-wider hover:bg-brand-action-hover disabled:opacity-50 transition shadow-sm"
+                >
+                  {savingCms ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  <span>{savingCms ? 'Publishing...' : 'Save Business & Events'}</span>
+                </button>
+              </div>
+            </section>
+
+            {/* 7. Corporate Contact Details, Location & Footer */}
             <section className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-4">
               <div className="flex items-center gap-2 border-b border-surface-border pb-3">
                 <Phone className="w-5 h-5 text-brand-action" />
                 <h2 className="font-bold text-base text-ink-primary">
-                  3. Contact Numbers, HQ Location &amp; Footer Copy
+                  7. Contact Numbers, HQ Location &amp; Footer Copy
                 </h2>
               </div>
 
@@ -645,7 +1635,7 @@ export default function WebsiteBrandCmsPage() {
             </section>
           </form>
 
-          {/* 4. Per-Branch Contact Details & Location Editor */}
+          {/* 8. Per-Branch Contact Details & Location Editor */}
           <form
             onSubmit={handleSaveBranchDetails}
             className="bg-surface-card rounded-2xl border border-surface-border p-5 sm:p-6 shadow-sm space-y-4"
@@ -654,7 +1644,7 @@ export default function WebsiteBrandCmsPage() {
               <div className="flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-brand-action" />
                 <h2 className="font-bold text-base text-ink-primary">
-                  4. Edit Individual Branch Images, Phone, Email &amp; Location
+                  8. Edit Individual Branch Images, Phone, Email &amp; Location
                 </h2>
               </div>
 

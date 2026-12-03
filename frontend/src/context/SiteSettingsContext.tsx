@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { DEFAULT_SITE_SETTINGS, SiteSettingsConfig } from '@citystar/shared';
+import { DEFAULT_SITE_SETTINGS, SiteSettingsConfig, normalizeSiteSettings } from '@citystar/shared';
 import { fetchSiteSettings } from '@/lib/api';
 
 interface SiteSettingsContextValue {
@@ -24,7 +24,7 @@ export function SiteSettingsProvider({ children }: { children: React.ReactNode }
 
   const refreshSettings = useCallback(async () => {
     try {
-      const live = await fetchSiteSettings();
+      const live = normalizeSiteSettings(await fetchSiteSettings());
       setSettings(live);
       if (typeof document !== 'undefined' && live.websiteName) {
         document.title = `${live.websiteName} — ${live.tagline}`;
@@ -41,9 +41,10 @@ export function SiteSettingsProvider({ children }: { children: React.ReactNode }
   }, [refreshSettings]);
 
   const setSettingsState = useCallback((next: SiteSettingsConfig) => {
-    setSettings(next);
-    if (typeof document !== 'undefined' && next.websiteName) {
-      document.title = `${next.websiteName} — ${next.tagline}`;
+    const normalized = normalizeSiteSettings(next);
+    setSettings(normalized);
+    if (typeof document !== 'undefined' && normalized.websiteName) {
+      document.title = `${normalized.websiteName} — ${normalized.tagline}`;
     }
   }, []);
 

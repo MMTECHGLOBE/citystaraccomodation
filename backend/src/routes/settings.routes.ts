@@ -1,7 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import {
-  DEFAULT_SITE_SETTINGS,
-  SiteSettingsConfig,
+  normalizeSiteSettings,
   updateSiteSettingsSchema,
   uploadBrandAssetSchema,
 } from '@citystar/shared';
@@ -21,19 +20,8 @@ export const settingsRouter = Router();
 
 const WEBSITE_CMS_KEY = 'travelview_website_cms';
 
-function mergeSettings(raw: unknown): SiteSettingsConfig {
-  if (!raw || typeof raw !== 'object') {
-    return { ...DEFAULT_SITE_SETTINGS };
-  }
-  const data = raw as Partial<SiteSettingsConfig>;
-  return {
-    ...DEFAULT_SITE_SETTINGS,
-    ...data,
-    highlights:
-      Array.isArray(data.highlights) && data.highlights.length > 0
-        ? data.highlights
-        : DEFAULT_SITE_SETTINGS.highlights,
-  };
+function mergeSettings(raw: unknown) {
+  return normalizeSiteSettings(raw);
 }
 
 /**
@@ -111,7 +99,7 @@ settingsRouter.post(
       const { fileName, dataUri, folder } = req.body as {
         fileName: string;
         dataUri: string;
-        folder: 'logos' | 'hero' | 'branches';
+        folder: 'logos' | 'hero' | 'branches' | 'showroom' | 'events' | 'editorial';
       };
 
       const matches = dataUri.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);

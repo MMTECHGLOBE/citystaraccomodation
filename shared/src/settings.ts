@@ -9,6 +9,43 @@ export interface HighlightCardConfig {
   description: string;
 }
 
+export interface EditorialShowcaseItem {
+  title: string;
+  subtitle: string;
+  href: string;
+  image: string;
+}
+
+export interface StayFeatureSlide {
+  src: string;
+  caption: string;
+}
+
+export interface StayFeatureConfig {
+  heading: string;
+  subtitle: string;
+  description: string;
+  ctaText: string;
+  ctaHref: string;
+  slides: StayFeatureSlide[];
+}
+
+export interface ShowroomGalleryItem {
+  src: string;
+  alt: string;
+}
+
+export interface BusinessEventItem {
+  title: string;
+  img: string;
+}
+
+export interface BusinessEventsConfig {
+  heading: string;
+  subtitle: string;
+  items: BusinessEventItem[];
+}
+
 export interface SiteSettingsConfig {
   websiteName: string;
   tagline: string;
@@ -22,6 +59,10 @@ export interface SiteSettingsConfig {
   branchesEyebrow: string;
   branchesHeading: string;
   highlights: HighlightCardConfig[];
+  editorialShowcase: EditorialShowcaseItem[];
+  stayFeature: StayFeatureConfig;
+  showroomGallery: ShowroomGalleryItem[];
+  businessEvents: BusinessEventsConfig;
   hqLocation: string;
   contactPhone: string;
   whatsappNumber: string;
@@ -61,6 +102,102 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
       description: 'Real-time housekeeping verification before check-in.',
     },
   ],
+  editorialShowcase: [
+    {
+      title: 'Economy & Pilot',
+      subtitle: 'From ₦32,670 / night',
+      href: '/branches/damaturu/rooms/economy',
+      image:
+        'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80',
+    },
+    {
+      title: 'Biz Class',
+      subtitle: '₦49,720 / night',
+      href: '/branches/damaturu/rooms/business-class',
+      image:
+        'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
+    },
+    {
+      title: 'Signature Apartment',
+      subtitle: '₦95,000 / night',
+      href: '/branches/damaturu/rooms/signature',
+      image:
+        'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80',
+    },
+    {
+      title: 'Business & Events',
+      subtitle: 'Conferences, NGOs & Banquets',
+      href: '#business-events',
+      image:
+        'https://images.unsplash.com/photo-1431540015161-0bf868a2d407?auto=format&fit=crop&w=1200&q=80',
+    },
+  ],
+  stayFeature: {
+    heading: 'A Stay Above Ordinary',
+    subtitle: 'In Damaturu & Gombe',
+    description:
+      'Experience quiet elegance in the heart of GRA. Designed for business executives, NGO delegations, and discerning travelers, every Travel View property pairs uninterrupted 24/7 power and fiber connectivity with warm Northern Nigerian hospitality.',
+    ctaText: 'Know More',
+    ctaHref: '/branches/damaturu',
+    slides: [
+      {
+        src: '/hero-main.jpg',
+        caption: 'Serene courtyard & poolside relaxation at Travel View Hotels',
+      },
+      {
+        src: '/experience-story.jpg',
+        caption: 'Thoughtfully appointed suites with 24/7 uninterrupted power & fiber Wi-Fi',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80',
+        caption: 'Signature Apartment & Executive King Suites',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
+        caption: 'Quiet GRA locations in Damaturu and Gombe',
+      },
+    ],
+  },
+  showroomGallery: [
+    {
+      src: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80',
+      alt: 'Courtyard & Outdoor Lounge',
+    },
+    {
+      src: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
+      alt: 'Grand Conference & Banquet Hall',
+    },
+    {
+      src: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80',
+      alt: 'Restaurant & Executive Dining',
+    },
+    {
+      src: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80',
+      alt: 'Executive King Bedroom',
+    },
+    {
+      src: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80',
+      alt: 'Signature Suite Living Area',
+    },
+  ],
+  businessEvents: {
+    heading: 'Business and Events',
+    subtitle: 'Conferences, NGO Summits & Executive Retreats',
+    items: [
+      {
+        title: 'Executive boardroom for private meetings & diplomatic briefings',
+        img: 'https://images.unsplash.com/photo-1431540015161-0bf868a2d407?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        title: 'Full-capacity banquet & conference hall for NGOs and state summits',
+        img: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        title: 'Flexible workshop layouts with catering & high-speed fiber Wi-Fi',
+        img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+  },
   hqLocation: 'Abuja, Federal Capital Territory, Nigeria',
   contactPhone: '+234 906 868 6675',
   whatsappNumber: '+234 906 868 6675',
@@ -70,9 +207,96 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsConfig = {
   copyrightText: 'Travel View Hotel Group. All rights reserved.',
 };
 
+export function normalizeSiteSettings(raw: unknown): SiteSettingsConfig {
+  if (!raw || typeof raw !== 'object') {
+    return {
+      ...DEFAULT_SITE_SETTINGS,
+      highlights: [...DEFAULT_SITE_SETTINGS.highlights],
+      editorialShowcase: [...DEFAULT_SITE_SETTINGS.editorialShowcase],
+      stayFeature: {
+        ...DEFAULT_SITE_SETTINGS.stayFeature,
+        slides: [...DEFAULT_SITE_SETTINGS.stayFeature.slides],
+      },
+      showroomGallery: [...DEFAULT_SITE_SETTINGS.showroomGallery],
+      businessEvents: {
+        ...DEFAULT_SITE_SETTINGS.businessEvents,
+        items: [...DEFAULT_SITE_SETTINGS.businessEvents.items],
+      },
+    };
+  }
+  const data = raw as Partial<SiteSettingsConfig>;
+  return {
+    ...DEFAULT_SITE_SETTINGS,
+    ...data,
+    highlights:
+      Array.isArray(data.highlights) && data.highlights.length > 0
+        ? data.highlights
+        : DEFAULT_SITE_SETTINGS.highlights,
+    editorialShowcase: Array.isArray(data.editorialShowcase)
+      ? data.editorialShowcase
+      : DEFAULT_SITE_SETTINGS.editorialShowcase,
+    stayFeature: {
+      ...DEFAULT_SITE_SETTINGS.stayFeature,
+      ...(data.stayFeature && typeof data.stayFeature === 'object' ? data.stayFeature : {}),
+      slides: Array.isArray(data.stayFeature?.slides)
+        ? data.stayFeature.slides
+        : DEFAULT_SITE_SETTINGS.stayFeature.slides,
+    },
+    showroomGallery: Array.isArray(data.showroomGallery)
+      ? data.showroomGallery
+      : DEFAULT_SITE_SETTINGS.showroomGallery,
+    businessEvents: {
+      ...DEFAULT_SITE_SETTINGS.businessEvents,
+      ...(data.businessEvents && typeof data.businessEvents === 'object'
+        ? data.businessEvents
+        : {}),
+      items: Array.isArray(data.businessEvents?.items)
+        ? data.businessEvents.items
+        : DEFAULT_SITE_SETTINGS.businessEvents.items,
+    },
+  };
+}
+
 export const highlightCardSchema = z.object({
   title: z.string().min(1).max(100),
   description: z.string().min(1).max(250),
+});
+
+export const editorialShowcaseItemSchema = z.object({
+  title: z.string().min(1).max(120),
+  subtitle: z.string().max(160).default(''),
+  href: z.string().min(1).max(300).default('#'),
+  image: z.string().min(1),
+});
+
+export const stayFeatureSlideSchema = z.object({
+  src: z.string().min(1),
+  caption: z.string().max(300).default(''),
+});
+
+export const stayFeatureSchema = z.object({
+  heading: z.string().min(1).max(160),
+  subtitle: z.string().max(160).default(''),
+  description: z.string().min(1).max(1500),
+  ctaText: z.string().max(80).default('Know More'),
+  ctaHref: z.string().min(1).max(300).default('/branches/damaturu'),
+  slides: z.array(stayFeatureSlideSchema).max(20),
+});
+
+export const showroomGalleryItemSchema = z.object({
+  src: z.string().min(1),
+  alt: z.string().max(200).default(''),
+});
+
+export const businessEventItemSchema = z.object({
+  title: z.string().min(1).max(300),
+  img: z.string().min(1),
+});
+
+export const businessEventsSchema = z.object({
+  heading: z.string().min(1).max(160),
+  subtitle: z.string().max(200).default(''),
+  items: z.array(businessEventItemSchema).max(20),
 });
 
 export const siteSettingsSchema = z.object({
@@ -88,6 +312,10 @@ export const siteSettingsSchema = z.object({
   branchesEyebrow: z.string().min(1).max(80),
   branchesHeading: z.string().min(2).max(160),
   highlights: z.array(highlightCardSchema).min(1).max(8),
+  editorialShowcase: z.array(editorialShowcaseItemSchema).max(12),
+  stayFeature: stayFeatureSchema,
+  showroomGallery: z.array(showroomGalleryItemSchema).max(30),
+  businessEvents: businessEventsSchema,
   hqLocation: z.string().min(2).max(250),
   contactPhone: z.string().min(5).max(50),
   whatsappNumber: z.string().min(5).max(50),
@@ -103,7 +331,9 @@ export const uploadBrandAssetSchema = z.object({
   dataUri: z
     .string()
     .regex(/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,/, 'Only PNG, JPG, WEBP, or SVG images are allowed'),
-  folder: z.enum(['logos', 'hero', 'branches']).default('logos'),
+  folder: z
+    .enum(['logos', 'hero', 'branches', 'showroom', 'events', 'editorial'])
+    .default('logos'),
 });
 
 export type UpdateSiteSettingsInput = z.infer<typeof updateSiteSettingsSchema>;

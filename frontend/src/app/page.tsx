@@ -30,79 +30,6 @@ const FALLBACK_BRANCH_OPTIONS = [
   { id: 'fallback-gombe', slug: 'gombe', name: 'Gombe Branch', state: 'Gombe State' },
 ];
 
-const FEATURE_SLIDES = [
-  {
-    src: '/hero-main.jpg',
-    caption: 'Serene courtyard & poolside relaxation at Travel View Hotels',
-  },
-  {
-    src: '/experience-story.jpg',
-    caption: 'Thoughtfully appointed suites with 24/7 uninterrupted power & fiber Wi-Fi',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80',
-    caption: 'Signature Apartment & Executive King Suites',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80',
-    caption: 'Quiet GRA locations in Damaturu and Gombe',
-  },
-];
-
-const EDITORIAL_SHOWCASE = [
-  {
-    title: 'Economy & Pilot',
-    subtitle: 'From ₦32,670 / night',
-    href: '/branches/damaturu/rooms/economy',
-    image:
-      'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    title: 'Biz Class',
-    subtitle: '₦49,720 / night',
-    href: '/branches/damaturu/rooms/business-class',
-    image:
-      'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    title: 'Signature Apartment',
-    subtitle: '₦95,000 / night',
-    href: '/branches/damaturu/rooms/signature',
-    image:
-      'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80',
-  },
-  {
-    title: 'Business & Events',
-    subtitle: 'Conferences, NGOs & Banquets',
-    href: '#business-events',
-    image:
-      'https://images.unsplash.com/photo-1431540015161-0bf868a2d407?auto=format&fit=crop&w=1200&q=80',
-  },
-];
-
-const GALLERY_STRIP = [
-  {
-    src: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80',
-    alt: 'Courtyard & Outdoor Lounge',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80',
-    alt: 'Grand Conference & Banquet Hall',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80',
-    alt: 'Restaurant & Executive Dining',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80',
-    alt: 'Executive King Bedroom',
-  },
-  {
-    src: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80',
-    alt: 'Signature Suite Living Area',
-  },
-];
-
 export default function HomePage() {
   const router = useRouter();
   const { settings } = useSiteSettings();
@@ -170,6 +97,14 @@ export default function HomePage() {
       behavior: 'smooth',
     });
   };
+
+  const editorialShowcase = settings.editorialShowcase || [];
+  const stayFeature = settings.stayFeature;
+  const featureSlides = stayFeature?.slides || [];
+  const safeSlideIndex = featureSlides.length > 0 ? featureSlide % featureSlides.length : 0;
+  const activeFeatureSlide = featureSlides[safeSlideIndex] || null;
+  const showroomGallery = settings.showroomGallery || [];
+  const businessEvents = settings.businessEvents;
 
   const displayBranches =
     branches.length > 0
@@ -362,136 +297,166 @@ export default function HomePage() {
       </section>
 
       {/* 2. Editorial 2x2 Full-Bleed Room & Events Grid */}
-      <section className="w-full grid grid-cols-1 md:grid-cols-2">
-        {EDITORIAL_SHOWCASE.map((tile) => (
-          <Link
-            key={tile.title}
-            href={tile.href}
-            className="group relative h-72 sm:h-96 overflow-hidden block"
-          >
-            <img
-              src={tile.image}
-              alt={tile.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/15 to-black/45 group-hover:from-black/60 transition" />
-            <div className="absolute top-8 left-8 sm:top-10 sm:left-12 text-white">
-              <h2 className="font-serif text-2xl sm:text-3xl tracking-wide uppercase font-normal">
-                {tile.title}
-              </h2>
-              <p className="text-xs tracking-[0.18em] uppercase text-white/80 mt-1">
-                {tile.subtitle}
-              </p>
-            </div>
-          </Link>
-        ))}
-      </section>
-
-      {/* 3. Editorial Split Feature ("SPLASH OF LUXURY" style) */}
-      <section className="max-w-5xl w-full mx-auto px-4 py-16 sm:py-24 space-y-12">
-        <div className="text-center space-y-2">
-          <h2 className="font-serif text-3xl sm:text-4xl tracking-[0.08em] uppercase font-normal text-[#091E32]">
-            A Stay Above Ordinary
-          </h2>
-          <div className="text-[11px] uppercase tracking-[0.28em] text-slate-500">
-            In Damaturu &amp; Gombe
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-12 items-center">
-          <div className="md:col-span-5 space-y-6">
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Experience quiet elegance in the heart of GRA. Designed for business executives,
-              NGO delegations, and discerning travelers, every Travel View property pairs
-              uninterrupted 24/7 power and fiber connectivity with warm Northern Nigerian hospitality.
-            </p>
+      {editorialShowcase.length > 0 && (
+        <section className="w-full grid grid-cols-1 md:grid-cols-2">
+          {editorialShowcase.map((tile, idx) => (
             <Link
-              href="/branches/damaturu"
-              className="inline-block px-7 py-3 border border-[#091E32] text-[#091E32] text-[11px] font-semibold uppercase tracking-[0.22em] hover:bg-[#091E32] hover:text-white transition"
+              key={`${tile.title}-${idx}`}
+              href={tile.href || '#'}
+              className="group relative h-72 sm:h-96 overflow-hidden block"
             >
-              Know More
+              <img
+                src={tile.image}
+                alt={tile.title}
+                className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/15 to-black/45 group-hover:from-black/60 transition" />
+              <div className="absolute top-8 left-8 sm:top-10 sm:left-12 text-white">
+                <h2 className="font-serif text-2xl sm:text-3xl tracking-wide uppercase font-normal">
+                  {tile.title}
+                </h2>
+                {tile.subtitle && (
+                  <p className="text-xs tracking-[0.18em] uppercase text-white/80 mt-1">
+                    {tile.subtitle}
+                  </p>
+                )}
+              </div>
             </Link>
+          ))}
+        </section>
+      )}
+
+      {/* 3. Editorial Split Feature ("A Stay Above Ordinary") */}
+      {stayFeature && (
+        <section className="max-w-5xl w-full mx-auto px-4 py-16 sm:py-24 space-y-12">
+          <div className="text-center space-y-2">
+            <h2 className="font-serif text-3xl sm:text-4xl tracking-[0.08em] uppercase font-normal text-[#091E32]">
+              {stayFeature.heading}
+            </h2>
+            {stayFeature.subtitle && (
+              <div className="text-[11px] uppercase tracking-[0.28em] text-slate-500">
+                {stayFeature.subtitle}
+              </div>
+            )}
           </div>
 
-          <div className="md:col-span-7 space-y-3">
-            <div className="relative h-64 sm:h-80 overflow-hidden bg-slate-100">
-              <img
-                src={FEATURE_SLIDES[featureSlide].src}
-                alt={FEATURE_SLIDES[featureSlide].caption}
-                className="w-full h-full object-cover transition duration-500"
-              />
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 sm:gap-12 items-center">
+            <div className="md:col-span-5 space-y-6">
+              <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                {stayFeature.description}
+              </p>
+              {stayFeature.ctaText && (
+                <Link
+                  href={stayFeature.ctaHref || '/branches/damaturu'}
+                  className="inline-block px-7 py-3 border border-[#091E32] text-[#091E32] text-[11px] font-semibold uppercase tracking-[0.22em] hover:bg-[#091E32] hover:text-white transition"
+                >
+                  {stayFeature.ctaText}
+                </Link>
+              )}
+            </div>
+
+            <div className="md:col-span-7 space-y-3">
+              <div className="relative h-64 sm:h-80 overflow-hidden bg-slate-100">
+                <img
+                  src={activeFeatureSlide?.src || '/hero-main.jpg'}
+                  alt={activeFeatureSlide?.caption || stayFeature.heading}
+                  className="w-full h-full object-cover transition duration-500"
+                />
+                {activeFeatureSlide?.caption && (
+                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-4 py-3 text-white text-xs font-light">
+                    {activeFeatureSlide.caption}
+                  </div>
+                )}
+                {featureSlides.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous slide"
+                      onClick={() =>
+                        setFeatureSlide((p) => (p - 1 + featureSlides.length) % featureSlides.length)
+                      }
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 text-white flex items-center justify-center hover:bg-black/70 transition"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next slide"
+                      onClick={() => setFeatureSlide((p) => (p + 1) % featureSlides.length)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 text-white flex items-center justify-center hover:bg-black/70 transition"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+              </div>
+              {featureSlides.length > 1 && (
+                <div className="flex items-center justify-center gap-2">
+                  {featureSlides.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      aria-label={`Slide ${idx + 1}`}
+                      onClick={() => setFeatureSlide(idx)}
+                      className={`w-2 h-2 rounded-full transition ${
+                        idx === safeSlideIndex ? 'bg-[#091E32]' : 'bg-slate-300'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4. Horizontal Showroom Gallery Strip */}
+      {showroomGallery.length > 0 && (
+        <section className="relative w-full pb-16">
+          <div
+            ref={stripRef}
+            className="flex gap-3 overflow-x-auto scroll-smooth px-4 no-scrollbar"
+          >
+            {showroomGallery.map((item, idx) => (
+              <div
+                key={`${item.src.slice(0, 32)}-${idx}`}
+                className="relative w-[80vw] sm:w-[42vw] lg:w-[32vw] h-64 sm:h-72 flex-shrink-0 overflow-hidden bg-slate-100 group"
+              >
+                <img
+                  src={item.src}
+                  alt={item.alt || `Showroom photo ${idx + 1}`}
+                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                {item.alt && (
+                  <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent px-4 py-3 text-white text-xs font-light opacity-0 group-hover:opacity-100 transition">
+                    {item.alt}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          {showroomGallery.length > 1 && (
+            <>
               <button
                 type="button"
-                aria-label="Previous slide"
-                onClick={() =>
-                  setFeatureSlide((p) => (p - 1 + FEATURE_SLIDES.length) % FEATURE_SLIDES.length)
-                }
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 text-white flex items-center justify-center hover:bg-black/70 transition"
+                aria-label="Scroll gallery left"
+                onClick={() => scrollStrip('left')}
+                className="hidden sm:flex absolute left-4 top-1/2 -translate-y-8 w-10 h-10 rounded-full bg-white/90 text-[#091E32] shadow-md items-center justify-center hover:bg-white transition"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 type="button"
-                aria-label="Next slide"
-                onClick={() => setFeatureSlide((p) => (p + 1) % FEATURE_SLIDES.length)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 text-white flex items-center justify-center hover:bg-black/70 transition"
+                aria-label="Scroll gallery right"
+                onClick={() => scrollStrip('right')}
+                className="hidden sm:flex absolute right-4 top-1/2 -translate-y-8 w-10 h-10 rounded-full bg-white/90 text-[#091E32] shadow-md items-center justify-center hover:bg-white transition"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
-            </div>
-            <div className="flex items-center justify-center gap-2">
-              {FEATURE_SLIDES.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  aria-label={`Slide ${idx + 1}`}
-                  onClick={() => setFeatureSlide(idx)}
-                  className={`w-2 h-2 rounded-full transition ${
-                    idx === featureSlide ? 'bg-[#091E32]' : 'bg-slate-300'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Horizontal Gallery Strip */}
-      <section className="relative w-full pb-16">
-        <div
-          ref={stripRef}
-          className="flex gap-3 overflow-x-auto scroll-smooth px-4 no-scrollbar"
-        >
-          {GALLERY_STRIP.map((item, idx) => (
-            <div
-              key={idx}
-              className="w-[80vw] sm:w-[42vw] lg:w-[32vw] h-64 sm:h-72 flex-shrink-0 overflow-hidden bg-slate-100"
-            >
-              <img
-                src={item.src}
-                alt={item.alt}
-                className="w-full h-full object-cover hover:scale-105 transition duration-500"
-              />
-            </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          aria-label="Scroll gallery left"
-          onClick={() => scrollStrip('left')}
-          className="hidden sm:flex absolute left-4 top-1/2 -translate-y-8 w-10 h-10 rounded-full bg-white/90 text-[#091E32] shadow-md items-center justify-center hover:bg-white transition"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        <button
-          type="button"
-          aria-label="Scroll gallery right"
-          onClick={() => scrollStrip('right')}
-          className="hidden sm:flex absolute right-4 top-1/2 -translate-y-8 w-10 h-10 rounded-full bg-white/90 text-[#091E32] shadow-md items-center justify-center hover:bg-white transition"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-      </section>
+            </>
+          )}
+        </section>
+      )}
 
       {/* 5. Live Properties Directory */}
       <section className="bg-[#FAF8F5] border-y border-slate-200/70 py-16">
@@ -550,46 +515,39 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. Business & Events 3-Card Section */}
-      <section id="business-events" className="max-w-6xl w-full mx-auto px-4 py-16 sm:py-20 space-y-10">
-        <div className="text-center space-y-2">
-          <h2 className="font-serif text-3xl sm:text-4xl tracking-[0.08em] uppercase font-normal text-[#091E32]">
-            Business and Events
-          </h2>
-          <div className="text-[11px] uppercase tracking-[0.28em] text-slate-500">
-            Conferences, NGO Summits &amp; Executive Retreats
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            {
-              title: 'Executive boardroom for private meetings & diplomatic briefings',
-              img: 'https://images.unsplash.com/photo-1431540015161-0bf868a2d407?auto=format&fit=crop&w=900&q=80',
-            },
-            {
-              title: 'Full-capacity banquet & conference hall for NGOs and state summits',
-              img: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80',
-            },
-            {
-              title: 'Flexible workshop layouts with catering & high-speed fiber Wi-Fi',
-              img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80',
-            },
-          ].map((ev, i) => (
-            <div key={i} className="relative h-64 overflow-hidden group">
-              <img
-                src={ev.img}
-                alt={ev.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 text-white text-xs sm:text-sm font-light leading-relaxed text-center">
-                {ev.title}
+      {/* 6. Business & Events Section */}
+      {businessEvents && (
+        <section id="business-events" className="max-w-6xl w-full mx-auto px-4 py-16 sm:py-20 space-y-10">
+          <div className="text-center space-y-2">
+            <h2 className="font-serif text-3xl sm:text-4xl tracking-[0.08em] uppercase font-normal text-[#091E32]">
+              {businessEvents.heading}
+            </h2>
+            {businessEvents.subtitle && (
+              <div className="text-[11px] uppercase tracking-[0.28em] text-slate-500">
+                {businessEvents.subtitle}
               </div>
+            )}
+          </div>
+
+          {businessEvents.items.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {businessEvents.items.map((ev, i) => (
+                <div key={`${ev.title.slice(0, 24)}-${i}`} className="relative h-64 overflow-hidden group">
+                  <img
+                    src={ev.img}
+                    alt={ev.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                  <div className="absolute bottom-5 left-5 right-5 text-white text-xs sm:text-sm font-light leading-relaxed text-center">
+                    {ev.title}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          )}
+        </section>
+      )}
 
       <PublicFooter />
     </div>
