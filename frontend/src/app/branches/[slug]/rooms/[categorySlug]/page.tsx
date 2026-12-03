@@ -8,10 +8,14 @@ import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   Loader2,
+  Maximize2,
   ShieldCheck,
   Users,
+  X,
 } from 'lucide-react';
 import { Branch } from '@citystar/shared';
 import {
@@ -53,6 +57,8 @@ function RoomCategoryCheckoutContent() {
   const [calendarDays, setCalendarDays] = useState<Array<{ date: string; available: number }>>([]);
   const [soldOutSet, setSoldOutSet] = useState<Set<string>>(new Set());
   const [activeImage, setActiveImage] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   const [guestName, setGuestName] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
@@ -102,6 +108,14 @@ function RoomCategoryCheckoutContent() {
 
   const nights = calcNights(checkIn, checkOut);
   const totalAmount = category ? category.basePricePerNight * nights : 0;
+  const galleryImages =
+    category?.images && category.images.length > 0 ? category.images : ['/hero-main.jpg'];
+  const safeActiveImage = activeImage >= galleryImages.length ? 0 : activeImage;
+
+  const goPrevImage = () =>
+    setActiveImage((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+  const goNextImage = () =>
+    setActiveImage((prev) => (prev + 1) % galleryImages.length);
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -215,24 +229,129 @@ function RoomCategoryCheckoutContent() {
             <div className="lg:col-span-7 space-y-6">
               <div className="rounded-3xl overflow-hidden border border-surface-border bg-surface-card shadow-sm">
                 <div
-                  className="h-64 sm:h-80 bg-cover bg-center"
-                  style={{
-                    backgroundImage: `url('${category.images?.[activeImage] || '/hero-main.jpg'}')`,
+                  className="relative h-64 sm:h-80 bg-brand-navy overflow-hidden select-none group"
+                  onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
+                  onTouchEnd={(e) => {
+                    if (touchStartX === null || galleryImages.length <= 1) return;
+                    const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+                    const delta = endX - touchStartX;
+                    if (delta > 40) goPrevImage();
+                    else if (delta < -40) goNextImage();
+                    setTouchStartX(null);
                   }}
-                />
-                {category.images.length > 1 && (
-                  <div className="p-3 flex gap-2 overflow-x-auto bg-surface-canvas border-t border-surface-border">
-                    {category.images.map((img, idx) => (
+                >
+                  <img
+                    src={galleryImages[safeActiveImage]}
+                    alt={`${category.name} — Photo ${safeActiveImage + 1}`}
+                    onClick={() => setLightboxOpen(true)}
+                    className="w-full h-full object-cover cursor-zoom-in transition duration-300"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    aria-label="View fullscreen"
+                    className="absolute top-3 right-3 p-2 rounded-full bg-black/55 text-white hover:bg-black/75 transition"
+                  >
+                    <Maximize2 className="w-4 h-4" />
+                  </button>
+
+                  {galleryImages.length > 1 && (
+                    <>
                       <button
-                        key={img}
+                        type="button"
+                        onClick={goPrevImage}
+                        aria-label="Previous photo"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/80 transition"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={goNextImage}
+                        aria-label="Next photo"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/80 transition"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+                      <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/60 text-white text-[11px] font-semibold">
+                        {safeActiveImage + 1} / {galleryImages.length}
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {galleryImages.length > 1 && (
+                  <div className="p-3 flex gap-2 overflow-x-auto bg-surface-canvas border-t border-surface-border">
+                    {galleryImages.map((img, idx) => (
+                      <button
+                        key={`${idx}-${img.slice(0, 24)}`}
                         type="button"
                         onClick={() => setActiveImage(idx)}
-                        className={`w-16 h-12 rounded-lg bg-cover bg-center border-2 flex-shrink-0 ${
-                          idx === activeImage ? 'border-brand-action' : 'border-transparent opacity-60'
+                        className={`w-16 h-12 rounded-lg overflow-hidden border-2 flex-shrink-0 transition ${
+                          idx === safeActiveImage
+                            ? 'border-brand-action ring-1 ring-brand-action'
+                            : 'border-transparent opacity-60 hover:opacity-100'
                         }`}
-                        style={{ backgroundImage: `url('${img}')` }}
-                      />
+                      >
+                        <img
+                          src={img}
+                          alt={`${category.name} thumbnail ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
                     ))}
+                  </div>
+                )}
+
+                {lightboxOpen && (
+                  <div
+                    className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+                    onClick={() => setLightboxOpen(false)}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(false)}
+                      aria-label="Close fullscreen gallery"
+                      className="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 text-white hover:bg-white/25 transition"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                    {galleryImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            goPrevImage();
+                          }}
+                          aria-label="Previous photo"
+                          className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/15 text-white hover:bg-white/25 transition"
+                        >
+                          <ChevronLeft className="w-6 h-6" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            goNextImage();
+                          }}
+                          aria-label="Next photo"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/15 text-white hover:bg-white/25 transition"
+                        >
+                          <ChevronRight className="w-6 h-6" />
+                        </button>
+                      </>
+                    )}
+                    <img
+                      src={galleryImages[safeActiveImage]}
+                      alt={`${category.name} — Fullscreen ${safeActiveImage + 1}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="max-h-[85vh] max-w-[92vw] object-contain rounded-xl shadow-2xl"
+                    />
+                    <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-semibold">
+                      {category.name} • {safeActiveImage + 1} / {galleryImages.length}
+                    </div>
                   </div>
                 )}
 
