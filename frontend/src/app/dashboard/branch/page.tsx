@@ -3,7 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Branch, ROLE_LABELS, StaffProfile, StaffRole } from '@citystar/shared';
-import { BedDouble, Loader2, Plus, UserCheck, UserPlus, UserX, Wrench } from 'lucide-react';
+import { BedDouble, Check, ImagePlus, Loader2, Plus, Trash2, Upload, UserCheck, UserPlus, UserX, Wrench } from 'lucide-react';
 import { DashboardShell } from '@/components/DashboardShell';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -31,6 +31,33 @@ const BRANCH_INVITABLE_ROLES: StaffRole[] = [
 
 const INPUT_CLASS =
   'px-3 py-2.5 rounded-xl border border-surface-border bg-surface-card text-xs text-ink-primary placeholder:text-ink-muted/60 focus:outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-action/25 transition';
+
+async function compressImageToDataUri(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const maxDim = 1200;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function BranchManagerContent() {
   const searchParams = useSearchParams();
@@ -70,6 +97,12 @@ function BranchManagerContent() {
       setSelectedBranchId(staffProfile.branchId);
     }
   }, [staffProfile, isSuperAdmin, searchParams]);
+
+  // Photo manager state
+  const [photoCatId, setPhotoCatId] = useState<string | null>(null);
+  const [draftImages, setDraftImages] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState('');
+  const [savingPhotos, setSavingPhotos] = useState(false);
 
   const loadBranchWorkspace = useCallback(async () => {
     if (!selectedBranchId) return;
@@ -112,6 +145,55 @@ function BranchManagerContent() {
       await loadBranchWorkspace();
     } catch (err) {
       setFeedback({ type: 'err', text: err instanceof Error ? err.message : 'Category creation failed.' });
+    }
+  };
+
+  const openPhotoManager = (cat: OpsCategoryWithRooms) => {
+    if (photoCatId === cat.id) {
+      setPhotoCatId(null);
+      return;
+    }
+    setPhotoCatId(cat.id);
+    setDraftImages(cat.images ?? []);
+    setNewImageUrl('');
+  };
+
+  const handleUploadCategoryFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    try {
+      const encoded = await Promise.all(files.map((f) => compressImageToDataUri(f)));
+      setDraftImages((prev) => [...prev, ...encoded]);
+      setFeedback({ type: 'ok', text: `Added ${encoded.length} photo(s). Click Save Photos to publish.` });
+    } catch (err) {
+      setFeedback({ type: 'err', text: err instanceof Error ? err.message : 'Image upload failed.' });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleAddImageUrl = () => {
+    const url = newImageUrl.trim();
+    if (!url) return;
+    setDraftImages((prev) => [...prev, url]);
+    setNewImageUrl('');
+  };
+
+  const handleSavePhotos = async (cat: OpsCategoryWithRooms) => {
+    setSavingPhotos(true);
+    setFeedback(null);
+    try {
+      await updateOpsCategory(cat.id, {
+        branchId: selectedBranchId,
+        images: draftImages,
+      });
+      setFeedback({ type: 'ok', text: `Saved ${draftImages.length} photo(s) for ${cat.name}.` });
+      setPhotoCatId(null);
+      await loadBranchWorkspace();
+    } catch (err) {
+      setFeedback({ type: 'err', text: err instanceof Error ? err.message : 'Failed to save photos.' });
+    } finally {
+      setSavingPhotos(false);
     }
   };
 
@@ -344,14 +426,139 @@ function BranchManagerContent() {
                   {formatNaira(cat.basePricePerNight)} / night • Max {cat.maxGuests} guests • {cat.rooms.length} rooms
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => handleQuickRateUpdate(cat)}
-                className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold text-brand-action hover:border-brand-action hover:bg-brand-action-subtle transition"
-              >
-                Edit Rate
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openPhotoManager(cat)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold text-ink-primary hover:border-brand-action hover:text-brand-action transition"
+                >
+                  <ImagePlus className="w-3.5 h-3.5 text-brand-action" />
+                  <span>Photos ({cat.images?.length ?? 0})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickRateUpdate(cat)}
+                  className="px-3 py-1.5 rounded-lg border border-surface-border text-xs font-semibold text-brand-action hover:border-brand-action hover:bg-brand-action-subtle transition"
+                >
+                  Edit Rate
+                </button>
+              </div>
             </div>
+
+            {photoCatId === cat.id && (
+              <div className="p-4 rounded-xl bg-surface-canvas border border-surface-border space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold text-ink-primary">
+                    {cat.name} — Room Gallery Photos
+                  </div>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-action text-ink-inverse text-xs font-bold cursor-pointer hover:bg-brand-action-hover transition">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload Photo(s)</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleUploadCategoryFiles}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={newImageUrl}
+                    onChange={(e) => setNewImageUrl(e.target.value)}
+                    placeholder="Or paste an image URL (https://...)"
+                    className={`flex-1 ${INPUT_CLASS}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddImageUrl}
+                    className="px-3 py-2 rounded-xl border border-surface-border bg-surface-card text-xs font-semibold text-ink-primary hover:border-brand-action transition"
+                  >
+                    Add URL
+                  </button>
+                </div>
+
+                {draftImages.length === 0 ? (
+                  <div className="text-xs text-ink-muted py-3 text-center">
+                    No photos yet. Upload real room photos or paste an image URL above.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+                    {draftImages.map((imgUrl, idx) => (
+                      <div
+                        key={`${idx}-${imgUrl.slice(0, 24)}`}
+                        className="relative rounded-xl overflow-hidden border border-surface-border bg-surface-card group"
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`${cat.name} ${idx + 1}`}
+                          className="w-full h-24 object-cover"
+                        />
+                        {idx === 0 && (
+                          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-brand-navy text-ink-inverse text-[9px] font-bold">
+                            COVER
+                          </span>
+                        )}
+                        <div className="p-1.5 flex items-center justify-between gap-1 bg-surface-card">
+                          {idx !== 0 ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setDraftImages((prev) => [
+                                  prev[idx],
+                                  ...prev.filter((_, i) => i !== idx),
+                                ])
+                              }
+                              className="text-[10px] font-semibold text-brand-action hover:underline"
+                            >
+                              Set Cover
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-ink-muted">Primary</span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftImages((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            aria-label="Remove photo"
+                            className="p-1 rounded text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setPhotoCatId(null)}
+                    className="px-3.5 py-2 rounded-xl border border-surface-border text-xs font-semibold text-ink-muted hover:text-ink-primary"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingPhotos}
+                    onClick={() => handleSavePhotos(cat)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover disabled:opacity-50 transition"
+                  >
+                    {savingPhotos ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Check className="w-3.5 h-3.5" />
+                    )}
+                    <span>Save Photos</span>
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
               {cat.rooms.map((room) => (
