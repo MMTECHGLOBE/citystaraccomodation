@@ -166,7 +166,7 @@ staffRouter.post(
 
       const { data: inviteData, error: inviteError } =
         await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-          redirectTo: `${env.FRONTEND_URL}/login`,
+          redirectTo: `${env.FRONTEND_URL}/accept-invite`,
           data: {
             full_name: fullName,
             role,

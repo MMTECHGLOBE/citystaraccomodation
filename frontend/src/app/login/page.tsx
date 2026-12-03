@@ -20,6 +20,11 @@ export default function UnifiedLoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    if (hash.includes('type=invite') || hash.includes('type=recovery')) {
+      router.replace(`/accept-invite${hash}`);
+      return;
+    }
     if (!authLoading && user) {
       router.replace(defaultDashboard);
     }

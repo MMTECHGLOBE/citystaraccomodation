@@ -69,6 +69,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      (window.location.hash.includes('type=invite') ||
+        window.location.hash.includes('type=recovery')) &&
+      !window.location.pathname.startsWith('/accept-invite')
+    ) {
+      window.location.replace(`/accept-invite${window.location.hash}`);
+      return;
+    }
+
     let active = true;
 
     const bootstrap = async () => {
