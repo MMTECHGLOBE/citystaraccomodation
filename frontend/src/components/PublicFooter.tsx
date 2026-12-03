@@ -11,9 +11,9 @@ export function PublicFooter() {
     <footer className="bg-brand-navy border-t-2 border-brand-action/40 text-ink-inverse/80 text-xs">
       <div className="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-3 gap-8">
         <div className="space-y-3">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             {settings.logoUrl ? (
-              <div className="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center">
+              <div className="w-14 h-14 rounded-xl bg-white p-0.5 flex items-center justify-center shadow-sm overflow-hidden flex-shrink-0">
                 <img
                   src={settings.logoUrl}
                   alt={settings.websiteName}
@@ -21,7 +21,7 @@ export function PublicFooter() {
                 />
               </div>
             ) : (
-              <div className="w-9 h-9 rounded-lg bg-white text-[#091E32] font-serif font-bold text-sm flex items-center justify-center">
+              <div className="w-14 h-14 rounded-xl bg-white text-[#091E32] font-serif font-bold text-lg flex items-center justify-center shadow-sm flex-shrink-0">
                 {settings.monogram || 'TV'}
               </div>
             )}

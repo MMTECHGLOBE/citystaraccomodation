@@ -150,10 +150,10 @@ export function DashboardShell({
               <img
                 src={settings.logoUrl}
                 alt={settings.websiteName}
-                className="w-10 h-10 rounded-xl object-contain bg-white border border-surface-border p-1 flex-shrink-0"
+                className="w-12 h-12 rounded-xl object-contain bg-white border border-surface-border p-0.5 flex-shrink-0 shadow-sm"
               />
             ) : (
-              <div className="w-10 h-10 rounded-xl bg-brand-navy text-ink-inverse font-serif font-bold flex items-center justify-center flex-shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-brand-navy text-ink-inverse font-serif font-bold text-lg flex items-center justify-center flex-shrink-0 shadow-sm">
                 {settings.monogram || 'TV'}
               </div>
             )}

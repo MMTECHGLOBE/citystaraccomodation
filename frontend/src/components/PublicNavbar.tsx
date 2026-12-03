@@ -15,10 +15,10 @@ export function PublicNavbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-brand-navy text-ink-inverse shadow-sm">
-      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-3 min-w-0">
+      <div className="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-3.5 min-w-0">
           {settings.logoUrl ? (
-            <div className="w-10 h-10 rounded-xl bg-white p-1 border border-white/20 flex items-center justify-center flex-shrink-0 shadow-sm">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white p-0.5 border border-white/25 flex items-center justify-center flex-shrink-0 shadow-md overflow-hidden">
               <img
                 src={settings.logoUrl}
                 alt={settings.websiteName}
@@ -26,7 +26,7 @@ export function PublicNavbar() {
               />
             </div>
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-white border border-white/20 flex items-center justify-center font-serif font-bold text-[#091E32] text-base flex-shrink-0 shadow-sm">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white border border-white/25 flex items-center justify-center font-serif font-bold text-[#091E32] text-xl flex-shrink-0 shadow-md">
               {settings.monogram || 'TV'}
             </div>
           )}
