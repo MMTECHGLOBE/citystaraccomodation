@@ -16,7 +16,7 @@ import {
 } from '../middleware/auth.middleware';
 import { validateRequest } from '../middleware/validate.middleware';
 import { successResponse } from '../utils/api-response';
-import { ConflictError, NotFoundError } from '../utils/errors';
+import { ConflictError, ForbiddenError, NotFoundError } from '../utils/errors';
 
 export const branchesRouter = Router();
 
@@ -193,12 +193,28 @@ branchesRouter.patch(
   authenticateJwt,
   attachStaffProfile,
   requireStaff,
-  requireRole('super_admin'),
+  requireRole('super_admin', 'branch_manager'),
   validateRequest({ params: idParamSchema, body: updateBranchSchema }),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params;
+      const caller = req.staff!;
       const { departments, ...branchFields } = req.body;
+
+      if (caller.role === 'branch_manager' && caller.branchId !== id) {
+        throw new ForbiddenError('You can only update your own assigned branch.');
+      }
+
+      const safeFields =
+        caller.role === 'branch_manager'
+          ? {
+              ...(branchFields.heroImage !== undefined ? { heroImage: branchFields.heroImage } : {}),
+              ...(branchFields.galleryImages !== undefined ? { galleryImages: branchFields.galleryImages } : {}),
+              ...(branchFields.description !== undefined ? { description: branchFields.description } : {}),
+              ...(branchFields.phone !== undefined ? { phone: branchFields.phone } : {}),
+              ...(branchFields.address !== undefined ? { address: branchFields.address } : {}),
+            }
+          : branchFields;
 
       const existing = await prisma.branch.findUnique({ where: { id } });
       if (!existing) {
@@ -206,7 +222,7 @@ branchesRouter.patch(
       }
 
       const updated = await prisma.$transaction(async (tx) => {
-        if (Array.isArray(departments)) {
+        if (caller.role === 'super_admin' && Array.isArray(departments)) {
           for (const dept of departments) {
             await tx.branchDepartment.upsert({
               where: {
@@ -231,7 +247,7 @@ branchesRouter.patch(
 
         return tx.branch.update({
           where: { id },
-          data: branchFields,
+          data: safeFields,
           include: {
             departments: { orderBy: { name: 'asc' } },
           },

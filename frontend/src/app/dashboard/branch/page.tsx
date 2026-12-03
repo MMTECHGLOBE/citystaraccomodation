@@ -3,7 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Branch, ROLE_LABELS, StaffProfile, StaffRole } from '@citystar/shared';
-import { BedDouble, Check, ImagePlus, Loader2, Plus, Trash2, Upload, UserCheck, UserPlus, UserX, Wrench } from 'lucide-react';
+import { BedDouble, Building2, Check, ImagePlus, Loader2, Plus, Trash2, Upload, UserCheck, UserPlus, UserX, Wrench } from 'lucide-react';
 import { DashboardShell } from '@/components/DashboardShell';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -15,6 +15,7 @@ import {
   inviteStaff,
   OpsCategoryWithRooms,
   toggleRoomMaintenance,
+  updateBranch,
   updateOpsCategory,
   updateStaffStatus,
 } from '@/lib/api';
@@ -87,16 +88,56 @@ function BranchManagerContent() {
 
   useEffect(() => {
     if (!staffProfile) return;
-    if (isSuperAdmin) {
-      fetchPublicBranches().then((list) => {
-        setBranches(list);
+    fetchPublicBranches().then((list) => {
+      setBranches(list);
+      if (isSuperAdmin) {
         const queryBranch = searchParams.get('branchId');
         setSelectedBranchId(queryBranch || list[0]?.id || '');
-      });
-    } else if (staffProfile.branchId) {
-      setSelectedBranchId(staffProfile.branchId);
-    }
+      } else if (staffProfile.branchId) {
+        setSelectedBranchId(staffProfile.branchId);
+      }
+    });
   }, [staffProfile, isSuperAdmin, searchParams]);
+
+  // Branch hero photo state
+  const activeBranch = branches.find((b) => b.id === selectedBranchId) || null;
+  const [branchHeroDraft, setBranchHeroDraft] = useState('');
+  const [savingBranchHero, setSavingBranchHero] = useState(false);
+
+  useEffect(() => {
+    if (activeBranch) {
+      setBranchHeroDraft(activeBranch.heroImage || '/hero-main.jpg');
+    }
+  }, [activeBranch]);
+
+  const handleUploadBranchHero = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const encoded = await compressImageToDataUri(file);
+      setBranchHeroDraft(encoded);
+      setFeedback({ type: 'ok', text: 'Branch photo ready. Click Save Branch Photo to publish.' });
+    } catch (err) {
+      setFeedback({ type: 'err', text: err instanceof Error ? err.message : 'Image upload failed.' });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveBranchHero = async () => {
+    if (!selectedBranchId || !branchHeroDraft.trim()) return;
+    setSavingBranchHero(true);
+    setFeedback(null);
+    try {
+      const updated = await updateBranch(selectedBranchId, { heroImage: branchHeroDraft.trim() });
+      setBranches((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
+      setFeedback({ type: 'ok', text: `Updated cover photo for ${updated.name} on the homepage!` });
+    } catch (err) {
+      setFeedback({ type: 'err', text: err instanceof Error ? err.message : 'Failed to save branch photo.' });
+    } finally {
+      setSavingBranchHero(false);
+    }
+  };
 
   // Photo manager state
   const [photoCatId, setPhotoCatId] = useState<string | null>(null);
@@ -308,6 +349,64 @@ function BranchManagerContent() {
         >
           {feedback.text}
         </div>
+      )}
+
+      {/* Branch Property Cover Photo (Homepage & Branch Hero) */}
+      {activeBranch && (
+        <section className="bg-surface-card rounded-2xl border border-surface-border p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="w-full sm:w-44 h-28 rounded-xl overflow-hidden border border-surface-border bg-surface-canvas flex-shrink-0">
+            <img
+              src={branchHeroDraft || '/hero-main.jpg'}
+              alt={activeBranch.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="flex-1 w-full space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-bold text-sm text-ink-primary flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-brand-action" />
+                  {activeBranch.name} — Property Cover Photo
+                </h2>
+                <p className="text-[11px] text-ink-muted">
+                  Displayed on the Homepage property cards and the {activeBranch.name} banner.
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-action text-ink-inverse text-xs font-bold cursor-pointer hover:bg-brand-action-hover transition">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Upload Photo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleUploadBranchHero}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={branchHeroDraft}
+                onChange={(e) => setBranchHeroDraft(e.target.value)}
+                placeholder="Paste image URL (https://...) or upload above"
+                className={`flex-1 ${INPUT_CLASS}`}
+              />
+              <button
+                type="button"
+                disabled={savingBranchHero}
+                onClick={handleSaveBranchHero}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-navy text-ink-inverse text-xs font-bold hover:bg-brand-navy-hover disabled:opacity-50 transition whitespace-nowrap"
+              >
+                {savingBranchHero ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Check className="w-3.5 h-3.5" />
+                )}
+                <span>Save Branch Photo</span>
+              </button>
+            </div>
+          </div>
+        </section>
       )}
 
       {/* Inventory KPIs */}
