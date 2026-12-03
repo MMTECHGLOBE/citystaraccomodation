@@ -2,13 +2,13 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Menu, Moon, Search, ShieldCheck, Sun, X } from 'lucide-react';
+import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 import { useTheme } from '@/context/ThemeContext';
 
 export function PublicNavbar() {
-  const { user, staffProfile, defaultDashboard } = useAuth();
+  const { user, staffProfile } = useAuth();
   const { settings } = useSiteSettings();
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
@@ -72,16 +72,6 @@ export function PublicNavbar() {
           >
             {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
           </button>
-
-          {user && (
-            <Link
-              href={staffProfile ? defaultDashboard : '/my-bookings'}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-action text-ink-inverse text-xs font-bold hover:bg-brand-action-hover transition shadow-sm"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              <span>{staffProfile ? 'Staff Portal' : 'My Account'}</span>
-            </Link>
-          )}
         </div>
 
         {/* Mobile Controls */}
@@ -123,14 +113,14 @@ export function PublicNavbar() {
               {item.label}
             </Link>
           ))}
-          {user && (
+          {user && !staffProfile && (
             <div className="pt-2 border-t border-white/10">
               <Link
-                href={staffProfile ? defaultDashboard : '/my-bookings'}
+                href="/my-bookings"
                 onClick={() => setOpen(false)}
                 className="block w-full py-3 text-center rounded-xl bg-brand-action text-ink-inverse text-xs font-bold"
               >
-                {staffProfile ? 'Open Staff Portal' : 'View My Bookings'}
+                View My Bookings
               </Link>
             </div>
           )}
