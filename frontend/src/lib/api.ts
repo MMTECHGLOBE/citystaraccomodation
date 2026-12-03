@@ -494,6 +494,15 @@ export interface FrontDeskOverviewResponse {
     categoryId: string;
     category: { id: string; name: string; basePricePerNight: number };
   }>;
+  allRooms?: Array<{
+    id: string;
+    roomNumber: string;
+    floor: string;
+    status: 'AVAILABLE' | 'OCCUPIED' | 'DIRTY' | 'MAINTENANCE';
+    maintenanceReason?: string | null;
+    categoryId: string;
+    category: { id: string; name: string; basePricePerNight: number };
+  }>;
   categories: Array<{ id: string; name: string; basePricePerNight: number }>;
 }
 

@@ -315,7 +315,7 @@ opsRouter.get(
     try {
       const branchFilter = req.scopedBranchId ? { branchId: req.scopedBranchId } : {};
 
-      const [pendingArrivals, inHouseGuests, availableRooms, categories] = await Promise.all([
+      const [pendingArrivals, inHouseGuests, availableRooms, allRooms, categories] = await Promise.all([
         prisma.booking.findMany({
           where: {
             ...branchFilter,
@@ -347,6 +347,13 @@ opsRouter.get(
           },
           orderBy: { roomNumber: 'asc' },
         }),
+        prisma.room.findMany({
+          where: branchFilter,
+          include: {
+            category: { select: { id: true, name: true, basePricePerNight: true } },
+          },
+          orderBy: { roomNumber: 'asc' },
+        }),
         prisma.roomCategory.findMany({
           where: { ...branchFilter, isActive: true },
           orderBy: { basePricePerNight: 'asc' },
@@ -364,6 +371,7 @@ opsRouter.get(
             totalAmount: Number(b.totalAmount),
           })),
           availableRooms,
+          allRooms,
           categories: categories.map((c) => ({
             ...c,
             basePricePerNight: Number(c.basePricePerNight),
