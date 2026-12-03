@@ -15,7 +15,7 @@ import {
   UploadBrandAssetInput,
   WalkInBookingInput,
 } from '@citystar/shared';
-import { supabase } from './supabase';
+import { getAuthToken } from './auth-token';
 
 const PRODUCTION_FALLBACK_API = 'https://citystaraccomodation.onrender.com';
 
@@ -52,8 +52,7 @@ export class ApiClientError extends Error {
 
 async function getAccessToken(explicitToken?: string): Promise<string | null> {
   if (explicitToken) return explicitToken;
-  const { data } = await supabase.auth.getSession();
-  return data.session?.access_token ?? null;
+  return getAuthToken();
 }
 
 async function fetchWithColdStartRetry(url: string, init: RequestInit): Promise<Response> {
@@ -121,6 +120,49 @@ export async function apiRequest<T>(
 // AUTH & STAFF RBAC
 // -----------------------------------------------------------------------------
 
+export function authLogin(
+  email: string,
+  password: string
+): Promise<{ token: string; me: MeResponse }> {
+  return apiRequest('/api/auth/login', {
+    method: 'POST',
+    body: { email, password },
+  });
+}
+
+export function authRegister(
+  fullName: string,
+  email: string,
+  password: string
+): Promise<{ token: string; me: MeResponse }> {
+  return apiRequest('/api/auth/register', {
+    method: 'POST',
+    body: { fullName, email, password },
+  });
+}
+
+export interface InvitePreviewResponse {
+  email: string;
+  fullName: string;
+  role: StaffRole | null;
+  roleLabel: string | null;
+  branchName: string | null;
+}
+
+export function fetchInviteDetails(token: string): Promise<InvitePreviewResponse> {
+  return apiRequest<InvitePreviewResponse>(`/api/auth/invite/${encodeURIComponent(token)}`);
+}
+
+export function acceptStaffInvite(
+  token: string,
+  password: string
+): Promise<{ token: string; me: MeResponse }> {
+  return apiRequest('/api/auth/accept-invite', {
+    method: 'POST',
+    body: { token, password },
+  });
+}
+
 export function fetchMe(token?: string): Promise<MeResponse> {
   return apiRequest<MeResponse>('/api/me', { token, requireAuth: true });
 }
@@ -132,7 +174,7 @@ export function fetchStaffList(branchId?: string): Promise<StaffProfile[]> {
 
 export function inviteStaff(
   input: InviteStaffInput
-): Promise<{ staffProfile: StaffProfile; invitationSent: boolean }> {
+): Promise<{ staffProfile: StaffProfile; invitationSent: boolean; inviteUrl?: string }> {
   return apiRequest('/api/staff/invite', { method: 'POST', body: input, requireAuth: true });
 }
 

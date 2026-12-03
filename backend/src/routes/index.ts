@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { authRouter } from './auth.routes';
 import { meRouter } from './me.routes';
 import { staffRouter } from './staff.routes';
 import { branchesRouter } from './branches.routes';
@@ -12,6 +13,7 @@ import { settingsRouter } from './settings.routes';
 export const apiRouter = Router();
 
 apiRouter.use('/health', healthRouter);
+apiRouter.use('/auth', authRouter);
 apiRouter.use('/me', meRouter);
 apiRouter.use('/staff', staffRouter);
 apiRouter.use('/branches', branchesRouter);

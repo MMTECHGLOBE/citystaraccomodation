@@ -51,7 +51,13 @@ const envSchema = z.object({
   ),
   FRONTEND_URL: z.preprocess(sanitizeFrontendUrl, z.string().url()),
 
-  // Supabase Auth & Admin
+  // Self-Hosted JWT Authentication (Coolify)
+  JWT_SECRET: z.preprocess(
+    emptyToUndefined,
+    z.string().min(16).default('travelview-selfhosted-jwt-secret-change-in-prod-2026')
+  ),
+
+  // Legacy Supabase Auth & Admin (Optional — no longer required for self-hosted auth)
   SUPABASE_URL: z.preprocess(sanitizeSupabaseUrl, z.string().url()),
   SUPABASE_ANON_KEY: z.preprocess(
     emptyToUndefined,

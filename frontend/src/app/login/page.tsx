@@ -4,8 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowRight, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
-import { ApiClientError, fetchMe } from '@/lib/api';
+import { ApiClientError, authLogin } from '@/lib/api';
+import { clearAuthToken, setAuthToken } from '@/lib/auth-token';
 import { useAuth } from '@/context/AuthContext';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 
@@ -20,11 +20,6 @@ export default function UnifiedLoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    const hash = typeof window !== 'undefined' ? window.location.hash : '';
-    if (hash.includes('type=invite') || hash.includes('type=recovery')) {
-      router.replace(`/accept-invite${hash}`);
-      return;
-    }
     if (!authLoading && user) {
       router.replace(defaultDashboard);
     }
@@ -37,22 +32,13 @@ export default function UnifiedLoginPage() {
 
     try {
       const cleanEmail = email.trim().toLowerCase();
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: cleanEmail,
-        password,
-      });
-
-      if (error || !data.session) {
-        throw new Error(error?.message || 'Invalid email or password.');
-      }
-
-      // Strictly verify JWT and resolve RBAC profile from backend (/api/me)
-      const me = await fetchMe(data.session.access_token);
-      await refreshMe(data.session.access_token);
+      const { token, me } = await authLogin(cleanEmail, password);
+      setAuthToken(token);
+      await refreshMe(token);
       router.replace(me.defaultDashboard);
     } catch (err) {
       if (err instanceof ApiClientError && err.code === 'STAFF_DEACTIVATED') {
-        await supabase.auth.signOut();
+        clearAuthToken();
         setErrorMsg(err.message);
       } else {
         setErrorMsg(err instanceof Error ? err.message : 'Unable to sign in. Please try again.');

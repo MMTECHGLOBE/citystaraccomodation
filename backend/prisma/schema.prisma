@@ -339,3 +339,20 @@ model SiteSetting {
 
   @@map("site_settings")
 }
+
+// -----------------------------------------------------------------------------
+// 10. SELF-HOSTED AUTHENTICATION ACCOUNTS (COOLIFY / POSTGRESQL)
+// -----------------------------------------------------------------------------
+
+model UserAccount {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String    @unique @db.VarChar(180)
+  fullName        String    @map("full_name") @db.VarChar(120)
+  passwordHash    String?   @map("password_hash") @db.Text
+  inviteToken     String?   @unique @map("invite_token") @db.VarChar(128)
+  inviteExpiresAt DateTime? @map("invite_expires_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("auth_accounts")
+}

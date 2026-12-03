@@ -4,7 +4,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Lock, Mail, Phone, User } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { authRegister } from '@/lib/api';
+import { setAuthToken } from '@/lib/auth-token';
+import { useAuth } from '@/context/AuthContext';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 
 /**
@@ -13,6 +15,7 @@ import { useSiteSettings } from '@/context/SiteSettingsContext';
  */
 export default function CustomerSignupPage() {
   const router = useRouter();
+  const { refreshMe } = useAuth();
   const { settings } = useSiteSettings();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -29,25 +32,15 @@ export default function CustomerSignupPage() {
     setSuccessMsg(null);
 
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim().toLowerCase(),
-        password,
-        options: {
-          data: {
-            full_name: fullName.trim(),
-            phone: phone.trim(),
-          },
-        },
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        setSuccessMsg('Guest account created! Redirecting...');
-        setTimeout(() => router.replace('/'), 800);
-      } else {
-        setSuccessMsg('Account created! Please check your email inbox to confirm your address before signing in.');
-      }
+      const { token } = await authRegister(
+        fullName.trim(),
+        email.trim().toLowerCase(),
+        password
+      );
+      setAuthToken(token);
+      await refreshMe(token);
+      setSuccessMsg('Guest account created! Redirecting...');
+      setTimeout(() => router.replace('/'), 800);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to create guest account.');
     } finally {

@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ROLE_LABELS, StaffRole } from '@citystar/shared';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   AlertCircle,
   ArrowRight,
@@ -16,61 +15,56 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
-import { fetchMe } from '@/lib/api';
+import {
+  acceptStaffInvite,
+  fetchInviteDetails,
+  InvitePreviewResponse,
+} from '@/lib/api';
+import { setAuthToken } from '@/lib/auth-token';
 import { useAuth } from '@/context/AuthContext';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
 
-export default function AcceptInvitePage() {
+function AcceptInviteContent() {
   const router = useRouter();
-  const { user, staffProfile, loading: authLoading, refreshMe } = useAuth();
+  const searchParams = useSearchParams();
+  const token = searchParams.get('token') || '';
+  const { refreshMe } = useAuth();
   const { settings } = useSiteSettings();
 
+  const [inviteInfo, setInviteInfo] = useState<InvitePreviewResponse | null>(null);
+  const [loadingInvite, setLoadingInvite] = useState(true);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [activated, setActivated] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [sessionReady, setSessionReady] = useState(false);
 
   useEffect(() => {
     let active = true;
-
-    const initSession = async () => {
-      const hash = typeof window !== 'undefined' ? window.location.hash : '';
-      if (hash && hash.includes('access_token=')) {
-        const params = new URLSearchParams(hash.replace(/^#/, ''));
-        const accessToken = params.get('access_token');
-        const refreshToken = params.get('refresh_token');
-        if (accessToken && refreshToken) {
-          await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken,
-          });
-        }
+    const loadInvite = async () => {
+      if (!token) {
+        setLoadingInvite(false);
+        return;
       }
-
-      const { data } = await supabase.auth.getSession();
-      if (active) {
-        if (data.session?.access_token) {
-          await refreshMe(data.session.access_token);
+      try {
+        const preview = await fetchInviteDetails(token);
+        if (active) setInviteInfo(preview);
+      } catch (err) {
+        if (active) {
+          setErrorMsg(
+            err instanceof Error ? err.message : 'This invitation link is invalid or has expired.'
+          );
         }
-        setSessionReady(true);
+      } finally {
+        if (active) setLoadingInvite(false);
       }
     };
-
-    initSession();
+    loadInvite();
     return () => {
       active = false;
     };
-  }, [refreshMe]);
-
-  const metadataName =
-    staffProfile?.fullName ||
-    user?.email?.split('@')[0] ||
-    'Team Member';
-  const assignedRole: StaffRole | undefined = staffProfile?.role;
+  }, [token]);
 
   const handleSetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,15 +81,9 @@ export default function AcceptInvitePage() {
 
     setSubmitting(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) {
-        throw new Error(error.message);
-      }
-
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
-      const me = await fetchMe(token);
-      await refreshMe(token);
+      const { token: jwtToken, me } = await acceptStaffInvite(token, password);
+      setAuthToken(jwtToken);
+      await refreshMe(jwtToken);
 
       setActivated(true);
       setTimeout(() => {
@@ -110,7 +98,7 @@ export default function AcceptInvitePage() {
     }
   };
 
-  if (authLoading || !sessionReady) {
+  if (loadingInvite) {
     return (
       <div className="min-h-screen bg-surface-canvas flex flex-col items-center justify-center px-4 text-ink-primary">
         <Loader2 className="w-8 h-8 animate-spin text-brand-action" />
@@ -119,10 +107,11 @@ export default function AcceptInvitePage() {
     );
   }
 
+  const firstName = inviteInfo?.fullName?.split(' ')[0] || 'Team Member';
+
   return (
     <div className="min-h-screen bg-surface-canvas flex flex-col items-center justify-center px-4 py-12 text-ink-primary">
       <div className="w-full max-w-md space-y-6">
-        {/* Brand Header */}
         <div className="text-center space-y-3">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white border border-surface-border font-serif font-bold text-2xl text-[#091E32] shadow-md overflow-hidden">
             {settings.logoUrl ? (
@@ -142,23 +131,22 @@ export default function AcceptInvitePage() {
           </div>
 
           <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-ink-primary">
-            Welcome to the Team, {metadataName.split(' ')[0]}!
+            Welcome to the Team, {firstName}!
           </h1>
           <p className="text-xs sm:text-sm text-ink-muted max-w-sm mx-auto leading-relaxed">
-            We&apos;re delighted to have you on board. Set your personal password below to
+            We&apos;re delighted to have you on board. Create your personal password below to
             activate your staff account and enter your workspace.
           </p>
         </div>
 
         <div className="bg-surface-card border border-surface-border rounded-2xl p-6 sm:p-8 shadow-xl space-y-5">
-          {!user ? (
+          {!inviteInfo ? (
             <div className="space-y-4 text-center">
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2.5 text-left">
                 <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span>
-                  This invitation link has expired or has already been used. Ask your
-                  Super Admin to send a fresh invite, or sign in if you already created
-                  your password.
+                  {errorMsg ||
+                    'This invitation link is invalid, expired, or has already been used. Ask your Super Admin to send a fresh invite.'}
                 </span>
               </div>
               <Link
@@ -178,37 +166,34 @@ export default function AcceptInvitePage() {
                 Account Activated!
               </h2>
               <p className="text-xs text-ink-muted">
-                Taking you to your {assignedRole ? ROLE_LABELS[assignedRole] : 'Staff'} workspace...
+                Taking you to your {inviteInfo.roleLabel || 'Staff'} workspace...
               </p>
             </div>
           ) : (
             <>
-              {/* Assigned Role & Branch Summary */}
               <div className="p-3.5 rounded-xl bg-surface-canvas border border-surface-border space-y-1.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-ink-muted">Authorized Email</span>
-                  <span className="font-semibold text-ink-primary">{user.email}</span>
+                  <span className="font-semibold text-ink-primary">{inviteInfo.email}</span>
                 </div>
-                {assignedRole && (
+                {inviteInfo.roleLabel && (
                   <div className="flex items-center justify-between">
                     <span className="text-ink-muted flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5 text-brand-action" /> Assigned Role
                     </span>
                     <span className="font-bold text-brand-action">
-                      {ROLE_LABELS[assignedRole]}
+                      {inviteInfo.roleLabel}
                     </span>
                   </div>
                 )}
-                {staffProfile?.branch?.name && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-ink-muted flex items-center gap-1">
-                      <Building2 className="w-3.5 h-3.5 text-brand-action" /> Branch
-                    </span>
-                    <span className="font-semibold text-ink-primary">
-                      {staffProfile.branch.name}
-                    </span>
-                  </div>
-                )}
+                <div className="flex items-center justify-between">
+                  <span className="text-ink-muted flex items-center gap-1">
+                    <Building2 className="w-3.5 h-3.5 text-brand-action" /> Branch
+                  </span>
+                  <span className="font-semibold text-ink-primary">
+                    {inviteInfo.branchName || 'Corporate HQ'}
+                  </span>
+                </div>
               </div>
 
               {errorMsg && (
@@ -283,5 +268,19 @@ export default function AcceptInvitePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AcceptInvitePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-surface-canvas flex flex-col items-center justify-center px-4 text-ink-primary">
+          <Loader2 className="w-8 h-8 animate-spin text-brand-action" />
+        </div>
+      }
+    >
+      <AcceptInviteContent />
+    </Suspense>
   );
 }

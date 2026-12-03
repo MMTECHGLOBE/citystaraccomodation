@@ -177,7 +177,9 @@ export default function CorporateDashboardPage() {
       });
       setFeedback({
         type: 'ok',
-        text: `Staff access provisioned for ${result.staffProfile.email}.`,
+        text: result.invitationSent
+          ? `Invitation email sent to ${result.staffProfile.email}.`
+          : `Staff access provisioned for ${result.staffProfile.email}. Share this invite link: ${result.inviteUrl || ''}`,
       });
       setInviteEmail('');
       setInviteName('');

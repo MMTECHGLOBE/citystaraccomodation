@@ -7,9 +7,16 @@ import {
   StaffProfile,
   StaffRole,
 } from '@citystar/shared';
+import jwt from 'jsonwebtoken';
 import { prisma } from '../config/prisma';
-import { supabasePublic } from '../config/supabase';
+import { env } from '../config/env';
 import { ForbiddenError, UnauthorizedError } from '../utils/errors';
+
+interface JwtPayload {
+  sub: string;
+  email: string;
+  fullName?: string | null;
+}
 
 declare global {
   namespace Express {
@@ -47,18 +54,15 @@ export async function authenticateJwt(
   }
 
   try {
-    const { data, error } = await supabasePublic.auth.getUser(token);
-    if (error || !data.user) {
+    const decoded = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+    if (!decoded?.sub || !decoded?.email) {
       return next(new UnauthorizedError('Invalid or expired authentication token.'));
     }
 
     req.authUser = {
-      id: data.user.id,
-      email: (data.user.email || '').toLowerCase(),
-      fullName:
-        typeof data.user.user_metadata?.full_name === 'string'
-          ? data.user.user_metadata.full_name
-          : null,
+      id: decoded.sub,
+      email: decoded.email.toLowerCase(),
+      fullName: decoded.fullName ?? null,
     };
 
     next();
@@ -85,15 +89,12 @@ export async function optionalAuthenticateJwt(
   }
 
   try {
-    const { data } = await supabasePublic.auth.getUser(token);
-    if (data.user) {
+    const decoded = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+    if (decoded?.sub && decoded?.email) {
       req.authUser = {
-        id: data.user.id,
-        email: (data.user.email || '').toLowerCase(),
-        fullName:
-          typeof data.user.user_metadata?.full_name === 'string'
-            ? data.user.user_metadata.full_name
-            : null,
+        id: decoded.sub,
+        email: decoded.email.toLowerCase(),
+        fullName: decoded.fullName ?? null,
       };
     }
   } catch {

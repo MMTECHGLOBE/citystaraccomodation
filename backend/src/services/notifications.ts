@@ -161,6 +161,71 @@ class NotificationService {
     console.log(`[NotificationService:WhatsApp] To=${target} | ${message.replace(/\n/g, ' | ')}`);
     return false;
   }
+
+  public async sendStaffInviteEmail(payload: {
+    email: string;
+    fullName: string;
+    roleLabel: string;
+    branchName?: string | null;
+    inviteUrl: string;
+  }): Promise<boolean> {
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Travel View Hotels</title>
+</head>
+<body style="margin:0;padding:24px 12px;background:#FAF8F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#091E32;">
+  <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E6E2DA;">
+    <div style="background:#091E32;padding:28px 24px;text-align:center;border-bottom:3px solid #166970;">
+      <div style="color:#EAF3F3;font-size:11px;letter-spacing:3px;font-weight:700;text-transform:uppercase;">Travel View Hotels</div>
+      <h1 style="margin:8px 0 0;color:#FFFFFF;font-size:22px;font-weight:700;">Welcome to the Team!</h1>
+    </div>
+    <div style="padding:26px;">
+      <p style="margin:0 0 14px;font-size:14px;line-height:1.6;">
+        Hello <strong>${payload.fullName}</strong>,
+      </p>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#334155;">
+        We are delighted to welcome you to <strong>Travel View Hotels</strong>. Your staff portal account has been authorized as
+        <strong>${payload.roleLabel}</strong>${payload.branchName ? ` at <strong>${payload.branchName}</strong>` : ' (Corporate HQ)'}.
+      </p>
+      <div style="text-align:center;margin:26px 0;">
+        <a href="${payload.inviteUrl}" style="display:inline-block;padding:14px 28px;background:#166970;color:#FFFFFF;text-decoration:none;border-radius:12px;font-weight:700;font-size:14px;">
+          Create Password &amp; Activate Account
+        </a>
+      </div>
+      <p style="margin:0;font-size:12px;color:#64748B;line-height:1.5;">
+        This invitation link expires in 72 hours. If the button doesn't open, copy this link:<br/>
+        <span style="word-break:break-all;color:#091E32;">${payload.inviteUrl}</span>
+      </p>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    if (!this.resend) {
+      console.log(`[NotificationService:StaffInvite:Simulated] To=${payload.email} | URL=${payload.inviteUrl}`);
+      return false;
+    }
+
+    try {
+      const { error } = await this.resend.emails.send({
+        from: env.EMAIL_FROM,
+        to: payload.email,
+        subject: `Welcome to Travel View Hotels — Activate Your ${payload.roleLabel} Account`,
+        html,
+      });
+      if (error) {
+        console.error('[NotificationService:Resend:StaffInvite] Error:', error);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      console.error('[NotificationService:Resend:StaffInvite] Failed:', err);
+      return false;
+    }
+  }
 }
 
 export const notificationService = new NotificationService();

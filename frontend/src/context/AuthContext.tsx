@@ -7,8 +7,8 @@ import {
   Permission,
   StaffProfile,
 } from '@citystar/shared';
-import { supabase } from '@/lib/supabase';
 import { ApiClientError, fetchMe } from '@/lib/api';
+import { clearAuthToken, getAuthToken } from '@/lib/auth-token';
 
 interface AuthContextValue {
   user: AuthenticatedUserSummary | null;
@@ -42,8 +42,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async (explicitToken?: string): Promise<MeResponse | null> => {
       setAuthError(null);
       try {
-        const token =
-          explicitToken ?? (await supabase.auth.getSession()).data.session?.access_token;
+        const token = explicitToken ?? getAuthToken();
 
         if (!token) {
           resetState();
@@ -60,7 +59,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         resetState();
         if (err instanceof ApiClientError && err.code === 'STAFF_DEACTIVATED') {
           setAuthError(err.message);
-          await supabase.auth.signOut();
+          clearAuthToken();
+        } else if (err instanceof ApiClientError && err.status === 401) {
+          clearAuthToken();
         }
         return null;
       }
@@ -69,16 +70,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      (window.location.hash.includes('type=invite') ||
-        window.location.hash.includes('type=recovery')) &&
-      !window.location.pathname.startsWith('/accept-invite')
-    ) {
-      window.location.replace(`/accept-invite${window.location.hash}`);
-      return;
-    }
-
     let active = true;
 
     const bootstrap = async () => {
@@ -89,26 +80,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     bootstrap();
 
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      if (!session) {
-        resetState();
-        setLoading(false);
-        return;
-      }
-      refreshMe(session.access_token).finally(() => {
-        if (active) setLoading(false);
-      });
-    });
-
     return () => {
       active = false;
-      subscription.subscription.unsubscribe();
     };
-  }, [refreshMe, resetState]);
+  }, [refreshMe]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    clearAuthToken();
     resetState();
   }, [resetState]);
 
@@ -133,7 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) {
-    throw new Error('useAuth must be used inside <AuthProvider>');
+    throw new Error('useAuth must be used within an AuthProvider');
   }
   return ctx;
 }

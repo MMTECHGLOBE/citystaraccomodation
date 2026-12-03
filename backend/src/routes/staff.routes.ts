@@ -1,8 +1,10 @@
+import crypto from 'crypto';
 import { Router, Request, Response, NextFunction } from 'express';
 import {
   canInviteRole,
   inviteStaffSchema,
   isCorporateRole,
+  ROLE_LABELS,
   ROLE_TO_DEPARTMENT_KEY,
   StaffRole,
   updateStaffRoleSchema,
@@ -11,8 +13,8 @@ import {
 } from '@citystar/shared';
 import { z } from 'zod';
 import { prisma } from '../config/prisma';
-import { requireSupabaseAdmin } from '../config/supabase';
 import { env } from '../config/env';
+import { notificationService } from '../services/notifications';
 import {
   authenticateJwt,
   attachStaffProfile,
@@ -159,45 +161,32 @@ staffRouter.post(
         }
       }
 
-      // 3. Provision or invite user in Supabase Auth via Service Role Admin API
-      const supabaseAdmin = requireSupabaseAdmin();
-      let authUserId: string | null = null;
-      let invitationSent = false;
+      // 3. Provision self-hosted auth account + generate 72h invitation token (zero Supabase rate limit)
+      const inviteToken = crypto.randomBytes(32).toString('hex');
+      const inviteExpiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000);
+      const inviteUrl = `${env.FRONTEND_URL}/accept-invite?token=${inviteToken}`;
 
-      const { data: inviteData, error: inviteError } =
-        await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
-          redirectTo: `${env.FRONTEND_URL}/accept-invite`,
-          data: {
-            full_name: fullName,
-            role,
-            branch_id: targetBranchId,
-          },
-        });
+      const existingStaffByEmail = await prisma.staffProfile.findUnique({
+        where: { email },
+      });
 
-      if (!inviteError && inviteData.user) {
-        authUserId = inviteData.user.id;
-        invitationSent = true;
-      } else {
-        // Check if user already exists in Supabase Auth (e.g., previously invited or registered)
-        const { data: existingList, error: listErr } = await supabaseAdmin.auth.admin.listUsers({
-          page: 1,
-          perPage: 1000,
-        });
-        if (listErr) {
-          throw new BadRequestError(
-            `Failed to invite staff via Supabase Auth: ${inviteError?.message || listErr.message}`
-          );
-        }
-        const existingUser = existingList.users.find(
-          (u) => (u.email || '').toLowerCase() === email.toLowerCase()
-        );
-        if (!existingUser) {
-          throw new BadRequestError(
-            `Supabase invitation failed: ${inviteError?.message || 'Unable to provision auth account.'}`
-          );
-        }
-        authUserId = existingUser.id;
-      }
+      const account = await prisma.userAccount.upsert({
+        where: { email },
+        update: {
+          fullName,
+          inviteToken,
+          inviteExpiresAt,
+        },
+        create: {
+          ...(existingStaffByEmail ? { id: existingStaffByEmail.id } : {}),
+          email,
+          fullName,
+          inviteToken,
+          inviteExpiresAt,
+        },
+      });
+
+      const authUserId = account.id;
 
       // 4. Upsert PostgreSQL staff_profiles (Authorization Source of Truth)
       const staffProfile = await prisma.staffProfile.upsert({
@@ -229,10 +218,19 @@ staffRouter.post(
         },
       });
 
+      const invitationSent = await notificationService.sendStaffInviteEmail({
+        email,
+        fullName,
+        roleLabel: ROLE_LABELS[role],
+        branchName: staffProfile.branch?.name ?? null,
+        inviteUrl,
+      });
+
       res.status(201).json(
         successResponse({
           staffProfile,
           invitationSent,
+          inviteUrl,
         })
       );
     } catch (err) {
@@ -365,15 +363,6 @@ staffRouter.patch(
           targetDepartmentId = dept?.id ?? null;
         }
       }
-
-      const supabaseAdmin = requireSupabaseAdmin();
-      await supabaseAdmin.auth.admin.updateUserById(id, {
-        app_metadata: {
-          role,
-          branch_id: targetBranchId,
-          department_id: targetDepartmentId,
-        },
-      });
 
       const updated = await prisma.staffProfile.update({
         where: { id },
